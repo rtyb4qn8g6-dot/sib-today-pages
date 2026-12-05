@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171325">
+  <meta name="description" content="Куда сходить в Новосибирске и области. Афиша, кафе, рестораны, катки и места отдыха.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Место на сегодня — Новосибирск">
+  <meta property="og:description" content="Выставки, спектакли, кофейни и бары Новосибирска. Найди план на сегодня или на неделю.">
+  <meta property="og:image" content="https://rtyb4qn8g6-dot.github.io/sib-today-pages/city-evening.jpg">
+  <meta name="public-app-url" content="https://rtyb4qn8g6-dot.github.io/sib-today-pages/">
+  <meta name="static-event-feed" content="/sib-today-pages/events.json">
+  <meta name="app-api-origin" content="https://preview.sib-today.ru">
+  <title>Место на сегодня — Новосибирск</title>
+  <link rel="stylesheet" href="/sib-today-pages/styles-v27.css">
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  <link rel="stylesheet" href="/sib-today-pages/leaflet.css?v=1.9.4">
+  <script src="/sib-today-pages/leaflet.js?v=1.9.4" defer></script>
+  <script src="/sib-today-pages/app-v27.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/sib-today-pages/" aria-label="Место на сегодня, главная">
+        <span class="brand-icon" aria-hidden="true"><span></span></span>
+        <span>место<span class="brand-dot">.</span><small>на сегодня</small></span>
+      </a>
+      <button class="menu-toggle" id="menu-open" type="button" aria-haspopup="dialog" aria-controls="app-menu">
+        <span class="menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>
+        Меню
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="app-status" class="notice" role="status"></p>
+    <a id="app-back" class="app-back" href="/sib-today-pages/" hidden><span aria-hidden="true">←</span> На главную</a>
+    <section id="home" data-screen aria-labelledby="main-title">
+      <div class="home-intro">
+        <p class="home-date">Новосибирск <span id="today-label"></span></p>
+        <h1 id="main-title">Куда сегодня?</h1>
+        <p class="home-summary">Выбери событие, узнай, куда зайти после, и построй пеший маршрут.</p>
+        <a class="button primary home-action" href="/sib-today-pages/#evening">Собрать вечер</a>
+      </div>
+      <nav class="home-discover" aria-labelledby="home-discover-title">
+        <div class="home-discover-header">
+          <h2 id="home-discover-title">Афиша и места</h2>
+          <button class="home-all-sections" id="home-menu-open" type="button" aria-haspopup="dialog" aria-controls="app-menu">Все разделы</button>
+        </div>
+        <div class="home-discover-links">
+          <a href="/sib-today-pages/#afisha">
+            <strong>Афиша</strong>
+            <span>Театры, выставки, концерты и спорт</span>
+          </a>
+          <a href="/sib-today-pages/#nearby">
+            <strong>Рядом сейчас</strong>
+            <span>События и места поблизости</span>
+          </a>
+          <a href="/sib-today-pages/#food">
+            <strong>Где поесть</strong>
+            <span>Кафе, рестораны и бары</span>
+          </a>
+          <a href="/sib-today-pages/?city=all#map">
+            <strong>Карта мест</strong>
+            <span>Новосибирск и область</span>
+          </a>
+          <a class="home-winter" href="/sib-today-pages/?places=winter&amp;city=all#map">
+            <strong>Зимний отдых</strong>
+            <span>Катки, лыжные базы и горнолыжные склоны</span>
+          </a>
+        </div>
+      </nav>
+      <noscript><p class="notice">Включи JavaScript, чтобы открыть разделы.</p></noscript>
+    </section>
+
+    <section id="evening" data-screen hidden class="section evening-section" aria-labelledby="evening-title">
+      <header class="evening-header">
+        <h2 id="evening-title">Собрать вечер</h2>
+        <p>Событие, место после и пеший маршрут.</p>
+      </header>
+      <form id="evening-form" class="evening-form">
+        <div class="evening-presets" role="group" aria-label="Быстрый выбор времени">
+          <button type="button" data-evening-preset="now" aria-pressed="false">Сейчас</button>
+          <button type="button" data-evening-preset="tonight" aria-pressed="false">Сегодня вечером</button>
+          <button type="button" data-evening-preset="tomorrow" aria-pressed="false">Завтра</button>
+        </div>
+        <label for="evening-date">
+          День
+          <span class="evening-select"><select id="evening-date" required></select></span>
+        </label>
+        <label for="evening-time">
+          События с
+          <span class="evening-select"><select id="evening-time">
+            <option value="all">Весь день</option>
+            <optgroup label="Утро и день" id="evening-day-times"></optgroup>
+            <optgroup label="Вечер" id="evening-night-times"></optgroup>
+          </select></span>
+        </label>
+        <label for="evening-region">
+          Район
+          <span class="evening-select"><select id="evening-region"><option value="">Весь город</option></select></span>
+        </label>
+        <label for="evening-budget">
+          Бюджет на человека
+          <span class="evening-select"><select id="evening-budget">
+            <option value="0">Любой</option>
+            <option value="1000">До 1 000 ₽</option>
+            <option value="1500">До 1 500 ₽</option>
+            <option value="2000">До 2 000 ₽</option>
+            <option value="3000">До 3 000 ₽</option>
+            <option value="5000">До 5 000 ₽</option>
+          </select></span>
+        </label>
+        <button type="submit" class="button primary">Показать планы</button>
+      </form>
+      <p class="notice evening-status" id="evening-status" role="status"></p>
+      <div id="evening-content"></div>
+    </section>
+
+    <section id="nearby" data-screen hidden class="section evening-section nearby-section" aria-labelledby="nearby-title">
+      <header class="evening-header">
+        <h2 id="nearby-title">Куда зайти сейчас?</h2>
+        <p>Открытые кофейни, кафе, рестораны и бары в 15 минутах пешком.</p>
+      </header>
+      <div class="nearby-controls">
+        <label for="nearby-point"><span>Откуда идём</span><select id="nearby-point">
+          <option value="">Выбери метро или место</option>
+        </select></label>
+        <button id="nearby-toggle-map" class="button neutral" type="button" aria-controls="nearby-map" aria-expanded="false" hidden>Выбрать на карте</button>
+      </div>
+      <div id="nearby-map" aria-label="Карта точек отправления" hidden></div>
+      <p class="notice" id="nearby-status" role="status" tabindex="-1"></p>
+      <div class="nearby-grid" id="nearby-results"></div>
+      <button id="nearby-wider" type="button" class="button neutral" hidden>Показать до 30 минут пешком</button>
+      <div id="nearby-credit" hidden></div>
+    </section>
+
+    <section id="plan" data-screen hidden class="section plan-section" aria-labelledby="plan-title">
+      <div class="plan-shell">
+        <div class="plan-intro">
+          <div>
+            <h2 id="plan-title">Подобрать план</h2>
+            <p>Выбери день и цель. Нажми «Другой вариант», чтобы посмотреть ещё один план.</p>
+          </div>
+          <div class="plan-controls">
+            <div class="plan-days" role="group" aria-label="День плана" hidden>
+              <button type="button" data-plan-day="today" aria-pressed="true">Сегодня</button>
+              <button type="button" data-plan-day="tomorrow" aria-pressed="false">Завтра</button>
+              <button type="button" data-plan-day="weekend" aria-pressed="false">В выходные</button>
+            </div>
+            <label class="plan-day-control"><span>Дата</span><select id="plan-day" aria-label="Дата плана">
+              <option value="today">Сегодня</option>
+              <option value="tomorrow">Завтра</option>
+              <option value="weekend">Ближайшие выходные</option>
+            </select></label>
+            <label class="plan-kind-control"><span>Хочу</span><select id="plan-kind">
+              <option value="all">Куда-нибудь сходить</option>
+              <option value="food">В ресторан</option>
+              <option value="rest">В спа или термы</option>
+              <option value="evening">На событие после 17:00</option>
+              <option value="family">Куда-то с детьми</option>
+              <option value="walk">Кофе и прогулку</option>
+            </select></label>
+          </div>
+        </div>
+        <div class="plan-result" id="plan-result" aria-live="polite"></div>
+        <div class="plan-tools">
+          <button class="button neutral" id="plan-next" type="button" disabled>Другой вариант</button>
+          <button class="button plan-share" id="plan-share" type="button" disabled>Поделиться планом ↗</button>
+        </div>
+        <p id="plan-status" class="notice plan-status" role="status"></p>
+        <label class="plan-copy" id="plan-copy" hidden><span>Текст плана</span><textarea id="plan-copy-text" rows="4" readonly></textarea></label>
+      </div>
+    </section>
+
+    <section id="food" data-screen hidden aria-labelledby="food-title" class="section food-section">
+      <div class="food-shell">
+        <div class="section-head food-head">
+          <div>
+            <h2 id="food-title">Где поесть</h2>
+            <p>Рестораны, кофейни и бары Новосибирска.</p>
+          </div>
+          <label class="search food-search"><span aria-hidden="true">⌕</span><input type="search" id="food-search" aria-label="Поиск по кафе и барам" placeholder="Название, адрес или кухня" autocomplete="off"></label>
+        </div>
+        <div class="types food-types" id="food-controls" role="group" aria-label="Тип заведения">
+          <button type="button" data-food="all" aria-pressed="true">Все места</button>
+          <button type="button" data-food="coffee" aria-pressed="false">Кофейни</button>
+          <button type="button" data-food="dining" aria-pressed="false">Кафе и рестораны</button>
+          <button type="button" data-food="bars" aria-pressed="false">Бары</button>
+        </div>
+        <div class="food-filters">
+          <label>Кухня<select id="food-cuisine"></select></label>
+          <label>Формат бара<select id="food-bar-format"></select></label>
+          <button type="button" class="button neutral" id="food-reset" hidden>Сбросить фильтры</button>
+        </div>
+        <div class="food-grid" id="food-grid" aria-label="Заведения Новосибирска"></div>
+        <div class="venue-pagination"><p id="food-count" class="results-meta" role="status"></p><button class="button neutral" id="food-more" type="button" hidden>Ещё места</button></div>
+        <p id="food-empty" class="results-meta" hidden>Под эти фильтры ничего не нашлось. Выбери другую кухню, формат или сбрось фильтры.</p>
+      </div>
+    </section>
+
+    <section id="wellness" data-screen hidden class="section wellness-section" aria-labelledby="wellness-title">
+      <div class="section-head">
+        <div><h2 id="wellness-title">Где отдохнуть</h2><p>Спа, термы, бани и бассейны.</p></div>
+        <a class="listing-link" href="/sib-today-pages/?places=wellness#map">Все точки на карте ↗</a>
+      </div>
+      <div class="food-grid" id="wellness-grid"></div>
+    </section>
+
+    <section id="afisha" data-screen hidden aria-labelledby="afisha-title" class="section">
+      <div class="section-head">
+        <div>
+          <h2 id="afisha-title">Афиша</h2>
+          <p>Даты из афиш организаторов. Наличие билетов уточняй у площадки.</p>
+        </div>
+        <button class="button neutral saved-toggle" id="saved-toggle" type="button" aria-pressed="false"><span aria-hidden="true">♡</span> Сохранённое</button>
+      </div>
+      <a id="saved-places-link" class="listing-link" href="/sib-today-pages/?placesSaved=1#map" hidden>Сохранённые места</a>
+      <div class="filter-bar">
+        <div class="date-control" id="view-controls" role="group" aria-label="Дата события">
+          <button type="button" data-range="today" aria-pressed="true">Сегодня</button>
+          <button type="button" data-range="tomorrow" aria-pressed="false">Завтра</button>
+          <button type="button" data-range="week" aria-pressed="false" aria-label="Ближайшие 7 дней"><span class="range-week-full">Ближайшие </span>7 дней</button>
+        </div>
+        <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Поиск по афише" placeholder="Событие или площадка" autocomplete="off"></label>
+      </div>
+      <div class="types" id="category-controls" role="group" aria-label="Категория">
+        <button type="button" data-category="all" aria-pressed="true">Всё</button>
+        <button type="button" data-category="concerts" aria-pressed="false">Концерты</button>
+        <button type="button" data-category="sports" aria-pressed="false">Спорт</button>
+        <button type="button" data-category="stage" aria-pressed="false">Театр</button>
+        <button type="button" data-category="standup" aria-pressed="false">Стендап</button>
+        <button type="button" data-category="musical" aria-pressed="false">Музыкальный театр</button>
+        <button type="button" data-category="exhibitions" aria-pressed="false">Выставки</button>
+        <button type="button" data-category="workshops" aria-pressed="false">Мастер-классы</button>
+        <button type="button" data-category="family" aria-pressed="false">С детьми</button>
+        <button type="button" data-category="other" aria-pressed="false">Ещё</button>
+      </div>
+      <div id="theatre-controls" class="concert-controls theatre-controls" hidden>
+        <label>Театр<select id="theatre-venue"><option value="">Все театры</option></select></label>
+        <a class="listing-link" href="/sib-today-pages/?places=theatre#map">Театры на карте ↗</a>
+      </div>
+      <div id="concert-controls" class="concert-controls" hidden>
+        <label>Жанр<select id="concert-genre" aria-label="Жанр концерта"><option value="">Все жанры</option></select></label>
+        <label>Билет<select id="concert-price" aria-label="Бюджет билета"><option value="">Любая цена</option><option value="free">Бесплатно</option><option value="1000">До 1 000 ₽</option><option value="2000">До 2 000 ₽</option></select></label>
+        <label class="concert-local"><input id="concert-local" type="checkbox"> Местные артисты</label>
+        <button class="listing-link" type="button" id="share-concerts">Поделиться подборкой</button>
+        <p class="notice" id="concert-share-status" role="status"></p>
+      </div>
+      <div class="schedule-info">
+        <p class="results-meta" id="results-meta" role="status"></p>
+        <details id="feed-details" class="feed-details">
+          <summary id="feed-label">Проверяем афиши</summary>
+          <ul id="feed-sources" aria-label="Источники расписания"></ul>
+        </details>
+      </div>
+      <div class="listing-grid" id="listing-grid" aria-label="События"></div>
+      <div class="empty" id="empty" hidden>
+        <h3 id="empty-title">На эту дату пока ничего нет</h3>
+        <p id="empty-text"></p>
+        <button type="button" class="button neutral" id="clear-filters">Показать ближайшие</button>
+      </div>
+      <section id="places" class="afisha-places" aria-labelledby="places-title" hidden>
+        <h3 id="places-title">Идут несколько дней</h3>
+        <div class="listing-grid places-grid" id="place-grid"></div>
+      </section>
+    </section>
+
+    <section id="map" data-screen hidden class="section city-map-section" aria-labelledby="city-map-title">
+      <div class="section-head">
+        <div><h2 id="city-map-title">Карта мест</h2><p>Кафе, бары и отдых в Новосибирске и области.</p></div>
+        <a class="listing-link" href="https://2gis.ru/novosibirsk" target="_blank" rel="noopener noreferrer">Открыть город в 2ГИС ↗</a>
+      </div>
+      <div class="city-map-controls">
+        <label class="search city-search"><span aria-hidden="true">⌕</span><input id="city-map-search" type="search" aria-label="Поиск по местам" placeholder="Место, город, адрес или кухня"></label>
+        <div class="types" id="city-map-winter-filters" role="group" aria-label="Виды зимнего отдыха" hidden>
+          <button type="button" data-winter-tag="" aria-pressed="true">Все</button>
+          <button type="button" data-winter-tag="indoor-ice" aria-pressed="false">Крытые катки</button>
+          <button type="button" data-winter-tag="outdoor-ice" aria-pressed="false">Открытые катки</button>
+          <button type="button" data-winter-tag="cross-country" aria-pressed="false">Лыжные базы</button>
+          <button type="button" data-winter-tag="downhill-ski" aria-pressed="false">Горные лыжи</button>
+        </div>
+        <div class="city-map-filters">
+          <label>Город или посёлок<select id="city-map-locality"><option value="">Вся область</option></select></label>
+          <label>Тип места<select id="city-map-kind"><option value="">Все места</option></select></label>
+          <label>Атмосфера и формат<select id="city-map-tag"><option value="">Любые</option></select></label>
+          <label>Часть города<select id="city-map-region"><option value="">Весь город</option></select></label>
+          <label>Чек на человека<select id="city-map-budget"><option value="">Любой</option><option value="1000">До 1 000 ₽</option><option value="2000">До 2 000 ₽</option><option value="3500">До 3 500 ₽</option></select></label>
+          <label hidden>Состояние катка<select id="city-rink-status"><option value="">Любое</option></select></label>
+        </div>
+      </div>
+      <div class="city-map-tools">
+        <div class="types" role="group" aria-label="Вид каталога">
+          <button type="button" data-city-view="map" aria-pressed="true">Карта</button>
+          <button type="button" data-city-view="list" aria-pressed="false">Список</button>
+          <button type="button" id="city-map-saved" aria-pressed="false">Сохранённое</button>
+        </div>
+        <p class="results-meta" id="city-map-count" role="status"></p>
+      </div>
+      <div id="city-map-panel" class="city-map-panel" data-map-tone="night">
+        <div class="map-tone" role="group" aria-label="Оформление карты">
+          <button type="button" data-map-tone="night" aria-pressed="true">Ночь</button>
+          <button type="button" data-map-tone="day" aria-pressed="false">День</button>
+        </div>
+        <div class="city-map-canvas" id="city-map-canvas" aria-label="Интерактивная карта Новосибирска"></div>
+        <div class="city-map-nav" aria-label="Управление картой">
+          <button type="button" id="city-map-expand" class="listing-link" aria-expanded="false" aria-controls="city-map-canvas" hidden>Развернуть карту</button>
+          <button type="button" id="city-map-fit" class="listing-link" hidden>Все точки</button>
+          <button type="button" id="city-map-academy" class="listing-link" hidden>Академгородок</button>
+        </div>
+        <div id="city-map-selected" class="city-map-selected" aria-live="polite" hidden></div>
+      </div>
+      <div id="city-map-list" class="city-map-list" aria-label="Список мест" hidden></div>
+    </section>
+
+    <section class="partners" id="partners" data-screen hidden aria-labelledby="partners-title">
+      <div>
+        <p class="partner-label">Для площадок Новосибирска</p>
+        <h2 id="partners-title">Освободилось место?</h2>
+        <p>Пришлите дату, время, цену и ссылку на запись. Предложение попадёт в афишу после проверки. В боте также можно обсудить продвижение площадки.</p>
+        <p id="telegram-status" class="partner-status" role="status">Приём заявок откроется после подключения Telegram-бота.</p>
+      </div>
+      <div class="partner-actions">
+        <a class="button primary" id="partner-cta" hidden rel="noopener noreferrer">Предложить место ↗</a>
+        <a class="button neutral" id="promo-cta" hidden rel="noopener noreferrer">Обсудить продвижение ↗</a>
+        <a class="button neutral" id="editor-contact" hidden rel="noopener noreferrer">Контакт редакции ↗</a>
+      </div>
+    </section>
+  </main>
+  <dialog id="app-menu" class="app-menu" aria-labelledby="menu-title">
+    <div class="app-menu-header">
+      <h2 id="menu-title">Меню</h2>
+      <button class="menu-close" id="menu-close" type="button" aria-label="Закрыть меню" autofocus><span aria-hidden="true">×</span></button>
+    </div>
+    <nav aria-label="Разделы приложения">
+      <div class="menu-quick">
+        <a href="/sib-today-pages/#evening">Собрать вечер</a>
+        <a href="/sib-today-pages/#nearby">Рядом сейчас</a>
+      </div>
+      <h3>Афиша</h3>
+      <div class="menu-grid">
+        <a href="/sib-today-pages/?day=week&amp;category=stage#afisha">Театры</a>
+        <a href="/sib-today-pages/?day=week&amp;category=exhibitions#afisha">Выставки</a>
+        <a href="/sib-today-pages/?day=week&amp;category=sports#afisha">Спорт</a>
+        <a href="/sib-today-pages/?day=week&amp;category=concerts#afisha">Концерты</a>
+        <a href="/sib-today-pages/?day=week&amp;category=standup#afisha">Стендап</a>
+        <a href="/sib-today-pages/?day=week&amp;category=workshops#afisha">Мастер-классы</a>
+        <a href="/sib-today-pages/?day=week&amp;category=family#afisha">С детьми</a>
+        <a href="/sib-today-pages/#afisha">Вся афиша</a>
+      </div>
+      <h3>Места и подборки</h3>
+      <div class="menu-grid">
+        <a href="/sib-today-pages/#food">Где поесть</a>
+        <a href="/sib-today-pages/?city=all#map">Карта мест области</a>
+        <a href="/sib-today-pages/?places=winter&amp;city=all#map">Зимний отдых</a>
+        <a href="/sib-today-pages/#wellness">Спа и отдых</a>
+        <a href="/sib-today-pages/?saved=1#afisha">Сохранённое</a>
+        <a href="/sib-today-pages/#plan">Подобрать план</a>
+        <a id="telegram-link" href="https://t.me/estonasegodnya_nsk_bot">Бот в Telegram</a>
+      </div>
+      <div class="menu-extra">
+        <a href="/sib-today-pages/#partners">Для площадок</a>
+        <button id="share-app" type="button">Поделиться</button>
+      </div>
+    </nav>
+  </dialog>
+  <dialog class="detail-dialog" id="listing-details" aria-labelledby="detail-title">
+    <div class="detail-toolbar"><button type="button" id="detail-close" aria-label="Закрыть карточку">✕</button></div>
+    <div id="detail-content" class="detail-content"></div>
+  </dialog>
+  <dialog id="photo-viewer" class="photo-viewer" aria-labelledby="photo-title">
+    <div class="photo-viewer-bar">
+      <div class="photo-viewer-label">
+        <h2 id="photo-title"></h2>
+        <span id="photo-count" aria-live="polite" aria-atomic="true"></span>
+      </div>
+      <button type="button" id="photo-close" aria-label="Закрыть фото" autofocus>✕</button>
+    </div>
+    <div id="photo-track" class="photo-track" role="group" aria-label="Фотографии"></div>
+    <div id="photo-dots" class="photo-dots" role="group" aria-label="Выбрать фотографию"></div>
+  </dialog>
+</body>
+</html>
