@@ -1,0 +1,83 @@
+name: Publish public afisha
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepare the public site and refresh its afisha
+        shell: bash
+        run: |
+          mkdir _site
+          cp .nojekyll index.html app-v27.js styles-v27.css leaflet.css leaflet.js city-evening.jpg bot-avatar.jpg _site/
+          curl --fail --silent --show-error --retry 2 --retry-all-errors --connect-timeout 8 --max-time 25 \
+            --output "$RUNNER_TEMP/afisha.json" 'https://preview.sib-today.ru/api/events'
+          node - "$RUNNER_TEMP/afisha.json" <<'NODE'
+          const { readFileSync, writeFileSync } = require('node:fs');
+          const feed = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+          const initial = JSON.parse(readFileSync('events.json', 'utf8'));
+          const updated = Date.parse(feed.updatedAt);
+          if (!Array.isArray(feed.events) || !Array.isArray(feed.sources) ||
+              !(updated >= Date.parse(initial.updatedAt)) || Date.now() - updated > 48 * 60 * 60 * 1000) {
+            throw new Error('Afisha is invalid or stale. Keeping the last successful Pages release.');
+          }
+
+          const queryKeys = new Set(['page', 'date', 'id']);
+          function publicLink(value, booking = false) {
+            if (typeof value !== 'string') return undefined;
+            try {
+              const url = new URL(value);
+              if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return undefined;
+              for (const key of [...url.searchParams.keys()]) {
+                if (queryKeys.has(key)) continue;
+                if (booking) return undefined;
+                url.searchParams.delete(key);
+              }
+              url.hash = '';
+              return url.href;
+            } catch {
+              return undefined;
+            }
+          }
+
+          const events = feed.events.map((item) => {
+            const { id, title, venue, address, category, description, startsAt, endAt, sourceId, theatreId,
+              theatreDirectory, price, priceLabel, photoCredit, availability, additionalStarts, genres, sport } = item;
+            const photos = item.photos?.map(({ url, alt }) => ({ url: publicLink(url), alt })).filter((photo) => photo.url);
+            return { id, title, venue, address, category, description, startsAt, endAt, sourceId, theatreId,
+              theatreDirectory, price, priceLabel, photos, photoCredit, availability, additionalStarts, genres,
+              sport, url: publicLink(item.url), photoSource: publicLink(item.photoSource),
+              bookingUrl: publicLink(item.bookingUrl, true) };
+          }).filter((event) => event.url);
+          if (!events.length) throw new Error('Afisha is empty. Keeping the last successful Pages release.');
+          const sources = feed.sources.map(({ id, label, url, ok, count, stale, lastSuccessAt }) =>
+            ({ id, label, url: publicLink(url), ok, count, stale, lastSuccessAt }));
+          writeFileSync('_site/events.json', JSON.stringify({ events, sources, updatedAt: feed.updatedAt }));
+          console.log('Published event count:', events.length);
+          NODE
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
