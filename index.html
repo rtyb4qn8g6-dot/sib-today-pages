@@ -8,21 +8,21 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Место на сегодня — Новосибирск">
   <meta property="og:description" content="Выставки, спектакли, кофейни и бары Новосибирска. Найди план на сегодня или на неделю.">
-  <meta property="og:image" content="https://rtyb4qn8g6-dot.github.io/sib-today-pages/city-evening.jpg">
-  <meta name="public-app-url" content="https://rtyb4qn8g6-dot.github.io/sib-today-pages/">
-  <meta name="static-event-feed" content="/sib-today-pages/events.json">
+  <meta property="og:image" content="https://sib-today.ru/city-evening.jpg">
+  <meta name="public-app-url" content="https://sib-today.ru/">
+  <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="/sib-today-pages/styles-v27.css">
+  <link rel="stylesheet" href="./styles-v27.css">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-  <link rel="stylesheet" href="/sib-today-pages/leaflet.css?v=1.9.4">
-  <script src="/sib-today-pages/leaflet.js?v=1.9.4" defer></script>
-  <script src="/sib-today-pages/app-v27.js" defer></script>
+  <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
+  <script src="./leaflet.js?v=1.9.4" defer></script>
+  <script src="./app-v27.js" defer></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap top-inner">
-      <a class="brand" href="/sib-today-pages/" aria-label="Место на сегодня, главная">
+      <a class="brand" href="./" aria-label="Место на сегодня, главная">
         <span class="brand-icon" aria-hidden="true"><span></span></span>
         <span>место<span class="brand-dot">.</span><small>на сегодня</small></span>
       </a>
@@ -34,13 +34,13 @@
   </header>
   <main class="wrap">
     <p id="app-status" class="notice" role="status"></p>
-    <a id="app-back" class="app-back" href="/sib-today-pages/" hidden><span aria-hidden="true">←</span> На главную</a>
+    <a id="app-back" class="app-back" href="./" hidden><span aria-hidden="true">←</span> На главную</a>
     <section id="home" data-screen aria-labelledby="main-title">
       <div class="home-intro">
         <p class="home-date">Новосибирск <span id="today-label"></span></p>
         <h1 id="main-title">Куда сегодня?</h1>
         <p class="home-summary">Выбери событие, узнай, куда зайти после, и построй пеший маршрут.</p>
-        <a class="button primary home-action" href="/sib-today-pages/#evening">Собрать вечер</a>
+        <a class="button primary home-action" href="./#evening">Собрать вечер</a>
       </div>
       <nav class="home-discover" aria-labelledby="home-discover-title">
         <div class="home-discover-header">
@@ -48,23 +48,23 @@
           <button class="home-all-sections" id="home-menu-open" type="button" aria-haspopup="dialog" aria-controls="app-menu">Все разделы</button>
         </div>
         <div class="home-discover-links">
-          <a href="/sib-today-pages/#afisha">
+          <a href="./#afisha">
             <strong>Афиша</strong>
             <span>Театры, выставки, концерты и спорт</span>
           </a>
-          <a href="/sib-today-pages/#nearby">
+          <a href="./#nearby">
             <strong>Рядом сейчас</strong>
             <span>События и места поблизости</span>
           </a>
-          <a href="/sib-today-pages/#food">
+          <a href="./#food">
             <strong>Где поесть</strong>
             <span>Кафе, рестораны и бары</span>
           </a>
-          <a href="/sib-today-pages/?city=all#map">
+          <a href="./?city=all#map">
             <strong>Карта мест</strong>
             <span>Новосибирск и область</span>
           </a>
-          <a class="home-winter" href="/sib-today-pages/?places=winter&amp;city=all#map">
+          <a class="home-winter" href="./?places=winter&amp;city=all#map">
             <strong>Зимний отдых</strong>
             <span>Катки, лыжные базы и горнолыжные склоны</span>
           </a>
@@ -202,7 +202,7 @@
     <section id="wellness" data-screen hidden class="section wellness-section" aria-labelledby="wellness-title">
       <div class="section-head">
         <div><h2 id="wellness-title">Где отдохнуть</h2><p>Спа, термы, бани и бассейны.</p></div>
-        <a class="listing-link" href="/sib-today-pages/?places=wellness#map">Все точки на карте ↗</a>
+        <a class="listing-link" href="./?places=wellness#map">Все точки на карте ↗</a>
       </div>
       <div class="food-grid" id="wellness-grid"></div>
     </section>
@@ -215,7 +215,7 @@
         </div>
         <button class="button neutral saved-toggle" id="saved-toggle" type="button" aria-pressed="false"><span aria-hidden="true">♡</span> Сохранённое</button>
       </div>
-      <a id="saved-places-link" class="listing-link" href="/sib-today-pages/?placesSaved=1#map" hidden>Сохранённые места</a>
+      <a id="saved-places-link" class="listing-link" href="./?placesSaved=1#map" hidden>Сохранённые места</a>
       <div class="filter-bar">
         <div class="date-control" id="view-controls" role="group" aria-label="Дата события">
           <button type="button" data-range="today" aria-pressed="true">Сегодня</button>
@@ -238,7 +238,7 @@
       </div>
       <div id="theatre-controls" class="concert-controls theatre-controls" hidden>
         <label>Театр<select id="theatre-venue"><option value="">Все театры</option></select></label>
-        <a class="listing-link" href="/sib-today-pages/?places=theatre#map">Театры на карте ↗</a>
+        <a class="listing-link" href="./?places=theatre#map">Театры на карте ↗</a>
       </div>
       <div id="concert-controls" class="concert-controls" hidden>
         <label>Жанр<select id="concert-genre" aria-label="Жанр концерта"><option value="">Все жанры</option></select></label>
@@ -334,32 +334,32 @@
     </div>
     <nav aria-label="Разделы приложения">
       <div class="menu-quick">
-        <a href="/sib-today-pages/#evening">Собрать вечер</a>
-        <a href="/sib-today-pages/#nearby">Рядом сейчас</a>
+        <a href="./#evening">Собрать вечер</a>
+        <a href="./#nearby">Рядом сейчас</a>
       </div>
       <h3>Афиша</h3>
       <div class="menu-grid">
-        <a href="/sib-today-pages/?day=week&amp;category=stage#afisha">Театры</a>
-        <a href="/sib-today-pages/?day=week&amp;category=exhibitions#afisha">Выставки</a>
-        <a href="/sib-today-pages/?day=week&amp;category=sports#afisha">Спорт</a>
-        <a href="/sib-today-pages/?day=week&amp;category=concerts#afisha">Концерты</a>
-        <a href="/sib-today-pages/?day=week&amp;category=standup#afisha">Стендап</a>
-        <a href="/sib-today-pages/?day=week&amp;category=workshops#afisha">Мастер-классы</a>
-        <a href="/sib-today-pages/?day=week&amp;category=family#afisha">С детьми</a>
-        <a href="/sib-today-pages/#afisha">Вся афиша</a>
+        <a href="./?day=week&amp;category=stage#afisha">Театры</a>
+        <a href="./?day=week&amp;category=exhibitions#afisha">Выставки</a>
+        <a href="./?day=week&amp;category=sports#afisha">Спорт</a>
+        <a href="./?day=week&amp;category=concerts#afisha">Концерты</a>
+        <a href="./?day=week&amp;category=standup#afisha">Стендап</a>
+        <a href="./?day=week&amp;category=workshops#afisha">Мастер-классы</a>
+        <a href="./?day=week&amp;category=family#afisha">С детьми</a>
+        <a href="./#afisha">Вся афиша</a>
       </div>
       <h3>Места и подборки</h3>
       <div class="menu-grid">
-        <a href="/sib-today-pages/#food">Где поесть</a>
-        <a href="/sib-today-pages/?city=all#map">Карта мест области</a>
-        <a href="/sib-today-pages/?places=winter&amp;city=all#map">Зимний отдых</a>
-        <a href="/sib-today-pages/#wellness">Спа и отдых</a>
-        <a href="/sib-today-pages/?saved=1#afisha">Сохранённое</a>
-        <a href="/sib-today-pages/#plan">Подобрать план</a>
+        <a href="./#food">Где поесть</a>
+        <a href="./?city=all#map">Карта мест области</a>
+        <a href="./?places=winter&amp;city=all#map">Зимний отдых</a>
+        <a href="./#wellness">Спа и отдых</a>
+        <a href="./?saved=1#afisha">Сохранённое</a>
+        <a href="./#plan">Подобрать план</a>
         <a id="telegram-link" href="https://t.me/estonasegodnya_nsk_bot">Бот в Telegram</a>
       </div>
       <div class="menu-extra">
-        <a href="/sib-today-pages/#partners">Для площадок</a>
+        <a href="./#partners">Для площадок</a>
         <button id="share-app" type="button">Поделиться</button>
       </div>
     </nav>

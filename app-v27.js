@@ -6106,6 +6106,7 @@ function installDetails(getItems, getFood) {
 }
 
 function publicAppOrigin() {
+  if (staticEventFeed()) return new URL("./", document.baseURI).href;
   return document.querySelector('meta[name="public-app-url"]')?.content || location.origin;
 }
 
