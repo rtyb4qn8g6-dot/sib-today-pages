@@ -17,7 +17,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=7d3f0608990d" defer></script>
+  <script src="./app-v27.js?v=9b3094d305eb" defer></script>
 </head>
 <body>
   <header class="top">
@@ -207,8 +207,9 @@
           <label>Формат бара<select id="food-bar-format"></select></label>
           <button type="button" class="button neutral" id="food-reset" hidden>Сбросить фильтры</button>
         </div>
+        <div class="venue-pagination"><p id="food-count" class="results-meta" role="status"></p><a id="food-open-map" class="listing-link" href="./#map" hidden>На карте</a></div>
         <div class="food-grid" id="food-grid" aria-label="Заведения Новосибирской области"></div>
-        <div class="venue-pagination"><p id="food-count" class="results-meta" role="status"></p><button class="button neutral" id="food-more" type="button" hidden>Ещё места</button></div>
+        <div class="venue-pagination"><button class="button neutral" id="food-more" type="button" hidden>Ещё места</button></div>
         <p id="food-empty" class="results-meta" hidden>Под эти фильтры ничего не нашлось. Выбери другую кухню, формат или сбрось фильтры.</p>
       </div>
     </section>

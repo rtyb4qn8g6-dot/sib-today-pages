@@ -213,6 +213,7 @@ const FOOD_CUISINES = {
   vietnamese: "Вьетнамская", korean: "Корейская", thai: "Тайская", armenian: "Армянская",
   azerbaijani: "Азербайджанская", german: "Немецкая", mediterranean: "Средиземноморская",
   home: "Домашняя", buryat: "Бурятская",
+  chinese: "Китайская", indian: "Индийская",
 };
 
 const BAR_FORMATS = {
@@ -258,7 +259,7 @@ const VENUE_BAR_FORMATS = {
 };
 
 const CUISINE_GROUPS = {
-  asian: ["panasian", "japanese", "vietnamese", "korean", "thai"],
+  asian: ["panasian", "japanese", "vietnamese", "korean", "thai", "chinese", "indian"],
   european: ["italian", "german", "mediterranean"],
   caucasian: ["georgian", "armenian", "azerbaijani"],
 };
@@ -299,8 +300,7 @@ function venueBarLabels(item) {
   return venueBarFormats(item).map((key) => BAR_FORMATS[key]).filter(Boolean);
 }
 
-function setVenueProfileOptions(select, items, choices, matches, any) {
-  const previous = select.value;
+function setVenueProfileOptions(select, items, choices, matches, any, previous = select.value) {
   const available = Object.entries(choices).filter(([key]) => items.some((item) => matches(item, key)));
   select.replaceChildren(new Option(any, ""), ...available.map(([key, label]) => new Option(label, key)));
   select.value = available.some(([key]) => key === previous) ? previous : "";
@@ -3413,6 +3413,151 @@ const DIRECTORY_VENUES = [
     address: "Партизанская, 2А", coords: [55.445228, 78.324530], gisId: "70000001077492225", averageCheck: 450,
     description: "Кафе бурятской кухни, куда можно зайти за буузами.", cuisines: ["buryat"],
   },
+  {
+    id: "yummy-chu", title: "Yummy Chu", category: "dining", venueType: "Азиатское гастробистро",
+    address: "Красный проспект, 17", coords: [55.026301, 82.921088], gisId: "70000001103338177", averageCheck: 800,
+    description: "Гастробистро в центре с китайской кухней. Меню и цены конкретных блюд собраны в карточке.", cuisines: ["chinese"],
+  },
+  {
+    id: "sinlun-cafe", title: "Sinlun Cafe", category: "dining", venueType: "Кафе китайской кухни",
+    address: "Кирова, 29", coords: [55.016351, 82.948523], gisId: "70000001006770365", averageCheck: 1400,
+    description: "Китайское кафе рядом с ГПНТБ. Удобно совместить визит с библиотекой или прогулкой по Октябрьскому району.", cuisines: ["chinese"],
+  },
+  {
+    id: "dao-gogolya", title: "Dao", category: "dining", venueType: "Ресторан китайской кухни",
+    address: "Гоголя, 42", coords: [55.043825, 82.939103], gisId: "70000001039789590", averageCheck: 1400,
+    description: "Китайский ресторан на улице Гоголя. В карточке есть меню и контакты для бронирования.", cuisines: ["chinese"],
+  },
+  {
+    id: "kuhnya-li", title: "Кухня Ли", category: "dining", venueType: "Китайское бистро",
+    address: "Ленина, 3", coords: [55.029615, 82.917355], gisId: "70000001056476869", averageCheck: 1250,
+    description: "Китайское бистро у гостиницы «Центральная» на Ленина.", cuisines: ["chinese"],
+  },
+  {
+    id: "aziya-kommunisticheskaya", title: "Азия", category: "dining", venueType: "Ресторан китайской кухни",
+    address: "Коммунистическая, 35", coords: [55.023559, 82.920604], gisId: "70000001119411130", averageCheck: 2000,
+    description: "Ресторан с китайской кухней на Коммунистической. Фотографии и меню доступны в карточке заведения.", cuisines: ["chinese"],
+  },
+  {
+    id: "namaste-india-1905", title: "Намасте Индия", category: "dining", venueType: "Индийский ресторан",
+    address: "1905 года, 69", coords: [55.044080, 82.906959], gisId: "70000001116000510", averageCheck: 1100,
+    description: "Ресторан индийской кухни на улице 1905 года. В карточке опубликованы меню и часы работы.", cuisines: ["indian"],
+  },
+  {
+    id: "namaste-market-nsk", title: "Намасте · Центральный рынок", category: "dining", venueType: "Индийская закусочная",
+    address: "Мичурина, 12, Центральный рынок", coords: [55.041772, 82.923219], gisId: "70000001052609703", averageCheck: 550,
+    description: "Точка с индийскими блюдами на фудкорте Центрального рынка. Можно зайти на быстрый обед.", cuisines: ["indian"],
+  },
+  {
+    id: "no-spicy-please", title: "No Spicy Please", category: "dining", venueType: "Азиатский гастробар",
+    address: "Орджоникидзе, 18", coords: [55.030623, 82.917113], gisId: "70000001033369106", averageCheck: 700,
+    description: "Азиатский бар на Орджоникидзе. В каталоге есть паназиатское меню; остроту выбранного блюда лучше уточнить при заказе.",
+    cuisines: ["panasian"], barFormats: ["gastro"],
+  },
+  {
+    id: "tatarsk-shaman", title: "Шаман", category: "dining", locality: "tatarsk", venueType: "Кафе",
+    address: "Володарского, 40", coords: [55.217712, 75.957967], gisId: "70000001081874143", averageCheck: 250,
+    description: "Кафе русской кухни на Володарского.", cuisines: ["russian"],
+  },
+  {
+    id: "tatarsk-stary-zamok", title: "Старый замок", category: "dining", locality: "tatarsk", venueType: "Кафе",
+    address: "Ленина, 100", coords: [55.218697, 75.967962], gisId: "70000001067824248", averageCheck: 300,
+    description: "Кафе в Татарске на улице Ленина. Контакты и часы работы есть в карточке.",
+  },
+  {
+    id: "tatarsk-dvorik", title: "Дворик", category: "dining", locality: "tatarsk", venueType: "Кафе",
+    address: "Светланский переулок, 2", coords: [55.220452, 75.973866], gisId: "70000001103676076", averageCheck: 300,
+    description: "Кафе с русской кухней в Светланском переулке.", cuisines: ["russian"],
+  },
+  {
+    id: "tatarsk-museum-savchenko", title: "Историко-краеведческий музей им. Н. Я. Савченко", category: "culture", locality: "tatarsk", venueType: "Краеведческий музей",
+    address: "Телегина, 52", coords: [55.230156, 75.987288], gisId: "70000001053564585",
+    description: "Музей о прошлом Татарска и района. В фондах собраны предметы местного быта и материалы по истории города.", tags: ["history"],
+  },
+  {
+    id: "suzun-vkus-vostoka", title: "Вкус Востока", category: "dining", locality: "suzun", venueType: "Ресторан",
+    address: "Ленина, 23", coords: [53.783165, 82.317171], gisId: "70000001067976656", averageCheck: 700,
+    description: "Ресторан с восточными и европейскими блюдами. Находится рядом с музейными площадками Сузуна.", cuisines: ["european"],
+  },
+  {
+    id: "suzun-galateya", title: "Галатея", category: "dining", locality: "suzun", venueType: "Кафе",
+    address: "Ленина, 54", coords: [53.775762, 82.320833], gisId: "70000001054347572", averageCheck: 300,
+    description: "Кафе русской кухни в Сузуне на улице Ленина.", cuisines: ["russian"],
+  },
+  {
+    id: "suzun-mayak", title: "Маяк", category: "dining", locality: "suzun", venueType: "Кафе",
+    address: "Ленина, 52/4", coords: [53.776139, 82.319796], gisId: "70000001104366826", averageCheck: 450,
+    description: "Кафе на Ленина с русской кухней. Меню и часы работы указаны в карточке.", cuisines: ["russian"],
+  },
+  {
+    id: "suzun-monetny-dvor", title: "Монетный двор", category: "culture", locality: "suzun", venueType: "Музей",
+    address: "Ленина, 22В", coords: [53.786000, 82.314071], gisId: "70000001063209358",
+    description: "Экспозиция о сибирской монете и её изготовлении. Входит в музейный комплекс «Сузун-завод. Монетный двор».", tags: ["history"],
+  },
+  {
+    id: "suzun-medny-zavod", title: "Медеплавильный завод", category: "culture", locality: "suzun", venueType: "Музей промышленной истории",
+    address: "Ленина, 22Б", coords: [53.786671, 82.313609], gisId: "70000001053171784",
+    description: "Музей на территории бывшего завода. Экспозиция показывает, как обрабатывали медную руду и работало производство.", tags: ["history"],
+  },
+  {
+    id: "suzun-folk-icons", title: "Музей сибирской народной иконы", category: "culture", locality: "suzun", venueType: "Музей",
+    address: "Калинина, 7", coords: [53.782885, 82.317496], gisId: "70000001056686879",
+    description: "Музей сузунских иконописцев в здании бывшей церковно-приходской школы. Здесь показывают работы местных мастеров.",
+    url: "https://suzunturizm.ru/muzej-sibirskoj-narodnoj-ikony", tags: ["art", "history"],
+  },
+  {
+    id: "kolyvan-local-history", title: "Колыванский краеведческий музей", category: "culture", locality: "kolyvan", venueType: "Краеведческий музей",
+    address: "Карла Маркса, 66", coords: [55.304607, 82.751295], gisId: "70000001020435762",
+    description: "Музей в историческом здании купеческой Колывани. Экспозиция знакомит с бытом, ремёслами и историей посёлка.", tags: ["history"],
+    url: "https://kolyvan-museum.ru/", priceLabel: "Взрослый билет — 100 ₽, детский (7–16 лет) — 50 ₽",
+    priceSource: "https://www.kolyvan-museum.ru/index.php/deyatelnost-uchrezhdeniya/stoimost-uslug",
+  },
+  {
+    id: "kolyvan-sports-museum", title: "Музей спорта Колыванского района", category: "culture", locality: "kolyvan", venueType: "Музей",
+    address: "Карла Маркса, 64 к1", coords: [55.303279, 82.751518], gisId: "70000001034186609",
+    description: "Музей об истории районного спорта. Перед поездкой уточните режим посещения.", tags: ["history"],
+  },
+  {
+    id: "kolyvan-traktir-moskovskaya", title: "Трактиръ на Московской", category: "dining", locality: "kolyvan", venueType: "Закусочная",
+    address: "Московская, 41", coords: [55.306428, 82.743234], gisId: "70000001020439032", averageCheck: 800,
+    description: "Закусочная с русской кухней на Московской улице в Колывани.", cuisines: ["russian"],
+  },
+  {
+    id: "kolyvan-pizza-asia", title: "Пицца и Азия", category: "dining", locality: "kolyvan", venueType: "Кафе",
+    address: "Советская, 58/1", coords: [55.305866, 82.736165], gisId: "70000001045421353",
+    description: "Кафе на Советской. Ассортимент и условия заказа уточняйте в карточке.",
+  },
+  {
+    id: "kochenevo-local-history", title: "Коченёвский краеведческий музей", category: "culture", locality: "kochenevo", venueType: "Краеведческий музей",
+    address: "Мало-Кузнецкая, 27А", coords: [55.024460, 82.202789], gisId: "70000001022553441",
+    description: "Районный музей с выставками об истории Коченёва, жителях района и повседневной жизни в Сибири.",
+    url: "https://kochenev-muzey.ru/", tags: ["history"],
+  },
+  {
+    id: "kochenevo-edem", title: "Эдем", category: "dining", locality: "kochenevo", venueType: "Кафе-ресторан",
+    address: "Лермонтова, 45/1", coords: [55.019120, 82.192648], gisId: "70000001030254216", averageCheck: 1700,
+    description: "Кафе-ресторан европейской кухни на улице Лермонтова. Условия бронирования можно уточнить по контактам заведения.", cuisines: ["european"],
+  },
+  {
+    id: "kochenevo-flagman", title: "Флагман", category: "dining", locality: "kochenevo", venueType: "Кафе",
+    address: "Победы, 5А", coords: [55.020737, 82.207430], gisId: "70000001022402617", averageCheck: 400,
+    description: "Кафе русской кухни на улице Победы.", cuisines: ["russian"],
+  },
+  {
+    id: "maslyanino-local-history", title: "Маслянинский историко-краеведческий музей", category: "culture", locality: "maslyanino", venueType: "Краеведческий музей",
+    address: "Пролетарская, 14", coords: [54.347703, 84.209175], gisId: "70000001035103497",
+    description: "Музей с исторической, этнографической и природной экспозициями Маслянинского района.", tags: ["history"],
+  },
+  {
+    id: "maslyanino-vo-blin", title: "Во блин", category: "dining", locality: "maslyanino", venueType: "Кафе",
+    address: "Озёрная, 75/1", coords: [54.337675, 84.211801], gisId: "70000001069254216", averageCheck: 700,
+    description: "Кафе русской кухни на Озёрной улице.", cuisines: ["russian"],
+  },
+  {
+    id: "maslyanino-magiya-vkusa", title: "Магия вкуса", category: "dining", locality: "maslyanino", venueType: "Кафе",
+    address: "Пролетарская, 12А/1", coords: [54.347876, 84.209759], gisId: "70000001075078146", averageCheck: 350,
+    description: "Кафе на Пролетарской улице, в нескольких минутах от краеведческого музея.",
+  },
 ].map(({ gisId, url, ...place }) => {
   const twoGisUrl = "https://2gis.ru/novosibirsk/firm/" + gisId;
   return {
@@ -3757,7 +3902,7 @@ function venuePhoto(item, className, { decorative = false, eager = false } = {})
 
 const cityKinds = {
   wellness: "Спа и термы", theatre: "Театры", sports: "Спортивные площадки", winter: "Зимний отдых", music: "Концертные площадки", culture: "Музеи и арт", outdoors: "Прогулки",
-  dining: "Кафе и рестораны", coffee: "Кофейни", bars: "Бары", nightlife: "Ночные клубы", coworking: "Коворкинги"
+  dining: "Кафе и рестораны", coffee: "Кофейни", bars: "Бары", nightlife: "Ночные клубы", coworking: "Коворкинги", food: "Кафе, рестораны и бары"
 };
 const winterFormats = {
   "indoor-ice": "Крытые катки", "outdoor-ice": "Открытые катки", "cross-country": "Лыжные базы", "downhill-ski": "Горные лыжи"
@@ -3777,6 +3922,7 @@ const cityLocalities = {
   nsk: "Новосибирск", academy: "Академгородок и рядом", berdsk: "Бердск", krasnoobsk: "Краснообск",
   koltsovo: "Кольцово", iskitim: "Искитим", ob: "Обь", kamenushka: "Каменушка", kuibyshev: "Куйбышев", toguchin: "Тогучин",
   barabinsk: "Барабинск", cherepanovo: "Черепаново", ordynskoye: "Ордынское",
+  tatarsk: "Татарск", suzun: "Сузун", kolyvan: "Колывань", kochenevo: "Коченёво", maslyanino: "Маслянино",
 };
 
 function venueLocality(item) {
@@ -3791,6 +3937,7 @@ function venueInLocality(item, area) {
 
 function venueMatchesKind(item, kind) {
   return !kind || kind === item.category || kind === item.secondaryCategory ||
+    (kind === "food" && isFoodVenue(item)) ||
     (kind === "bars" && matchesFoodCategory(item, kind));
 }
 
@@ -3904,6 +4051,7 @@ function installCityMap(getData, showDetails, toggleSaved) {
   });
   const params = new URLSearchParams(location.search);
   const asked = params.get("places");
+  query.value = params.get("q") ?? "";
   saved.setAttribute("aria-pressed", String(params.get("placesSaved") === "1"));
   window.addEventListener("hashchange", () => {
     if (location.hash !== "#map" && panel.classList.contains("city-map-expanded")) setExpanded(false);
@@ -3969,7 +4117,7 @@ function installCityMap(getData, showDetails, toggleSaved) {
     const info = [item.venueType || cityKinds[item.category], itemLocality === "nsk" ? "" : cityLocalities[itemLocality], item.address].filter(Boolean);
     const value = item.guestCheck ?? item.averageCheck;
     if (value) info.push((!item.guestCheck && item.checkLabel) || "≈ " + labels.format(value) + " ₽");
-    else if (item.priceLabel && (item.category === "coworking" || item.secondaryCategory === "coworking")) info.push(item.priceLabel);
+    else if (item.priceLabel) info.push(item.priceLabel);
     const actions = node("div", "city-spot-actions");
     const more = cardDetailLink(item, showDetails, "Открыть карточку", "listing-link listing-detail-link");
     const booked = getData().saved.has("place:" + item.id);
@@ -4088,11 +4236,12 @@ function installCityMap(getData, showDetails, toggleSaved) {
     const data = getData();
     const scope = [locality.value, kind.value, region.value].join(":");
     if (profileScope !== scope) {
+      const first = profileScope === undefined;
       profileScope = scope;
       const items = data.items.filter((item) => venueInLocality(item, locality.value) && venueMatchesKind(item, kind.value) &&
         (!region.value || cityRegion(item) === region.value));
-      setVenueProfileOptions(cuisine, items, FOOD_CUISINES, venueMatchesCuisine, "Любая кухня");
-      setVenueProfileOptions(barFormat, items, BAR_FORMATS, venueMatchesBarFormat, "Любой формат");
+      setVenueProfileOptions(cuisine, items, FOOD_CUISINES, venueMatchesCuisine, "Любая кухня", first ? params.get("cuisine") : cuisine.value);
+      setVenueProfileOptions(barFormat, items, BAR_FORMATS, venueMatchesBarFormat, "Любой формат", first ? params.get("barFormat") : barFormat.value);
     }
     visible = cityVisible(data.items, { locality: locality.value, kind: kind.value, query: query.value, tag: tag.value, region: region.value,
       cuisine: cuisine.value, barFormat: barFormat.value,
@@ -4144,21 +4293,21 @@ function installCityMap(getData, showDetails, toggleSaved) {
       rinkStatus.value = "";
       refreshChoiceSelect(rinkStatus);
     }
-    if (control === locality || control === region || control === kind) {
-      if (locality.value !== "nsk") {
-        region.value = "";
-        refreshChoiceSelect(region);
-      }
-      const url = new URL(location.href);
-      url.searchParams.set("city", locality.value || "all");
-      if (region.value) url.searchParams.set("region", region.value);
-      else url.searchParams.delete("region");
-      if (kind.value) url.searchParams.set("places", kind.value);
-      else url.searchParams.delete("places");
-      history.replaceState(history.state, "", url);
+    if (control === locality && locality.value !== "nsk") {
+      region.value = "";
+      refreshChoiceSelect(region);
     }
     listLimit = 24;
     update();
+    if ([locality, region, kind, cuisine, barFormat].includes(control)) {
+      const url = new URL(location.href);
+      url.searchParams.set("city", locality.value || "all");
+      for (const [key, value] of Object.entries({ region: region.value, places: kind.value, cuisine: cuisine.value, barFormat: barFormat.value })) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      history.replaceState(history.state, "", url);
+    }
     if (view === "map") fitMarkers();
   });
   for (const button of winterButtons) button.addEventListener("click", () => {
@@ -4175,13 +4324,13 @@ function installCityMap(getData, showDetails, toggleSaved) {
     if (view === "map" && (kind.value === "winter" || locality.value !== "nsk" || region.value)) fitMarkers();
   });
   fit.addEventListener("click", fitMarkers);
-  if (params.get("placesSaved") === "1" || ["winter", "coworking"].includes(asked) || requestedCity) setView("list");
+  if (params.get("view") !== "map" && (params.get("placesSaved") === "1" || ["winter", "coworking"].includes(asked) || requestedCity)) setView("list");
   else if (window.L) {
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       if (view === "map") {
         setView("map");
-        if (region.value) fitMarkers();
+        if (region.value || params.get("view") === "map") fitMarkers();
       }
       observer.disconnect();
     });
@@ -6838,6 +6987,7 @@ function fetchAppApi(path, options) {
   const foodCuisine = get("food-cuisine");
   const foodBarFormat = get("food-bar-format");
   const foodReset = get("food-reset");
+  const foodOpenMap = get("food-open-map");
   const categories = {
     stage: "Спектакль",
     concerts: "Концерт",
@@ -6933,7 +7083,6 @@ function fetchAppApi(path, options) {
   for (const [id, label] of Object.entries(cityLocalities)) {
     if (diningDirectory.some((item) => venueInLocality(item, id))) foodLocality.add(new Option(label, id));
   }
-  foodLocality.value = "nsk";
   const wellness = cityItems.filter((item) => item.category === "wellness");
   const theatreControls = get("theatre-controls");
   const theatreSelect = get("theatre-venue");
@@ -6945,6 +7094,9 @@ function fetchAppApi(path, options) {
   const concertPrice = get("concert-price");
   const concertLocal = get("concert-local");
   const queryParams = new URL(window.location.href).searchParams;
+  const requestedFoodCity = queryParams.get("city");
+  foodLocality.value = requestedFoodCity === "all" ? "" :
+    Array.from(foodLocality.options).some((option) => option.value === requestedFoodCity) ? requestedFoodCity : "nsk";
   for (const [value, label] of Object.entries(CONCERT_GENRES)) genreSelect.add(new Option(label, value));
   const screens = [...document.querySelectorAll("main > section[data-screen]")];
   const screenIds = new Set(screens.map(({ id }) => id));
@@ -7033,9 +7185,11 @@ function fetchAppApi(path, options) {
   const askedTheatre = queryParams.get("theatre");
   if (theatreOptions.some(({ id }) => id === askedTheatre)) theatreSelect.value = askedTheatre;
   const askedRange = queryParams.get("day");
+  const requestedFoodKind = queryParams.get("food");
   const state = {
     range: Object.hasOwn(rangeLabels, askedRange) ? askedRange : "today",
-    category: Object.hasOwn(categories, requestedCategory) ? requestedCategory : "all", search: "", savedOnly: queryParams.get("saved") === "1", foodCategory: "all", foodSearch: "",
+    category: Object.hasOwn(categories, requestedCategory) ? requestedCategory : "all", search: "", savedOnly: queryParams.get("saved") === "1",
+    foodCategory: foodButtons.some((button) => button.dataset.food === requestedFoodKind) ? requestedFoodKind : "all", foodSearch: "",
   };
   let scheduleKey = "";
   let feedLoading = false;
@@ -7129,10 +7283,11 @@ function fetchAppApi(path, options) {
   function updateFoodFilters() {
     const scope = foodLocality.value + ":" + state.foodCategory;
     if (foodFilterScope === scope) return;
+    const first = foodFilterScope === undefined;
     foodFilterScope = scope;
     const items = diningDirectory.filter(matchesFoodKind);
-    setVenueProfileOptions(foodCuisine, items, FOOD_CUISINES, venueMatchesCuisine, "Любая кухня");
-    setVenueProfileOptions(foodBarFormat, items, BAR_FORMATS, venueMatchesBarFormat, "Любой формат");
+    setVenueProfileOptions(foodCuisine, items, FOOD_CUISINES, venueMatchesCuisine, "Любая кухня", first ? queryParams.get("cuisine") : foodCuisine.value);
+    setVenueProfileOptions(foodBarFormat, items, BAR_FORMATS, venueMatchesBarFormat, "Любой формат", first ? queryParams.get("barFormat") : foodBarFormat.value);
   }
 
   function hostFor(link) {
@@ -7320,6 +7475,23 @@ function fetchAppApi(path, options) {
     get("food-empty").hidden = Boolean(visible.length);
     get("food-count").textContent = visible.length ? "Показано " + Math.min(visible.length, foodLimit) + " из " + visible.length : "";
     get("food-more").hidden = visible.length <= foodLimit;
+    if (activeScreen === "food") {
+      const filters = { city: foodLocality.value || "all", cuisine: foodCuisine.value, barFormat: foodBarFormat.value };
+      const url = new URL(location.href);
+      for (const [key, value] of Object.entries({ ...filters, food: state.foodCategory === "all" ? "" : state.foodCategory })) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      if (url.href !== location.href) history.replaceState(history.state, "", url);
+      const map = new URL(publicAppOrigin());
+      map.hash = "map";
+      map.searchParams.set("view", "map");
+      map.searchParams.set("places", state.foodCategory === "all" ? "food" : state.foodCategory);
+      for (const [key, value] of Object.entries(filters)) if (value) map.searchParams.set(key, value);
+      if (state.foodSearch) map.searchParams.set("q", state.foodSearch);
+      foodOpenMap.href = map.href;
+      foodOpenMap.hidden = !visible.length;
+    }
     if (foodReset) {
       foodReset.hidden = foodLocality.value === "nsk" && !state.foodSearch && state.foodCategory === "all" && !foodCuisine.value && !foodBarFormat.value;
     }
