@@ -4954,7 +4954,7 @@ function eveningMetric(action, details) {
   }).catch(() => {});
 }
 
-function installEvening(getData) {
+function installEvening(getData, refreshSchedule) {
   const section = document.getElementById("evening");
   const header = section.querySelector(".evening-header");
   const title = document.getElementById("evening-title");
@@ -5079,7 +5079,7 @@ function installEvening(getData) {
   function card(pair, { compare = false, sharePlan = false, highlight = false, venues = [] } = {}) {
     const article = node("article", "evening-card");
     if (highlight) article.classList.add("evening-winner");
-    const started = pair.starts <= Date.now();
+    const started = pair.starts <= getData().now.getTime();
     const stamp = afterClock.format(pair.starts) + " · " + eveningDayLabel.format(pair.starts);
     const first = node("div", "evening-stop");
     first.append(node("p", "evening-stamp", stamp), node("h3", "", pair.title), node("p", "evening-meta", pair.venue + " · " + pair.address));
@@ -5150,13 +5150,13 @@ function installEvening(getData) {
     for (const input of buttons) input.disabled = createBusy || (selection.size >= 2 && !input.checked);
     const compare = content.querySelector("#evening-compare");
     if (!compare) return;
-    compare.disabled = createBusy || selection.size !== 2;
+    compare.disabled = createBusy || selection.size !== 2 || !getData().canVote;
     compare.textContent = createBusy ? "Создаём голосование…" : "Сравнить с друзьями";
     content.querySelector("#evening-selection-count").textContent = "Для голосования выбрано " + selection.size + " из 2 планов.";
   }
 
   async function createPoll() {
-    if (createBusy || selection.size !== 2) return;
+    if (createBusy || selection.size !== 2 || !getData().canVote) return;
     const refs = shown.filter((pair) => selection.has(pair.key))
       .map(({ eventId, occurrence, placeId, starts }) => ({ eventId, occurrence, placeId, starts }));
     if (refs.length !== 2) return;
@@ -5164,6 +5164,7 @@ function installEvening(getData) {
     const draft = createRequest;
     const message = content.querySelector("#evening-create-status");
     createBusy = true;
+    let recover = false;
     refreshChoices();
     message.textContent = "";
     try {
@@ -5176,11 +5177,20 @@ function installEvening(getData) {
       renderPoll(poll);
       content.querySelector("#evening-copy-link")?.focus({ preventScroll: true });
     } catch (error) {
-      message.textContent = error.message === "plans_changed" ?
-        "Один из планов изменился или уже начался. Выбери два других варианта." :
+      recover = ["plans_changed", "plans_started"].includes(error.message);
+      message.textContent = recover ? "Обновляем доступные планы…" :
         "Не удалось создать голосование. Попробуй ещё раз через несколько секунд.";
+      if (recover) await refreshSchedule(true);
     } finally {
       createBusy = false;
+      if (recover) {
+        selection.clear();
+        createRequest = null;
+        currentSignature = null;
+        renderSearch();
+        const updatedStatus = content.querySelector("#evening-create-status");
+        if (updatedStatus && getData().canVote) updatedStatus.textContent = "Подборка обновилась. Отметь два плана.";
+      }
       refreshChoices();
     }
   }
@@ -5189,10 +5199,12 @@ function installEvening(getData) {
     return { date: date.value, time: time.value, region: region.value, budget: Number(budget.value), foodKind: foodKind.value };
   }
 
-  function updateDays(now = new Date()) {
+  function updateDays(now = getData().now) {
     const today = planDateKey(now);
-    if (date.options[0]?.value === today) return;
+    const oldToday = date.options[0]?.value;
+    if (oldToday === today) return;
     const previous = date.value;
+    const preset = presets.find((item) => item.getAttribute("aria-pressed") === "true")?.dataset.eveningPreset;
     const dayNames = ["Сегодня", "Завтра"];
     const options = Array.from({ length: 7 }, (_, offset) => {
       const day = new Date(now.getTime() + offset * planDayMs);
@@ -5200,11 +5212,10 @@ function installEvening(getData) {
       return new Option(label, planDateKey(day));
     });
     date.replaceChildren(...options);
-    if (options.some((option) => option.value === previous)) date.value = previous;
-    if (filters?.date < today) {
-      filters.date = today;
-      markPreset();
-    }
+    if (preset === "tomorrow") date.value = options[1].value;
+    else if (!preset && previous !== oldToday && options.some((option) => option.value === previous)) date.value = previous;
+    if (filters) filters.date = date.value;
+    refreshChoiceSelect(date);
   }
 
   function markPreset(active) {
@@ -5233,34 +5244,38 @@ function installEvening(getData) {
 
   function renderSearch() {
     if (createBusy) return;
-    updateDays();
     const data = getData();
+    const { now, canVote } = data;
+    updateDays(now);
     if (!data.loaded) {
       status.textContent = "Загружаем афишу…";
       return;
     }
-    const { matches, alternatives } = eveningCandidates(data.events, data.food, filters);
+    const { matches, alternatives } = eveningCandidates(data.events, data.food, filters, now);
     const knownSlots = new Set(matches.map(([pair]) => eveningSlot(pair)));
     const chosen = alternatives.filter(([pair]) => !knownSlots.has(eveningSlot(pair)));
     const canShow = chosen.length > 0 && matches.length < 3;
     const groups = matches.concat(showAlternatives ? chosen.slice(0, 3 - matches.length) : []);
     const candidates = groups.map((venues) =>
       venues.find((pair) => pair.placeId === selectedPlaces.get(eveningSlot(pair))) || venues[0]);
-    const suggestions = candidates.length ? [] : eveningSuggestions(data.events, data.food, filters);
-    const signature = JSON.stringify([candidates, groups, canShow, showAlternatives, offer, suggestions]);
+    const suggestions = candidates.length ? [] : eveningSuggestions(data.events, data.food, filters, now);
+    const signature = JSON.stringify([candidates, groups, canShow, showAlternatives, offer, suggestions, canVote]);
     if (signature === currentSignature) return;
     currentSignature = signature;
     shown = candidates;
     selection = new Set([...selection].filter((key) => shown.some((pair) => pair.key === key)));
-    status.textContent = shown.length ? "" : canShow ? "По этому бюджету пока нет вариантов с известной ценой обоих пунктов." :
-      "По этим фильтрам готовых планов пока нет.";
+    const isToday = filters.date === planDateKey(now);
+    status.textContent = !canVote ? "Голосование временно недоступно. Можно открыть и отправить отдельный план." :
+      shown.length >= 2 ? "" : canShow ? "По этому бюджету пока нет вариантов с известной ценой обоих пунктов." :
+        isToday ? "На сегодня осталось меньше двух планов для голосования." :
+          shown.length ? "Для голосования нужны два плана." : "По этим фильтрам готовых планов пока нет.";
     if (shown.length && !seenResults) {
       seenResults = true;
       eveningMetric("results");
     }
     const grid = node("div", "evening-grid");
     for (const [index, pair] of shown.entries()) {
-      grid.append(card(pair, { compare: shown.length >= 2, sharePlan: true, venues: groups[index] }));
+      grid.append(card(pair, { compare: canVote && shown.length >= 2, sharePlan: true, venues: groups[index] }));
     }
     content.replaceChildren(grid);
     if (shown.some((pair) => Number.isFinite(pair.walkingMinutes))) content.append(afterRouteAttribution());
@@ -5287,7 +5302,19 @@ function installEvening(getData) {
         renderSearch();
       }));
     }
-    if (shown.length >= 2) {
+    if (!canVote) {
+      const retry = button("Обновить расписание", "button neutral", async () => {
+        retry.disabled = true;
+        await refreshSchedule(true);
+        retry.disabled = false;
+      });
+      content.append(retry);
+    } else if (shown.length < 2 && isToday) {
+      content.append(button("Показать планы на завтра", "button neutral", () => {
+        applyFilters({ ...filters, date: date.options[1].value, time: "all" }, "tomorrow");
+        form.querySelector('button[type="submit"]').focus({ preventScroll: true });
+      }));
+    } else if (shown.length >= 2) {
       const controls = node("div", "evening-compare");
       const progress = node("p", "evening-meta");
       progress.id = "evening-selection-count";
@@ -5395,7 +5422,7 @@ function installEvening(getData) {
         voting.append(button("Утвердить план", "listing-link", () => refreshPoll("finish", index)));
       }
       if (winner) {
-        if (pair.starts > Date.now()) voting.append(anchor("Открыть план", eveningPairUrl(pair, publicAppOrigin())));
+        if (pair.starts > getData().now.getTime()) voting.append(anchor("Открыть план", eveningPairUrl(pair, publicAppOrigin())));
         voting.append(sharePoll("Отправить выбранный план", "Наш план на вечер."));
       }
       panel.append(voting);
@@ -5514,7 +5541,7 @@ function installEvening(getData) {
     updateDays();
     filters = readFilters();
     for (const preset of presets) preset.addEventListener("click", () => {
-      const now = new Date();
+      const { now } = getData();
       updateDays(now);
       const mode = preset.dataset.eveningPreset;
       const [hour, minute] = afterClock.format(now).split(":");
@@ -6396,11 +6423,21 @@ function fetchAppApi(path, options) {
   let feedLoading = false;
   let lastRequested = 0;
   let scheduleLoaded = false;
+  let eveningSchedule;
+  let eveningScheduleRequest;
+  let eveningScheduleAttempt = -Infinity;
+  let eveningScheduleFailed = false;
   let foodLimit = 12;
   let foodFilterKind;
 
   const listingDetails = installDetails(() => [...venueCatalog, ...places, ...events, ...curated], () => food);
-  const renderEvening = installEvening(() => ({ events, food, loaded: scheduleLoaded }));
+  const renderEvening = installEvening(() => ({
+    events: eveningSchedule?.events ?? events,
+    food,
+    loaded: Boolean(eveningSchedule) || (eveningScheduleFailed && scheduleLoaded),
+    canVote: Boolean(eveningSchedule) && !eveningScheduleFailed,
+    now: new Date(eveningSchedule ? eveningSchedule.now + performance.now() - eveningSchedule.receivedAt : Date.now()),
+  }), refreshEveningSchedule);
   const renderNearby = installNearby(() => food, listingDetails.show);
   const renderPlan = installPlanner(() => ({ events, food, restaurants, wellness, walks: WALKS, loaded: scheduleLoaded }), listingDetails.show);
   const renderCity = installCityMap(() => ({ items: mapItems, saved }), listingDetails.show, (id) => { toggleBookmark(id); render(); });
@@ -6706,6 +6743,36 @@ function fetchAppApi(path, options) {
       : "Источники временно недоступны";
   }
 
+  async function readSchedule(response) {
+    if (!response.ok) throw new Error("Schedule unavailable");
+    const data = await response.json();
+    if (!Array.isArray(data.events) || !Array.isArray(data.sources)) throw new Error("Invalid schedule");
+    return data;
+  }
+
+  function refreshEveningSchedule(force = false) {
+    if (eveningScheduleRequest) return eveningScheduleRequest;
+    if (!force && performance.now() - eveningScheduleAttempt < 120_000) return;
+    eveningScheduleAttempt = performance.now();
+    eveningScheduleRequest = (async () => {
+      try {
+        const response = await fetchAppApi("/api/events", { headers: { accept: "application/json" }, cache: "no-store" });
+        const receivedAt = performance.now();
+        const data = await readSchedule(response);
+        if (!Number.isSafeInteger(data.serverNow)) throw new Error("Schedule time unavailable");
+        eveningSchedule = { events: mergeSchedule(data.events, data.sources), now: data.serverNow, receivedAt };
+        eveningScheduleFailed = false;
+      } catch {
+        eveningScheduleFailed = true;
+        await refreshSchedule();
+      } finally {
+        eveningScheduleRequest = null;
+        if (activeScreen === "evening") renderEvening();
+      }
+    })();
+    return eveningScheduleRequest;
+  }
+
   async function refreshSchedule() {
     if (feedLoading || Date.now() - lastRequested < 120_000) return;
     feedLoading = true;
@@ -6714,9 +6781,7 @@ function fetchAppApi(path, options) {
       const snapshot = staticEventFeed();
       const options = {headers: {accept: "application/json"}};
       const response = snapshot ? await fetch(snapshot, options) : await fetchAppApi("/api/events", options);
-      if (!response.ok) throw new Error("Schedule unavailable");
-      const data = await response.json();
-      if (!Array.isArray(data.events) || !Array.isArray(data.sources)) throw new Error("Invalid schedule");
+      const data = await readSchedule(response);
       events = mergeSchedule(data.events, data.sources);
       showFeed(data.sources, data.updatedAt);
     } catch {
@@ -6798,6 +6863,10 @@ function fetchAppApi(path, options) {
   }
 
   function loadScreen() {
+    if (activeScreen === "evening") {
+      refreshEveningSchedule();
+      return;
+    }
     if (scheduleScreens.has(activeScreen) || new URLSearchParams(location.search).has("place")) refreshSchedule();
   }
 
@@ -6989,6 +7058,7 @@ function fetchAppApi(path, options) {
 
   setInterval(() => {
     if (!document.hidden && scheduleSignature(new Date()) !== scheduleKey) render();
+    else if (!document.hidden && activeScreen === "evening") renderEvening();
   }, 60_000);
   setInterval(() => {
     if (!document.hidden) loadScreen();
