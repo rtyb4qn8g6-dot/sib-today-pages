@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           mkdir _site
-          cp .nojekyll index.html app-v27.js styles-v27.css leaflet.css leaflet.js city-evening.jpg bot-avatar.jpg _site/
+          cp .nojekyll index.html 404.html app-v27.js styles-v27.css leaflet.css leaflet.js city-evening.jpg bot-avatar.jpg _site/
           curl --fail --silent --show-error --retry 2 --retry-all-errors --connect-timeout 8 --max-time 25 \
             --output "$RUNNER_TEMP/afisha.json" 'https://preview.sib-today.ru/api/events'
           node - "$RUNNER_TEMP/afisha.json" <<'NODE'
