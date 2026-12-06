@@ -13,11 +13,11 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=e8c4344e037d">
+  <link rel="stylesheet" href="./styles-v27.css?v=f2c46ec2de4f">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=d9b7f3804b44" defer></script>
+  <script src="./app-v27.js?v=7d3f0608990d" defer></script>
 </head>
 <body>
   <header class="top">
@@ -67,6 +67,10 @@
           <a class="home-winter" href="./?places=winter&amp;city=all#map">
             <strong>Зимний отдых</strong>
             <span>Катки, лыжные базы и горнолыжные склоны</span>
+          </a>
+          <a href="./?places=coworking&amp;city=all#map">
+            <strong>Коворкинги</strong>
+            <span>Библиотеки и рабочие пространства</span>
           </a>
         </div>
       </nav>
@@ -187,7 +191,7 @@
         <div class="section-head food-head">
           <div>
             <h2 id="food-title">Где поесть</h2>
-            <p>Рестораны, кофейни и бары Новосибирска.</p>
+            <p>Рестораны, кофейни и бары Новосибирска и области.</p>
           </div>
           <label class="search food-search"><span aria-hidden="true">⌕</span><input type="search" id="food-search" aria-label="Поиск по кафе и барам" placeholder="Название, адрес или кухня" autocomplete="off"></label>
         </div>
@@ -198,11 +202,12 @@
           <button type="button" data-food="bars" aria-pressed="false">Бары</button>
         </div>
         <div class="food-filters">
+          <label>Город или посёлок<select id="food-locality"><option value="">Вся область</option></select></label>
           <label>Кухня<select id="food-cuisine"></select></label>
           <label>Формат бара<select id="food-bar-format"></select></label>
           <button type="button" class="button neutral" id="food-reset" hidden>Сбросить фильтры</button>
         </div>
-        <div class="food-grid" id="food-grid" aria-label="Заведения Новосибирска"></div>
+        <div class="food-grid" id="food-grid" aria-label="Заведения Новосибирской области"></div>
         <div class="venue-pagination"><p id="food-count" class="results-meta" role="status"></p><button class="button neutral" id="food-more" type="button" hidden>Ещё места</button></div>
         <p id="food-empty" class="results-meta" hidden>Под эти фильтры ничего не нашлось. Выбери другую кухню, формат или сбрось фильтры.</p>
       </div>
@@ -293,6 +298,8 @@
           <label>Город или посёлок<select id="city-map-locality"><option value="">Вся область</option></select></label>
           <label>Тип места<select id="city-map-kind"><option value="">Все места</option></select></label>
           <label>Атмосфера и формат<select id="city-map-tag"><option value="">Любые</option></select></label>
+          <label hidden>Кухня<select id="city-map-cuisine"></select></label>
+          <label hidden>Формат бара<select id="city-map-bar-format"></select></label>
           <label>Часть города<select id="city-map-region"><option value="">Весь город</option></select></label>
           <label>Чек на человека<select id="city-map-budget"><option value="">Любой</option><option value="1000">До 1 000 ₽</option><option value="2000">До 2 000 ₽</option><option value="3500">До 3 500 ₽</option></select></label>
           <label hidden>Состояние катка<select id="city-rink-status"><option value="">Любое</option></select></label>
@@ -361,6 +368,7 @@
       <div class="menu-grid">
         <a href="./#food">Где поесть</a>
         <a href="./?city=all#map">Карта мест области</a>
+        <a href="./?places=coworking&amp;city=all#map">Коворкинги</a>
         <a href="./?places=winter&amp;city=all#map">Зимний отдых</a>
         <a href="./#wellness">Спа и отдых</a>
         <a href="./?saved=1#afisha">Сохранённое</a>

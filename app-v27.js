@@ -210,6 +210,9 @@ const FOOD_CUISINES = {
   georgian: "Грузинская", caucasian: "Кавказская", centralAsian: "Среднеазиатская",
   middleEastern: "Ближневосточная", maghreb: "Магрибская", mexican: "Мексиканская",
   american: "Американская", signature: "Авторская",
+  vietnamese: "Вьетнамская", korean: "Корейская", thai: "Тайская", armenian: "Армянская",
+  azerbaijani: "Азербайджанская", german: "Немецкая", mediterranean: "Средиземноморская",
+  home: "Домашняя", buryat: "Бурятская",
 };
 
 const BAR_FORMATS = {
@@ -217,6 +220,8 @@ const BAR_FORMATS = {
   brewery: "Бар-пивоварня", gastro: "Гастробар / рестобар", infusions: "Настойки и рюмочные",
   dance: "Танцевальный бар", music: "Бар с концертами", karaoke: "Караоке-бар",
   broadcast: "Спортивные трансляции",
+  shopBar: "Магазин-бар", sparkling: "Бар игристого вина", lounge: "Лаундж-бар",
+  lobby: "Лобби-бар",
 };
 
 // Specializations are taken from the venue descriptions and linked menus.
@@ -247,29 +252,60 @@ const VENUE_BAR_FORMATS = {
   shamrock: ["pub"], "clever-center": ["pub", "music"], "clever-akadem": ["pub"],
   rooks: ["pub", "craft"], "harats-sovetskaya": ["pub"], "gusi-akadem": ["brewery"], maximilians: ["brewery", "music"],
   "premium-wine": ["wine"], "invino-kamenskaya": ["wine"], "hygge-wine": ["wine", "gastro"],
+  "oblast-berdsk-parus-lobby": ["lobby", "cocktail"],
+  "oblast-berdsk-clever-pub": ["pub"], "oblast-berdsk-nochnoy": ["karaoke", "dance"],
+  "oblast-kuibyshev-johnny-b": ["karaoke"],
 };
 
-const CUISINE_GROUPS = { asian: ["panasian", "japanese"], european: ["italian"], caucasian: ["georgian"] };
+const CUISINE_GROUPS = {
+  asian: ["panasian", "japanese", "vietnamese", "korean", "thai"],
+  european: ["italian", "german", "mediterranean"],
+  caucasian: ["georgian", "armenian", "azerbaijani"],
+};
+
+const BAR_FORMAT_GROUPS = { wine: ["sparkling"] };
+const foodCategories = ["dining", "coffee", "bars"];
+
+function isFoodVenue(item) {
+  return foodCategories.includes(item.category) || Boolean(venueBarFormats(item).length);
+}
+
+function venueCuisines(item) {
+  return item.cuisines ?? VENUE_CUISINES[item.id] ?? [];
+}
+
+function venueBarFormats(item) {
+  return item.barFormats ?? VENUE_BAR_FORMATS[item.id] ?? [];
+}
 
 function matchesFoodCategory(item, category) {
   return category === "all" || category === item.category ||
-    (category === "bars" && Boolean(VENUE_BAR_FORMATS[item.id]?.length));
+    (category === "bars" && venueBarFormats(item).length > 0);
 }
 
 function venueMatchesCuisine(item, cuisine) {
-  return (VENUE_CUISINES[item.id] || []).some((key) => key === cuisine || CUISINE_GROUPS[cuisine]?.includes(key));
+  return venueCuisines(item).some((key) => key === cuisine || CUISINE_GROUPS[cuisine]?.includes(key));
 }
 
 function venueMatchesBarFormat(item, format) {
-  return Boolean(VENUE_BAR_FORMATS[item.id]?.includes(format));
+  return venueBarFormats(item).some((key) => key === format || BAR_FORMAT_GROUPS[format]?.includes(key));
 }
 
 function venueCuisineLabels(item) {
-  return (VENUE_CUISINES[item.id] || []).map((key) => FOOD_CUISINES[key]);
+  return venueCuisines(item).map((key) => FOOD_CUISINES[key]).filter(Boolean);
 }
 
 function venueBarLabels(item) {
-  return (VENUE_BAR_FORMATS[item.id] || []).map((key) => BAR_FORMATS[key]);
+  return venueBarFormats(item).map((key) => BAR_FORMATS[key]).filter(Boolean);
+}
+
+function setVenueProfileOptions(select, items, choices, matches, any) {
+  const previous = select.value;
+  const available = Object.entries(choices).filter(([key]) => items.some((item) => matches(item, key)));
+  select.replaceChildren(new Option(any, ""), ...available.map(([key, label]) => new Option(label, key)));
+  select.value = available.some(([key]) => key === previous) ? previous : "";
+  select.closest("label").hidden = !available.length;
+  refreshChoiceSelect(select);
 }
 
 function venueFoodSearchLabels(item) {
@@ -1204,10 +1240,17 @@ const CITY_VENUES = [
     id: "gmsib",
     title: "ГПНТБ СО РАН",
     category: "culture",
+    secondaryCategory: "coworking",
+    venueType: "Научная библиотека с читальными залами",
     address: "Восход, 15",
-    description: "Научная библиотека, где проходят выставки и просветительские мероприятия.",
+    description: "Читальные залы для самостоятельной работы с книгами и материалами. Для входа в читальные залы нужен читательский билет. Возможность разового визита уточняйте в библиотеке.",
     coords: [55.017463, 82.947432],
-    tags: ["science"],
+    tags: ["science", "quiet", "workspace-library"],
+    priceLabel: "Базовое библиотечное обслуживание — бесплатно",
+    priceSource: "https://www.spsl.nsc.ru/download/pravila.pdf",
+    twoGisUrl: "https://2gis.ru/novosibirsk/firm/141265769360550",
+    galleryUrl: "https://2gis.ru/novosibirsk/gallery/firm/141265769360550",
+    galleryLabel: "Фото в 2ГИС",
     url: "https://www.spsl.nsc.ru/",
   },
   {
@@ -1615,6 +1658,10 @@ const BERDSK_ISKITIM_VENUES = [
     coords: [54.793454, 83.047681],
     description: "Ресторан на втором этаже ТРК «Ясная Поляна». В меню блюда европейской, грузинской и азиатской кухни. Есть детская зона.",
     url: "https://lowenburg.ru/",
+    cuisines: ["german", "european"], barFormats: ["pub"],
+    averageCheck: 1250, checkSource: "https://2gis.ru/novosibirsk/firm/141266769570398", checkCredit: "Ориентир по данным 2ГИС",
+    twoGisUrl: "https://2gis.ru/novosibirsk/firm/141266769570398",
+    galleryUrl: "https://2gis.ru/novosibirsk/gallery/firm/141266769570398", galleryLabel: "Фото в 2ГИС",
   },
   {
     id: "oblast-berdsk-parusa",
@@ -2867,8 +2914,529 @@ const VENUE_ADDITIONS = [
   },
 ];
 
+const DIRECTORY_VENUES = [
+  {
+    id: "office-vne-ofisa", title: "Офис вне офиса · НГОНБ", category: "coworking", venueType: "Рабочий зал библиотеки",
+    address: "Советская, 6", coords: [55.022506, 82.919055], gisId: "70000001107333170",
+    description: "Рабочий зал областной научной библиотеки рядом с улицей Октябрьской. Можно прийти со своим ноутбуком или воспользоваться компьютером библиотеки.",
+    tags: ["workspace-library", "quiet"], url: "https://ngonb.ru/readers/services/",
+    priceLabel: "Работа за компьютером библиотеки — бесплатно", priceSource: "https://ngonb.ru/readers/services/",
+  },
+  {
+    id: "cowork-tolstoy", title: "Библиотека имени Л. Н. Толстого", category: "coworking", venueType: "Места в читальном зале",
+    address: "Восход, 26", coords: [55.013574, 82.943180], gisId: "141265769360540",
+    description: "Рабочие места в читальном зале районной библиотеки рядом с метро «Октябрьская». Время визита можно сверить на сайте библиотеки.",
+    tags: ["workspace-library", "quiet"], url: "https://cbstolstoy.ru/",
+  },
+  {
+    id: "cowork-marx-frunze", title: "Библиотека имени К. Маркса", category: "coworking", venueType: "Библиотека с рабочими местами",
+    address: "Фрунзе, 3", coords: [55.036438, 82.915603], gisId: "141265769510658",
+    description: "Центральная городская библиотека на Фрунзе с пространством для чтения и работы. Порядок посещения уточняйте в библиотеке.",
+    tags: ["workspace-library", "quiet"],
+  },
+  {
+    id: "cowork-marx-red-avenue", title: "Библиотека имени К. Маркса · Красный проспект", category: "coworking", venueType: "Библиотека с рабочими местами",
+    address: "Красный проспект, 163", coords: [55.063004, 82.911143], gisId: "141265769368351",
+    description: "Филиал городской библиотеки на Красном проспекте. Здесь можно выбрать место для чтения и индивидуальной работы.",
+    tags: ["workspace-library", "quiet"],
+  },
+  {
+    id: "cowork-bogatkov", title: "Библиотека имени Б. А. Богаткова", category: "coworking", venueType: "Библиотека с рабочими местами",
+    address: "Никитина, 70", coords: [55.014994, 82.963936], gisId: "141265769360439",
+    description: "Библиотека Октябрьского района. Есть зона, где можно почитать или поработать со своими материалами.",
+    tags: ["workspace-library", "quiet"], url: "https://cbstolstoy.ru/",
+  },
+  {
+    id: "cowork-lavrov", title: "Библиотека имени И. М. Лаврова", category: "coworking", venueType: "Библиотека с рабочими местами",
+    address: "Стофато, 1А", coords: [55.029513, 82.977634], gisId: "141265769360464",
+    description: "Районная библиотека у метро «Золотая Нива» с местами для чтения и индивидуальной работы.",
+    tags: ["workspace-library", "quiet"], url: "https://cbstolstoy.ru/",
+  },
+  {
+    id: "dom-da-vinci", title: "Дом да Винчи", category: "culture", secondaryCategory: "coworking", venueType: "Арт-платформа областной библиотеки",
+    address: "Коммунистическая, 34", coords: [55.023111, 82.919191], gisId: "70000001047749767",
+    description: "Открытые фонды по искусству, галереи и арт-зал. Условия работы над проектом или организации встречи лучше согласовать с площадкой.",
+    tags: ["workspace-public", "art"], url: "https://domdavinci.ngonb.ru/",
+  },
+  {
+    id: "cowork-praktik-center", title: "Практик · Ситицентр", category: "coworking", venueType: "Коворкинг и сервисные офисы",
+    address: "Депутатская, 46", coords: [55.029398, 82.926265], gisId: "70000001036008520",
+    description: "Рабочие места на день или более длительный срок, переговорные и отдельные офисы рядом с оперным театром.",
+    tags: ["workspace-office"], url: "https://novosib.praktik.work/",
+    priceLabel: "Дневной тариф — 1 700 ₽", priceSource: "https://novosib.praktik.work/",
+  },
+  {
+    id: "cowork-praktik-river", title: "Практик · Европейский берег", category: "coworking", venueType: "Коворкинг и сервисные офисы",
+    address: "Владимира Заровного, 28", coords: [54.990826, 82.966882], gisId: "70000001096881433",
+    description: "Сервисные офисы и переговорные в бизнес-центре «Скала Евроберег». Тариф зависит от выбранного места и срока.",
+    tags: ["workspace-office"], url: "https://evrobereg.praktik.work/",
+  },
+  {
+    id: "cowork-sip", title: "СИП-коворкинг", category: "coworking", venueType: "Офисный коворкинг",
+    address: "Дуси Ковальчук, 173", coords: [55.057316, 82.905874], gisId: "70000001060666348",
+    description: "Рабочие места в общем зале и отдельные кабинеты. В сервис входят интернет, оргтехника и напитки.",
+    tags: ["workspace-office"], url: "https://coworking-novosibirsk.ru/",
+    priceLabel: "Общий зал — 400 ₽ за 2 часа или 900 ₽ за день", priceSource: "https://coworking-novosibirsk.ru/",
+  },
+  {
+    id: "cowork-delo-vremeni", title: "ДелоВремени", category: "coworking", venueType: "Коворкинг",
+    address: "Большевистская, 14", coords: [55.003650, 82.946353], gisId: "70000001119570553",
+    description: "Коворкинг для работы и встреч на Большевистской. Контакт для бронирования указан в карточке площадки.",
+    tags: ["workspace-office"],
+  },
+  {
+    id: "cowork-greenwood", title: "Гринвуд Клуб", category: "coworking", venueType: "Коворкинг",
+    address: "Ленина, 20", coords: [55.029262, 82.910509], gisId: "70000001114276291",
+    description: "Рабочее пространство в центре Новосибирска. Условия разового посещения и часы работы уточняйте у клуба.",
+    tags: ["workspace-office", "quiet"],
+  },
+  {
+    id: "cowork-tsokol", title: "Цоколь", category: "culture", secondaryCategory: "coworking", venueType: "Арт-пространство",
+    address: "Вокзальная магистраль, 16", coords: [55.031471, 82.914321], gisId: "70000001059945265",
+    description: "Арт-пространство рядом с центром. Для работы или встречи проверьте программу и условия посещения на выбранный день.",
+    tags: ["workspace-public", "art"],
+  },
+  {
+    id: "cowork-etazh", title: "Этаж", category: "culture", secondaryCategory: "coworking", venueType: "Культурный центр",
+    address: "Ленина, 71", coords: [55.037254, 82.897406], gisId: "70000001018727087",
+    description: "Культурное пространство у вокзала Новосибирск-Главный. Возможность поработать в зале уточняйте с учётом программы центра.",
+    tags: ["workspace-public", "art"],
+  },
+  {
+    id: "cowork-lab-pro", title: "Лаборатория Про", category: "coworking", venueType: "Молодёжный проектный офис",
+    address: "Трудовая, 3", coords: [55.032521, 82.917508], gisId: "70000001079018399",
+    description: "Проектный офис для молодёжных команд. Перед визитом стоит уточнить, доступна ли площадка для вашего проекта.",
+    tags: ["workspace-public"],
+  },
+  {
+    id: "cowork-dacha", title: "Дача", category: "coworking", venueType: "Открытое молодёжное пространство",
+    address: "Бориса Богаткова, 201", coords: [55.035187, 82.973904], gisId: "70000001064881001",
+    description: "Пространство при молодёжном центре, где можно проводить встречи и работать над проектами. Время визита согласуйте с площадкой.",
+    tags: ["workspace-public"],
+  },
+  {
+    id: "cowork-queens", title: "Queens", category: "coworking", venueType: "Коворкинг",
+    address: "Большевистская, 88", coords: [54.991589, 82.977605], gisId: "70000001087524466",
+    description: "Коворкинг в квартале «Европейский берег». Формат места и тариф уточняйте при бронировании.",
+    tags: ["workspace-office"],
+  },
+  {
+    id: "cowork-tochka-akadempark", title: "Точка кипения · Академпарк", category: "coworking", locality: "academy", venueType: "Центр коллективной работы",
+    address: "Николаева, 11, 13-й этаж", coords: [54.857925, 83.110365], gisId: "70000001029420869",
+    description: "Площадка для рабочих встреч, лекций и командных проектов. Для мероприятий обычно нужна предварительная регистрация.",
+    tags: ["workspace-public"], url: "https://tknsk.fondnid.ru/organizatoram",
+  },
+  {
+    id: "cowork-tochka-nsueu", title: "Точка кипения НГУЭУ", category: "coworking", venueType: "Университетский коворкинг",
+    address: "Каменская, 52/1", coords: [55.034406, 82.928959], gisId: "70000001040714528",
+    description: "Площадка НГУЭУ для совместной работы и мероприятий. Правила входа на конкретную встречу стоит проверить заранее.",
+    tags: ["workspace-public"],
+  },
+  {
+    id: "tom-yumnaya-vokzal", title: "TOM YUM’ная", category: "dining", venueType: "Азиатское кафе",
+    address: "Вокзальная магистраль, 1", coords: [55.035078, 82.901788], gisId: "70000001100578348", averageCheck: 750,
+    description: "Кафе у вокзала. В меню супы фо-бо и том-ям, лапша и рис вок.", cuisines: ["vietnamese"],
+  },
+  {
+    id: "pho-luu", title: "Pho Luu", category: "dining", venueType: "Вьетнамское кафе",
+    address: "Гурьевская, 93", coords: [55.016497, 82.955150], gisId: "70000001035170999", averageCheck: 300,
+    description: "Небольшое кафе с вьетнамскими супами и горячими блюдами из лапши и риса.", cuisines: ["vietnamese"],
+  },
+  {
+    id: "phu-quoc-reka", title: "Фукуок", category: "dining", venueType: "Вьетнамская закусочная",
+    address: "Большевистская, 45/1, ТК «РЕКА»", coords: [55.007106, 82.938094], gisId: "70000001100868616", averageCheck: 320,
+    description: "Точка с фо-бо, том-ямом и напитками в торговом комплексе «РЕКА».", cuisines: ["vietnamese"],
+  },
+  {
+    id: "bumbum-vatutina", title: "Bumbum · Ватутина", category: "dining", venueType: "Вьетнамское кафе",
+    address: "Ватутина, 27", coords: [54.983824, 82.895903], gisId: "70000001075293185", averageCheck: 570,
+    description: "Левобережное кафе сети с выбором вьетнамских супов. В карточке есть меню с ценами.", cuisines: ["vietnamese"],
+  },
+  {
+    id: "bumbum-frunze", title: "Bumbum · Фрунзе", category: "dining", venueType: "Вьетнамское кафе",
+    address: "Фрунзе, 3", coords: [55.036447, 82.915700], gisId: "70000001089401814", averageCheck: 1200,
+    description: "Филиал сети в центре. Готовят том-ям, фо-бо, горячие блюда и салаты.", cuisines: ["vietnamese"],
+  },
+  {
+    id: "vietnam-vilyuyskaya", title: "Вьетнам", category: "dining", venueType: "Вьетнамское кафе",
+    address: "Вилюйская, 17", coords: [54.999517, 83.007351], gisId: "70000001089026434", averageCheck: 900,
+    description: "Кафе в жилом комплексе «Гринвилл». Основные блюда — вьетнамские супы и горячее.", cuisines: ["vietnamese"],
+  },
+  {
+    id: "cuc-zyryanovskaya", title: "Cuc", category: "dining", venueType: "Вьетнамское кафе",
+    address: "Зыряновская, 32", coords: [55.010109, 82.939264], gisId: "70000001085761139", averageCheck: 600,
+    description: "Кафе с супами фо-бо и том-ям, рисом, лапшой и салатами.", cuisines: ["vietnamese"],
+  },
+  {
+    id: "huong-sen-frunze", title: "Huong Sen", category: "dining", venueType: "Вьетнамское кафе",
+    address: "Фрунзе, 19/1", coords: [55.037739, 82.930113], gisId: "70000001038049470", averageCheck: 400,
+    description: "Повседневное кафе на Фрунзе с фо-бо, том-ямом и кофе навынос.", cuisines: ["vietnamese"],
+  },
+  {
+    id: "bambuk-central-market", title: "Бамбук", category: "dining", venueType: "Вьетнамское кафе",
+    address: "Мичурина, 12, Центральный рынок", coords: [55.041697, 82.923232], gisId: "70000001067908206", averageCheck: 800,
+    description: "Вьетнамские супы и закуски на Центральном рынке. Из напитков есть бабл-ти и свежевыжатые соки.", cuisines: ["vietnamese"],
+  },
+  {
+    id: "pho-lenina", title: "Pho · Ленина", category: "dining", venueType: "Вьетнамская закусочная",
+    address: "Ленина, 25", coords: [55.030865, 82.904045], gisId: "70000001034514159", averageCheck: 400,
+    description: "Закусочная в центре со вьетнамскими супами и рисом вок.", cuisines: ["vietnamese"],
+  },
+  {
+    id: "pho-nem-river", title: "Pho Nem", category: "dining", venueType: "Вьетнамское кафе",
+    address: "Владимира Заровного, 34", coords: [54.989054, 82.970831], gisId: "70000001089803488", averageCheck: 850,
+    description: "Кафе на Европейском берегу с фо-бо, том-ямом и лапшой вок.", cuisines: ["vietnamese"],
+  },
+  {
+    id: "pho-loan", title: "Pho Loan", category: "dining", venueType: "Вьетнамское кафе",
+    address: "Ипподромская, 46", coords: [55.059237, 82.938686], gisId: "70000001092713595", averageCheck: 500,
+    description: "Кафе в «Атриуме». Есть вьетнамские супы, блюда из риса и лапши, бабл-ти.", cuisines: ["vietnamese"],
+  },
+  {
+    id: "chingu-yoossi-vokzal", title: "Chingu Yoossi", category: "dining", venueType: "Корейское кафе",
+    address: "Вокзальная магистраль, 6А", coords: [55.033654, 82.904462], gisId: "70000001037616311", averageCheck: 1150,
+    description: "Кафе у вокзала с корейскими и японскими блюдами. Подойдёт для быстрого обеда.", cuisines: ["korean", "japanese"],
+  },
+  {
+    id: "ptichka-novikov", title: "Птичка by Novikov", category: "dining", venueType: "Грузинская хинкальная",
+    address: "Ленина, 1", coords: [55.029375, 82.918535], gisId: "70000001088201721", averageCheck: 1100,
+    description: "Хинкальная в центре. Кроме хинкали, подают хачапури, супы и блюда с гриля.", cuisines: ["georgian"],
+  },
+  {
+    id: "khinkaltsy-red-avenue", title: "Хинкальцы", category: "dining", venueType: "Грузинское кафе",
+    address: "Красный проспект, 157/1", coords: [55.058862, 82.910147], gisId: "70000001098207360", averageCheck: 800,
+    description: "Кафе на Красном проспекте, специализирующееся на хинкали.", cuisines: ["georgian"],
+  },
+  {
+    id: "khachapuri-mariko", title: "Хачапури Марико", category: "dining", venueType: "Грузинский ресторан",
+    address: "Советская, 64", coords: [55.048462, 82.911175], gisId: "70000001086729360", averageCheck: 1200,
+    description: "На Советской подают хачапури, хинкали и горячие блюда на гриле.", cuisines: ["georgian"],
+  },
+  {
+    id: "mishiko-pesto", title: "Вах какое песто в Mishiko", category: "dining", venueType: "Ресторан",
+    address: "Красный проспект, 42А", coords: [55.032848, 82.921054], gisId: "70000001103702570", averageCheck: 1300,
+    description: "Грузинские и итальянские блюда в одном меню: хинкали, хачапури и пицца.", cuisines: ["georgian", "italian"],
+  },
+  {
+    id: "hochu-puri-market", title: "Хочу Пури · Центральный рынок", category: "dining", venueType: "Грузинский ресторан",
+    address: "Мичурина, 12, Центральный рынок", coords: [55.042297, 82.924005], gisId: "70000001098320274", averageCheck: 1400,
+    description: "Грузинский ресторан на Мичурина. В меню хинкали, хачапури, шашлык и люля-кебаб.", cuisines: ["georgian"],
+  },
+  {
+    id: "gusto-pryano-dzerzhinskogo", title: "ГУСТО&ПРЯНО", category: "dining", venueType: "Ресторан",
+    address: "проспект Дзержинского, 28/1", coords: [55.055406, 82.974679], gisId: "141265769782042", averageCheck: 1100,
+    description: "Ресторан с широким меню. Среди основных позиций пицца, хинкали, хачапури и блюда на гриле.", cuisines: ["georgian", "european"],
+  },
+  {
+    id: "koza-i-loza", title: "Коза и Лоза", category: "dining", venueType: "Грузинский ресторан",
+    address: "Красный проспект, 17", coords: [55.026993, 82.920504], gisId: "70000001083495333", averageCheck: 1500,
+    description: "Ресторан с хачапури, хинкали и мясом на углях рядом с центром города.", cuisines: ["georgian"],
+  },
+  {
+    id: "yuzhane-gorozhane", title: "ЮжанеГорожане", category: "dining", venueType: "Грузинский ресторан",
+    address: "Кирова, 23", coords: [55.019107, 82.939884], gisId: "70000001067416836", averageCheck: 1400,
+    description: "Ресторан у метро «Октябрьская». Готовят грузинскую выпечку, хинкали и блюда с мангала.", cuisines: ["georgian"],
+  },
+  {
+    id: "bar-puzyriki", title: "Пузырики", category: "bars", venueType: "Бар игристого вина",
+    address: "Ленина, 3 к1", coords: [55.029348, 82.917850], gisId: "70000001046801305",
+    description: "Винный бар в центре со специализацией на игристом. Актуальную винную карту стоит посмотреть перед визитом.", barFormats: ["sparkling"],
+  },
+  {
+    id: "bar-emkost-proletarskaya", title: "Ёмкость", category: "bars", venueType: "Магазин-бар",
+    address: "Пролетарская, 48/1", coords: [55.025093, 82.955203], gisId: "70000001092663901",
+    description: "Бар и магазин напитков на Пролетарской. Часы работы и ассортимент есть в его карточке.", barFormats: ["shopBar"],
+  },
+  {
+    id: "bar-hilton-lobby", title: "Лобби-бар DoubleTree by Hilton", category: "bars", venueType: "Лобби-бар",
+    address: "Каменская, 7/1", coords: [55.026423, 82.928428], gisId: "141265770308848",
+    description: "Бар в холле гостиницы DoubleTree. Подойдёт для кофе или встречи в центре.", barFormats: ["lobby"],
+  },
+  {
+    id: "bar-istina-bokal", title: "Истина в бокале", category: "bars", venueType: "Винный бар",
+    address: "Мичурина, 12, Центральный рынок", coords: [55.041868, 82.922785], gisId: "70000001076478942",
+    description: "Небольшая точка на Центральном рынке, где можно выбрать вино к блюдам с фудкорта.", barFormats: ["wine"],
+  },
+  {
+    id: "nebar-red-avenue", title: "Nebar", category: "nightlife", venueType: "Ночной бар",
+    address: "Красный проспект, 42А", coords: [55.032834, 82.921167], gisId: "70000001034950773",
+    description: "Вечерний бар в центре Новосибирска. Программу и время открытия проверяйте на выбранную дату.",
+    barFormats: ["dance"], tags: ["dance"],
+  },
+  {
+    id: "leps-bar-lenina", title: "Leps Bar", category: "bars", venueType: "Караоке-бар",
+    address: "Ленина, 25", coords: [55.030063, 82.904865], gisId: "70000001044875678",
+    description: "Караоке-бар на Ленина. Перед визитом уточните, нужна ли бронь и какой действует депозит.", barFormats: ["karaoke"],
+  },
+  {
+    id: "redclub-nsk", title: "Redclub", category: "nightlife", venueType: "Ночной клуб",
+    address: "Красный проспект, 50", coords: [55.034910, 82.920193], gisId: "70000001116012412",
+    description: "Ночной клуб на Красном проспекте. Актуальную программу и условия входа уточняйте у клуба.", tags: ["dance"],
+  },
+  {
+    id: "akadem-chashka-coffee", title: "Чашка кофе · Морской проспект", category: "coffee", locality: "academy", venueType: "Кофейня",
+    address: "Морской проспект, 54", coords: [54.835145, 83.097162], gisId: "141265770563445", averageCheck: 1600,
+    description: "Кофейня в верхней зоне Академгородка. В меню кофе, десерты и блюда кафе.",
+  },
+  {
+    id: "akadem-sloyka", title: "Слойка", category: "coffee", locality: "academy", venueType: "Кафе-пекарня",
+    address: "Иванова, 29", coords: [54.868666, 83.091673], gisId: "70000001036772988", averageCheck: 1000,
+    description: "Кафе на Иванова, куда можно зайти за выпечкой и кофе.",
+  },
+  {
+    id: "akadem-dyadya-vano", title: "Дядя Вано", category: "dining", locality: "academy", venueType: "Грузинское кафе",
+    address: "Кутателадзе, 4/4, ТРК «Эдем»", coords: [54.859914, 83.104980], gisId: "70000001090418904", averageCheck: 1000,
+    description: "Грузинское кафе в торговом комплексе «Эдем». Меню и время работы есть в карточке.", cuisines: ["georgian"],
+  },
+  {
+    id: "akadem-tata-tomato", title: "Тата Томато", category: "dining", locality: "academy", venueType: "Пиццерия",
+    address: "Иванова, 29", coords: [54.868573, 83.091411], gisId: "70000001038464487", averageCheck: 1000,
+    description: "Пиццерия с итальянскими и европейскими блюдами на Иванова.", cuisines: ["italian", "european"],
+  },
+  {
+    id: "akadem-korobok", title: "Коробок", category: "bars", locality: "academy", venueType: "Гастробар",
+    address: "проспект Академика Лаврентьева, 19", coords: [54.840278, 83.114277], gisId: "70000001097013118",
+    description: "Гастробар в «Мирополисе» на проспекте Лаврентьева. Меню и время работы — в карточке.", barFormats: ["gastro"],
+  },
+  {
+    id: "akadem-kulturno", title: "Культурно", category: "bars", locality: "academy", venueType: "Бар",
+    address: "Морской проспект, 22", coords: [54.839152, 83.106388], gisId: "70000001110556572",
+    description: "Бар на Морском проспекте. Актуальные условия бронирования можно уточнить по контактам заведения.",
+  },
+  {
+    id: "akadem-sakura", title: "Сакура", category: "nightlife", locality: "academy", venueType: "Ночной клуб и караоке",
+    address: "Мусы Джалиля, 14/1", coords: [54.861069, 83.092102], gisId: "70000001102827721",
+    description: "Ночной клуб с караоке в нижней зоне Академгородка. Программу и условия входа уточняйте на выбранную дату.",
+    barFormats: ["karaoke", "dance"], tags: ["dance"],
+  },
+  {
+    id: "berdsk-wood-restaurant", title: "Wood Wood Wood", category: "dining", locality: "berdsk", venueType: "Ресторан",
+    address: "Морская, 50/24", coords: [54.785236, 83.034308], gisId: "70000001103261067",
+    description: "Ресторан у воды. В меню есть сибирская рыба, блюда из печи и гриля.", cuisines: ["siberian", "signature"],
+    url: "https://wood-wood-wood.ru/restaurant/", priceLabel: "Борщ — 890 ₽ по меню ресторана",
+    priceSource: "https://wood-wood-wood.ru/wp-content/Основное%20меню%20WOOD.pdf",
+  },
+  {
+    id: "berdsk-prichal", title: "Причал", category: "dining", locality: "berdsk", venueType: "Ресторан",
+    address: "2-я Линейная, 5/2 к1", coords: [54.785189, 83.077981], gisId: "70000001007101652", averageCheck: 2000,
+    description: "Ресторан на 2-й Линейной с суши, блюдами на гриле и морепродуктами.", cuisines: ["japanese", "european"],
+  },
+  {
+    id: "berdsk-khashlavash", title: "ХашЛаваш", category: "dining", locality: "berdsk", venueType: "Семейный ресторан",
+    address: "Ленина, 90", coords: [54.758908, 83.108653], gisId: "70000001043769883", averageCheck: 800,
+    description: "Семейный ресторан с блюдами армянской и кавказской кухни. В меню есть выпечка и шашлык.", cuisines: ["armenian", "caucasian"], tags: ["family"],
+  },
+  {
+    id: "berdsk-sunrise", title: "Sunrise", category: "dining", locality: "berdsk", venueType: "Ресторан",
+    address: "Ленина, 27", coords: [54.763559, 83.095054], gisId: "141265769760800", averageCheck: 1000,
+    description: "Ресторан в центре Бердска. Есть пицца, роллы, блюда вок и позиции на гриле.",
+  },
+  {
+    id: "berdsk-vremena-goda", title: "Времена года", category: "dining", locality: "berdsk", venueType: "Дом-ресторан",
+    address: "Зелёная Роща, 10/1", coords: [54.721073, 83.025202], gisId: "70000001042849440", averageCheck: 2000,
+    description: "Загородный ресторан с блюдами из сибирских продуктов и сырами собственного производства.",
+    cuisines: ["signature", "siberian"], url: "https://r-vremenagoda.ru/",
+  },
+  {
+    id: "berdsk-hvoya-les", title: "Лес · Хвоя", category: "dining", locality: "berdsk", venueType: "Ресторан парк-отеля",
+    address: "Речкуновская Зона Отдыха, 6/10", coords: [54.792751, 83.109631], gisId: "70000001048207586", averageCheck: 1450,
+    description: "Ресторан с панорамными залами, верандой и столиками в отдельных прозрачных сферах.",
+    cuisines: ["european"], url: "https://hvoya-park.ru/restoran/",
+  },
+  {
+    id: "berdsk-nar", title: "Nar", category: "dining", locality: "berdsk", venueType: "Ресторан",
+    address: "Красная Сибирь, 1/1", coords: [54.765356, 83.083913], gisId: "70000001033103613", averageCheck: 1000,
+    description: "Азербайджанский ресторан. В меню люля-кебаб, плов и горячие блюда.", cuisines: ["azerbaijani"],
+  },
+  {
+    id: "berdsk-four-seasons", title: "4 сезона", category: "dining", locality: "berdsk", venueType: "Ресторан",
+    address: "территория санатория Речкуновский, 5", coords: [54.791599, 83.099815], gisId: "70000001066658187", averageCheck: 2000,
+    description: "Ресторан в Речкуновской зоне отдыха с европейской и средиземноморской кухней.", cuisines: ["european", "mediterranean"],
+  },
+  {
+    id: "berdsk-panorama", title: "Панорама", category: "dining", locality: "berdsk", venueType: "Ресторан",
+    address: "Речкуновская Зона Отдыха, 4/6", coords: [54.792741, 83.101806], gisId: "70000001051951720", averageCheck: 1100,
+    description: "Ресторан при парк-отеле с пиццей, горячими блюдами и обеденным меню.", cuisines: ["european"],
+  },
+  {
+    id: "berdsk-borvikha", title: "Борвиха", category: "dining", locality: "berdsk", venueType: "Ресторан",
+    address: "Морская, 3 к1", coords: [54.790749, 83.048629], gisId: "70000001065182547", averageCheck: 1500,
+    description: "Ресторан в загородном комплексе. В меню салаты, рыба, стейки и блюда с гриля.", cuisines: ["european"],
+  },
+  {
+    id: "krasnoobsk-link-kitchen", title: "Link Kitchen", category: "dining", locality: "krasnoobsk", venueType: "Кафе",
+    address: "3-й микрорайон, 20", coords: [54.923051, 82.971961], gisId: "70000001098704290", averageCheck: 500,
+    description: "Кафе в 3-м микрорайоне с поздними завтраками, лапшой вок и супами.", cuisines: ["european", "signature"], tags: ["breakfast"],
+  },
+  {
+    id: "krasnoobsk-54-pozy", title: "54 позы", category: "dining", locality: "krasnoobsk", venueType: "Кафе",
+    address: "Краснообск, 244 к4", coords: [54.919942, 82.984720], gisId: "70000001110501744", averageCheck: 350,
+    description: "Кафе с буузами, пельменями, супами и простыми домашними блюдами.", cuisines: ["home", "russian"],
+  },
+  {
+    id: "krasnoobsk-pauza", title: "Пауза", category: "coffee", locality: "krasnoobsk", venueType: "Кафе и кофе",
+    address: "3-й микрорайон, 1", coords: [54.918648, 82.973165], gisId: "70000001103624209", averageCheck: 400,
+    description: "Кафе с завтраками, сэндвичами и горячими напитками. В карточке указано, что можно прийти с ноутбуком.", tags: ["breakfast"],
+  },
+  {
+    id: "krasnoobsk-vyshe-gor", title: "Выше Гор", category: "dining", locality: "krasnoobsk", venueType: "Кавказское кафе",
+    address: "Центральная, 1 к1", coords: [54.918034, 82.978844], gisId: "70000001018924346", averageCheck: 800,
+    description: "Армянские и кавказские блюда с акцентом на шашлык и гриль.", cuisines: ["armenian"], tags: ["grill"],
+  },
+  {
+    id: "krasnoobsk-zamok", title: "Замок", category: "dining", locality: "krasnoobsk", venueType: "Кафе",
+    address: "Краснообск, 244/2", coords: [54.919432, 82.984132], gisId: "70000001090557906", averageCheck: 800,
+    description: "Кафе с домашней кухней, обедами и шашлыком.", cuisines: ["home", "russian"],
+  },
+  {
+    id: "koltsovo-pro-testo", title: "Про-Тесто", category: "dining", locality: "koltsovo", venueType: "Пельменная",
+    address: "Вознесенская, 3", coords: [54.936380, 83.190073], gisId: "70000001026882678", averageCheck: 300,
+    description: "Пельменная в Кольцове с русской домашней кухней.", cuisines: ["russian", "home"],
+  },
+  {
+    id: "koltsovo-freeman", title: "Freeman", category: "bars", locality: "koltsovo", venueType: "Лаундж-бар",
+    address: "Никольский проспект, 12", coords: [54.940456, 83.200834], gisId: "70000001100384869",
+    description: "Лаундж на Никольском проспекте. Условия посещения и контакты для бронирования есть в карточке.", barFormats: ["lounge"],
+  },
+  {
+    id: "koltsovo-foks", title: "Ф.О.К.С.", category: "dining", locality: "koltsovo", venueType: "Кафе",
+    address: "Центральная, 12Б", coords: [54.943947, 83.177183], gisId: "70000001110635491", averageCheck: 1500,
+    description: "Кафе на Центральной улице. Актуальное меню и фотографии можно посмотреть в карточке заведения.",
+  },
+  {
+    id: "iskitim-sunrise", title: "Sunrise", category: "dining", locality: "iskitim", venueType: "Ресторан",
+    address: "Юбилейная, 4", coords: [54.632711, 83.303493], gisId: "70000001084083705", averageCheck: 1000,
+    description: "Ресторан сети в центре Искитима. В карточке есть меню, часы работы и контакты.",
+  },
+  {
+    id: "iskitim-neon", title: "Неон", category: "dining", locality: "iskitim", venueType: "Кафе",
+    address: "Южный микрорайон, 59", coords: [54.615965, 83.288335], gisId: "70000001105602840", averageCheck: 500,
+    description: "Кафе в Южном микрорайоне с позициями тайской и европейской кухни.", cuisines: ["thai", "european"],
+  },
+  {
+    id: "iskitim-panda", title: "Panda", category: "dining", locality: "iskitim", venueType: "Семейное кафе",
+    address: "Радиаторная, 5", coords: [54.646109, 83.305206], gisId: "70000001029211596", averageCheck: 650,
+    description: "Кафе для семейного визита. Меню и условия для детских компаний уточняются в карточке.", tags: ["family"],
+  },
+  {
+    id: "iskitim-art-coffee", title: "Арт Кофе", category: "coffee", locality: "iskitim", venueType: "Кофейня",
+    address: "Индустриальный микрорайон, 42А, ТЦ «Оазис»", coords: [54.629406, 83.305126], gisId: "70000001102210538",
+    description: "Кофейня в торговом центре «Оазис». Подходит для короткой остановки за кофе.",
+  },
+  {
+    id: "iskitim-chaika", title: "Чайка", category: "dining", locality: "iskitim", venueType: "Кафе",
+    address: "Черепановская, 15", coords: [54.628955, 83.308957], gisId: "141265769918263", averageCheck: 300,
+    description: "Кафе на Черепановской с русскими и европейскими горячими блюдами.", cuisines: ["russian", "european"],
+  },
+  {
+    id: "ob-cafe-6-12-24", title: "Кафе-бар 6–12–24", category: "dining", locality: "ob", venueType: "Кафе-бар",
+    address: "проспект Мозжерина, 101", coords: [55.008033, 82.672700], gisId: "70000001037845967", averageCheck: 950,
+    description: "Кафе рядом с аэропортом. Русская и европейская кухня, можно поесть перед вылетом или после встречи рейса.", cuisines: ["russian", "european"],
+  },
+  {
+    id: "ob-chateau-tamagne", title: "Chateau Tamagne", category: "bars", locality: "ob", venueType: "Гастробар",
+    address: "проспект Мозжерина, 100, терминал B", coords: [55.009549, 82.670087], gisId: "70000001099308338", averageCheck: 1000,
+    description: "Винный гастробар в аэропорту Толмачёво. Перед визитом проверьте, где находится вход относительно зоны вылета.", barFormats: ["wine", "gastro"],
+  },
+  {
+    id: "ob-grey-wall", title: "Grey Wall", category: "bars", locality: "ob", venueType: "Лаундж-бар",
+    address: "проспект Мозжерина, 100А, терминал C", coords: [55.008655, 82.667335], gisId: "70000001079687701", averageCheck: 1450,
+    description: "Лаундж-бар в терминале аэропорта Толмачёво. Возможность зайти зависит от зоны посадки.", barFormats: ["lounge"],
+  },
+  {
+    id: "ob-amir", title: "Амир", category: "dining", locality: "ob", venueType: "Чайхана",
+    address: "ЖКО аэропорта, 24 к3", coords: [54.998032, 82.682667], gisId: "70000001117340648",
+    description: "Чайхана в жилом районе Оби. Часы работы и меню уточняйте по карточке.",
+  },
+  {
+    id: "barabinsk-noy", title: "Ной", category: "dining", locality: "barabinsk", venueType: "Ресторан",
+    address: "Карла Маркса, 100", coords: [55.350555, 78.350253], gisId: "70000001077727888",
+    description: "Ресторан на улице Карла Маркса. Перед визитом можно посмотреть фото и уточнить условия бронирования.",
+  },
+  {
+    id: "barabinsk-sem-pyatnits", title: "Семь пятниц", category: "dining", locality: "barabinsk", venueType: "Кафе",
+    address: "Островского, 1", coords: [55.351356, 78.343835], gisId: "70000001045036672", averageCheck: 300,
+    description: "Кафе на Островского с невысоким ориентиром по чеку. Часы работы указаны в 2ГИС.",
+  },
+  {
+    id: "barabinsk-zhemchuzhina", title: "Жемчужина", category: "dining", locality: "barabinsk", venueType: "Кафе",
+    address: "Комарова, 16", coords: [55.348330, 78.356299], gisId: "70000001057725684", averageCheck: 300,
+    description: "Городское кафе на Комарова. Контакты и информация о посещении доступны в карточке.",
+  },
+  {
+    id: "cherepanovo-skalka", title: "Скалка да Скакалка", category: "dining", locality: "cherepanovo", venueType: "Кафе",
+    address: "Партизанская, 103/9", coords: [54.219199, 83.372997], gisId: "70000001103686291", averageCheck: 500,
+    description: "Кафе на Партизанской. Фотографии и часы работы собраны в карточке 2ГИС.",
+  },
+  {
+    id: "cherepanovo-tsentr-vkusa", title: "Центр вкуса", category: "dining", locality: "cherepanovo", venueType: "Кафе",
+    address: "Кирова, 1А/2", coords: [54.225525, 83.373832], gisId: "70000001103547264",
+    description: "Кафе на Кирова. Актуальные условия посещения можно уточнить по контактам заведения.",
+  },
+  {
+    id: "ordynskoye-matryoshki", title: "Матрёшки", category: "dining", locality: "ordynskoye", venueType: "Кафе",
+    address: "проспект Революции, 22", coords: [54.367409, 81.902098], gisId: "70000001027493482", averageCheck: 300,
+    description: "Кафе домашней кухни на проспекте Революции в Ордынском.", cuisines: ["home"],
+  },
+  {
+    id: "ordynskoye-barakat", title: "Баракат", category: "dining", locality: "ordynskoye", venueType: "Кафе восточной кухни",
+    address: "Октябрьская, 44Г", coords: [54.361101, 81.901069], gisId: "70000001088719579", averageCheck: 280,
+    description: "Кафе восточной кухни на Октябрьской. В 2ГИС отмечено халяльное меню.", tags: ["halal"],
+  },
+  {
+    id: "ordynskoye-zhar", title: "Жарь", category: "dining", locality: "ordynskoye", venueType: "Кафе-гриль",
+    address: "проспект Ленина, 1/1 к2", coords: [54.362959, 81.907921], gisId: "70000001032892046", averageCheck: 300,
+    description: "Кафе с блюдами на гриле в Ордынском. Актуальное меню — в карточке заведения.", tags: ["grill"],
+  },
+  {
+    id: "toguchin-ivan-ivanovich", title: "У Иван Ивановича", category: "dining", locality: "toguchin", venueType: "Ресторан",
+    address: "Бригадная, 30", coords: [55.229233, 84.399426], gisId: "70000001028471556", averageCheck: 900,
+    description: "Ресторан русской кухни в Тогучине. Контакт для бронирования есть в карточке.", cuisines: ["russian"],
+  },
+  {
+    id: "toguchin-firuza", title: "Фируза", category: "dining", locality: "toguchin", venueType: "Кафе",
+    address: "Островского, 17/2", coords: [55.238581, 84.404491], gisId: "70000001053029813", averageCheck: 200,
+    description: "Кафе на Островского с узбекскими и русскими блюдами.", cuisines: ["centralAsian", "russian"],
+  },
+  {
+    id: "kuibyshev-memories", title: "Memories kitchen & coffee & love", category: "coffee", locality: "kuibyshev", venueType: "Кафе и кофе",
+    address: "Коммунистическая, 74", coords: [55.445634, 78.315778], gisId: "70000001100990045", averageCheck: 600,
+    description: "Кафе в центре Куйбышева. В меню кофе и блюда кафе, условия посещения уточняйте у команды.",
+  },
+  {
+    id: "kuibyshev-sushi-house", title: "Суши Хаус", category: "dining", locality: "kuibyshev", venueType: "Кафе",
+    address: "Володарского, 33", coords: [55.448048, 78.323816], gisId: "70000001077486909", averageCheck: 700,
+    description: "Кафе на Володарского с суши и роллами.", cuisines: ["japanese"],
+  },
+  {
+    id: "kuibyshev-buzovarnya", title: "Бузоварня", category: "dining", locality: "kuibyshev", venueType: "Кафе бурятской кухни",
+    address: "Партизанская, 2А", coords: [55.445228, 78.324530], gisId: "70000001077492225", averageCheck: 450,
+    description: "Кафе бурятской кухни, куда можно зайти за буузами.", cuisines: ["buryat"],
+  },
+].map(({ gisId, url, ...place }) => {
+  const twoGisUrl = "https://2gis.ru/novosibirsk/firm/" + gisId;
+  return {
+    ...place, url: url || twoGisUrl, directoryOnly: !url, twoGisUrl,
+    galleryUrl: "https://2gis.ru/novosibirsk/gallery/firm/" + gisId, galleryLabel: "Фото в 2ГИС",
+    ...(!place.averageCheck && !place.priceLabel ? { priceNote: "Стоимость уточняйте у площадки." } : {}),
+    ...(place.averageCheck ? { checkSource: twoGisUrl, checkCredit: "Ориентир по данным 2ГИС" } : {}),
+  };
+});
+
 // Verified public image URLs, with images matched visually to their venue sources.
 const VENUE_PHOTOS = {
+  gmsib: {
+    source: "https://commons.wikimedia.org/wiki/File:Novosibirsk_State_Public_Scientific_and_Technological_Library_2024.01.09_01.jpg",
+    credit: "Фото Msgevans00 · CC BY 4.0",
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    photos: [{ url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Novosibirsk_State_Public_Scientific_and_Technological_Library_2024.01.09_01.jpg/960px-Novosibirsk_State_Public_Scientific_and_Technological_Library_2024.01.09_01.jpg", alt: "Здание ГПНТБ СО РАН на улице Восход" }],
+  },
+  "office-vne-ofisa": {
+    source: "https://commons.wikimedia.org/wiki/File:The_building_of_the_Novosibirsk_State_Regional_Scientific_Library.jpg",
+    credit: "Фото Andrew Warhola · CC0",
+    license: "https://creativecommons.org/publicdomain/zero/1.0/",
+    photos: [{ url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/The_building_of_the_Novosibirsk_State_Regional_Scientific_Library.jpg/960px-The_building_of_the_Novosibirsk_State_Regional_Scientific_Library.jpg", alt: "Здание областной научной библиотеки со стороны Советской" }],
+  },
   "teahupoo-coffee": {
     source: "https://friendsorchestra.ru/teahupoo_coffee",
     photos: [
@@ -3160,7 +3728,8 @@ const VENUE_PHOTOS = {
 function photographedVenue(item) {
   const editorial = VENUE_PHOTOS[item.id];
   if (!editorial) return item;
-  return { ...item, photos: editorial.photos, photoSource: editorial.source, photoCredit: "Фото с официального сайта" };
+  return { ...item, photos: editorial.photos, photoSource: editorial.source,
+    photoCredit: editorial.credit || "Фото с официального сайта", photoLicense: editorial.license };
 }
 
 function venuePhoto(item, className, { decorative = false, eager = false } = {}) {
@@ -3188,7 +3757,7 @@ function venuePhoto(item, className, { decorative = false, eager = false } = {})
 
 const cityKinds = {
   wellness: "Спа и термы", theatre: "Театры", sports: "Спортивные площадки", winter: "Зимний отдых", music: "Концертные площадки", culture: "Музеи и арт", outdoors: "Прогулки",
-  dining: "Кафе и рестораны", coffee: "Кофейни", bars: "Бары", nightlife: "Ночные клубы"
+  dining: "Кафе и рестораны", coffee: "Кофейни", bars: "Бары", nightlife: "Ночные клубы", coworking: "Коворкинги"
 };
 const winterFormats = {
   "indoor-ice": "Крытые катки", "outdoor-ice": "Открытые катки", "cross-country": "Лыжные базы", "downhill-ski": "Горные лыжи"
@@ -3199,16 +3768,30 @@ const cityTags = {
   beer: "Пиво", breakfast: "Завтраки", family: "С детьми", art: "Современное искусство",
   cinema: "Авторское кино", history: "История", science: "Наука", outdoors: "На воздухе",
   "local-food": "Локальная кухня", comedy: "Стендап", pools: "Бассейн", baths: "Бани и сауны",
-  river: "У воды", grill: "Гриль", asian: "Паназиатская кухня", spa: "Спа-процедуры", ...winterFormats
+  river: "У воды", grill: "Гриль", asian: "Паназиатская кухня", spa: "Спа-процедуры", halal: "Халяль",
+  "workspace-library": "Рабочие места в библиотеке", "workspace-office": "Офисный коворкинг",
+  "workspace-public": "Общественное пространство", ...winterFormats
 };
 const cityRegions = { center: "Центр", right: "Правый берег за центром", left: "Левый берег", academy: "Академгородок и рядом" };
 const cityLocalities = {
   nsk: "Новосибирск", academy: "Академгородок и рядом", berdsk: "Бердск", krasnoobsk: "Краснообск",
-  koltsovo: "Кольцово", iskitim: "Искитим", ob: "Обь", kamenushka: "Каменушка", kuibyshev: "Куйбышев", toguchin: "Тогучин"
+  koltsovo: "Кольцово", iskitim: "Искитим", ob: "Обь", kamenushka: "Каменушка", kuibyshev: "Куйбышев", toguchin: "Тогучин",
+  barabinsk: "Барабинск", cherepanovo: "Черепаново", ordynskoye: "Ордынское",
 };
 
 function venueLocality(item) {
   return item.locality || "nsk";
+}
+
+function venueInLocality(item, area) {
+  const placeArea = venueLocality(item);
+  return !area || placeArea === area || (area === "nsk" && placeArea === "academy") ||
+    (area === "academy" && cityRegion(item) === "academy");
+}
+
+function venueMatchesKind(item, kind) {
+  return !kind || kind === item.category || kind === item.secondaryCategory ||
+    (kind === "bars" && matchesFoodCategory(item, kind));
 }
 
 function cityMapLink(item, service = "2gis") {
@@ -3239,6 +3822,7 @@ function cardDetailLink(item, showDetails, label, className) {
 }
 
 function cityRegion(item) {
+  if (venueLocality(item) === "academy") return "academy";
   if (venueLocality(item) !== "nsk") return "";
   if (item.region) return item.region;
   const [lat, lng] = item.coords || [];
@@ -3252,11 +3836,11 @@ function cityVisible(items, state) {
   const words = state.query.toLocaleLowerCase("ru-RU").replaceAll("ё", "е").trim().split(/\s+/);
   return items.filter((item) => {
     const locality = venueLocality(item);
-    const area = state.locality === "academy" ? cityRegion(item) : locality;
-    if (state.locality && state.locality !== area) return false;
-    if (state.kind && state.kind !== item.category && state.kind !== item.secondaryCategory) return false;
+    if (!venueInLocality(item, state.locality) || !venueMatchesKind(item, state.kind)) return false;
     if (state.region && state.region !== cityRegion(item)) return false;
     if (state.tag && !item.tags?.includes(state.tag)) return false;
+    if (state.cuisine && !venueMatchesCuisine(item, state.cuisine)) return false;
+    if (state.barFormat && !venueMatchesBarFormat(item, state.barFormat)) return false;
     if (state.rinkStatus && rinkAvailability(item)?.state !== state.rinkStatus) return false;
     if (state.onlySaved && !state.saved.has("place:" + item.id)) return false;
     if (state.budget && (!Number.isFinite(item.guestCheck ?? item.averageCheck) || (item.guestCheck ?? item.averageCheck) > state.budget)) return false;
@@ -3275,6 +3859,8 @@ function installCityMap(getData, showDetails, toggleSaved) {
   const locality = document.getElementById("city-map-locality");
   const kind = document.getElementById("city-map-kind");
   const tag = document.getElementById("city-map-tag");
+  const cuisine = document.getElementById("city-map-cuisine");
+  const barFormat = document.getElementById("city-map-bar-format");
   const region = document.getElementById("city-map-region");
   const rinkStatus = document.getElementById("city-rink-status");
   const budget = document.getElementById("city-map-budget");
@@ -3336,6 +3922,7 @@ function installCityMap(getData, showDetails, toggleSaved) {
   let active, visible = [], mapKey = "";
   let view = "map";
   let listLimit = 24;
+  let profileScope;
   const labels = new Intl.NumberFormat("ru-RU");
 
   function node(name, className, label) {
@@ -3382,6 +3969,7 @@ function installCityMap(getData, showDetails, toggleSaved) {
     const info = [item.venueType || cityKinds[item.category], itemLocality === "nsk" ? "" : cityLocalities[itemLocality], item.address].filter(Boolean);
     const value = item.guestCheck ?? item.averageCheck;
     if (value) info.push((!item.guestCheck && item.checkLabel) || "≈ " + labels.format(value) + " ₽");
+    else if (item.priceLabel && (item.category === "coworking" || item.secondaryCategory === "coworking")) info.push(item.priceLabel);
     const actions = node("div", "city-spot-actions");
     const more = cardDetailLink(item, showDetails, "Открыть карточку", "listing-link listing-detail-link");
     const booked = getData().saved.has("place:" + item.id);
@@ -3399,6 +3987,13 @@ function installCityMap(getData, showDetails, toggleSaved) {
       mapLink.rel = "noopener noreferrer";
       mapLink.setAttribute("aria-label", "Открыть в 2ГИС «" + item.title + "»");
       actions.append(mapLink);
+    }
+    if (item.galleryUrl) {
+      const gallery = node("a", "listing-link", item.galleryLabel || "Фотографии");
+      gallery.href = item.galleryUrl;
+      gallery.target = "_blank";
+      gallery.rel = "noopener noreferrer";
+      actions.append(gallery);
     }
     if (!selection) {
       const cover = venuePhoto(item, "city-spot-photo", { decorative: true });
@@ -3491,7 +4086,16 @@ function installCityMap(getData, showDetails, toggleSaved) {
     region.closest("label").hidden = locality.value !== "nsk";
     for (const button of winterButtons) button.setAttribute("aria-pressed", String(button.dataset.winterTag === tag.value));
     const data = getData();
+    const scope = [locality.value, kind.value, region.value].join(":");
+    if (profileScope !== scope) {
+      profileScope = scope;
+      const items = data.items.filter((item) => venueInLocality(item, locality.value) && venueMatchesKind(item, kind.value) &&
+        (!region.value || cityRegion(item) === region.value));
+      setVenueProfileOptions(cuisine, items, FOOD_CUISINES, venueMatchesCuisine, "Любая кухня");
+      setVenueProfileOptions(barFormat, items, BAR_FORMATS, venueMatchesBarFormat, "Любой формат");
+    }
     visible = cityVisible(data.items, { locality: locality.value, kind: kind.value, query: query.value, tag: tag.value, region: region.value,
+      cuisine: cuisine.value, barFormat: barFormat.value,
       rinkStatus: rinkStatus.value,
       budget: Number(budget.value), onlySaved: saved.getAttribute("aria-pressed") === "true", saved: data.saved });
     const count = visible.length;
@@ -3531,7 +4135,7 @@ function installCityMap(getData, showDetails, toggleSaved) {
     }
   }
 
-  for (const control of [locality, kind, tag, region, budget, query, rinkStatus]) control.addEventListener(control === query ? "input" : "change", () => {
+  for (const control of [locality, kind, tag, region, budget, query, rinkStatus, cuisine, barFormat]) control.addEventListener(control === query ? "input" : "change", () => {
     if (control === kind && kind.value !== "winter" && Object.hasOwn(winterFormats, tag.value)) {
       tag.value = "";
       refreshChoiceSelect(tag);
@@ -3571,7 +4175,7 @@ function installCityMap(getData, showDetails, toggleSaved) {
     if (view === "map" && (kind.value === "winter" || locality.value !== "nsk" || region.value)) fitMarkers();
   });
   fit.addEventListener("click", fitMarkers);
-  if (params.get("placesSaved") === "1" || asked === "winter" || requestedCity) setView("list");
+  if (params.get("placesSaved") === "1" || ["winter", "coworking"].includes(asked) || requestedCity) setView("list");
   else if (window.L) {
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -6118,7 +6722,12 @@ function installDetails(getItems, getFood) {
     if (barFormats.length) children.push(node("p", "food-profiles", "Формат бара · " + barFormats.join(", ")));
     const photoGrid = photos(item);
     if (photoGrid) children.push(photoGrid);
-    if (item.photoSource) children.push(link(item.photoCredit || "Источник фото", item.photoSource, "detail-credit"));
+    if (item.photoSource) {
+      const credit = node("p", "detail-muted");
+      credit.append(link(item.photoCredit || "Источник фото", item.photoSource, "detail-credit"));
+      if (item.photoLicense) credit.append(document.createTextNode(" · "), link("Лицензия", item.photoLicense, "detail-credit"));
+      children.push(credit);
+    }
     if (item.description) children.push(node("p", "detail-description", item.description));
     if (status) {
       children.push(node("p", "rink-status", rinkStatusLabels[status.state]));
@@ -6138,8 +6747,11 @@ function installDetails(getItems, getFood) {
       children.push(price);
     } else if (item.priceLabel || Number.isFinite(item.price)) {
       const text = item.priceLabel || (item.price === 0 ? "Бесплатно" : priceFormat.format(item.price) + " ₽");
-      children.push(node("p", "detail-price", text));
-    }
+      const price = node("p", "detail-price");
+      price.append(node("strong", "", text));
+      if (item.priceSource) price.append(link("Источник цены", item.priceSource, "detail-credit"));
+      children.push(price);
+    } else if (item.priceNote) children.push(node("p", "detail-muted", item.priceNote));
     const actions = node("div", "detail-actions");
     if (item.category === "theatre") {
       const schedule = new URL(publicAppOrigin());
@@ -6151,8 +6763,8 @@ function installDetails(getItems, getFood) {
     if (plan) actions.append(plan);
     if (item.availability === "sold_out") children.push(node("p", "detail-muted", "По афише билеты проданы."));
     if (item.bookingUrl && item.availability !== "sold_out") actions.append(link("Билеты", item.bookingUrl));
-    if (item.link !== item.bookingUrl) actions.append(link(item.starts ? "Страница события" : item.directoryOnly ? "Справка о месте" : "Сайт места", item.link));
     const map = cityMapLink(item);
+    if (item.link !== item.bookingUrl && item.link !== map) actions.append(link(item.starts ? "Страница события" : item.directoryOnly ? "Справка о месте" : "Сайт места", item.link));
     if (map) actions.append(link("Открыть в 2ГИС", map), link("Яндекс Карты", cityMapLink(item, "yandex")));
     if (item.galleryUrl) actions.append(link(item.galleryLabel || "Больше фотографий", item.galleryUrl));
     children.push(actions);
@@ -6222,6 +6834,7 @@ function fetchAppApi(path, options) {
   const foodGrid = get("food-grid");
   const foodSearch = get("food-search");
   const foodButtons = [...get("food-controls").querySelectorAll("[data-food]")];
+  const foodLocality = get("food-locality");
   const foodCuisine = get("food-cuisine");
   const foodBarFormat = get("food-bar-format");
   const foodReset = get("food-reset");
@@ -6308,14 +6921,19 @@ function fetchAppApi(path, options) {
   function cityEntry(item) {
     return photographedVenue({ ...item, ...CITY_MAP_METADATA[item.id], link: anchorFor(item) });
   }
-  const venueCatalog = [...FOOD, ...VENUE_ADDITIONS, ...CITY_VENUES, ...REGIONAL_RINKS, ...BERDSK_ISKITIM_VENUES, ...REGIONAL_VENUES]
+  const venueCatalog = [...FOOD, ...VENUE_ADDITIONS, ...CITY_VENUES, ...REGIONAL_RINKS, ...BERDSK_ISKITIM_VENUES, ...REGIONAL_VENUES, ...DIRECTORY_VENUES]
     .map(cityEntry).filter((item) => item.link);
   const mapItems = venueCatalog.filter((item) => !item.closureSource);
   const cityItems = mapItems.filter((item) => venueLocality(item) === "nsk");
   const featuredIds = ["gorynich", "syrovarnya", "baranjar", "puppenhaus", "sibir-sibir", "kardamon", "taqueria-del-centro", "beerman-roof", "sparks-home"];
-  const food = cityItems.filter((item) => ["dining", "coffee", "bars"].includes(item.category));
+  const food = cityItems.filter((item) => foodCategories.includes(item.category));
   const featured = featuredIds.map((id) => food.find((item) => item.id === id)).filter(Boolean);
   const restaurants = [...featured, ...food.filter((item) => !featuredIds.includes(item.id))];
+  const diningDirectory = [...featured, ...mapItems.filter((item) => isFoodVenue(item) && !featuredIds.includes(item.id))];
+  for (const [id, label] of Object.entries(cityLocalities)) {
+    if (diningDirectory.some((item) => venueInLocality(item, id))) foodLocality.add(new Option(label, id));
+  }
+  foodLocality.value = "nsk";
   const wellness = cityItems.filter((item) => item.category === "wellness");
   const theatreControls = get("theatre-controls");
   const theatreSelect = get("theatre-venue");
@@ -6428,7 +7046,7 @@ function fetchAppApi(path, options) {
   let eveningScheduleAttempt = -Infinity;
   let eveningScheduleFailed = false;
   let foodLimit = 12;
-  let foodFilterKind;
+  let foodFilterScope;
 
   const listingDetails = installDetails(() => [...venueCatalog, ...places, ...events, ...curated], () => food);
   const renderEvening = installEvening(() => ({
@@ -6496,33 +7114,25 @@ function fetchAppApi(path, options) {
   }
 
   function matchesFoodKind(item) {
-    return matchesFoodCategory(item, state.foodCategory);
+    return venueInLocality(item, foodLocality.value) && matchesFoodCategory(item, state.foodCategory);
   }
 
   function matchesFood(item) {
     if (!matchesFoodKind(item)) return false;
     if (foodCuisine?.value && !venueMatchesCuisine(item, foodCuisine.value)) return false;
     if (foodBarFormat?.value && !venueMatchesBarFormat(item, foodBarFormat.value)) return false;
-    const text = strip([item.title, item.address, item.description, item.venueType, categories[item.category],
+    const text = strip([item.title, item.address, item.description, item.venueType, categories[item.category], cityLocalities[venueLocality(item)],
       ...venueFoodSearchLabels(item), ...(item.tags || []).map((tag) => cityTags[tag])].join(" "));
     return strip(state.foodSearch).split(/\s+/).every((word) => text.includes(word));
   }
 
   function updateFoodFilters() {
-    if (!foodCuisine || !foodBarFormat || foodFilterKind === state.foodCategory) return;
-    foodFilterKind = state.foodCategory;
-    const items = restaurants.filter(matchesFoodKind);
-    for (const [select, choices, matches, any] of [
-      [foodCuisine, FOOD_CUISINES, venueMatchesCuisine, "Любая кухня"],
-      [foodBarFormat, BAR_FORMATS, venueMatchesBarFormat, "Любой формат"],
-    ]) {
-      const previous = select.value;
-      const options = Object.entries(choices).filter(([key]) => items.some((item) => matches(item, key)));
-      select.replaceChildren(new Option(any, ""), ...options.map(([key, label]) => new Option(label, key)));
-      select.value = options.some(([key]) => key === previous) ? previous : "";
-      select.closest("label").hidden = !options.length;
-      refreshChoiceSelect(select);
-    }
+    const scope = foodLocality.value + ":" + state.foodCategory;
+    if (foodFilterScope === scope) return;
+    foodFilterScope = scope;
+    const items = diningDirectory.filter(matchesFoodKind);
+    setVenueProfileOptions(foodCuisine, items, FOOD_CUISINES, venueMatchesCuisine, "Любая кухня");
+    setVenueProfileOptions(foodBarFormat, items, BAR_FORMATS, venueMatchesBarFormat, "Любой формат");
   }
 
   function hostFor(link) {
@@ -6632,7 +7242,9 @@ function fetchAppApi(path, options) {
 
   function listingActions(item, place, foodCard = false) {
     const actions = create("div", "listing-actions");
-    const official = create("a", "listing-link", foodCard ? "Сайт места ↗" : item.category === "concerts" ? "Афиша ↗" : "У организатора");
+    const sourceLabel = foodCard ? (item.directoryOnly ? "Карточка в 2ГИС ↗" : "Сайт места ↗") :
+      item.category === "concerts" ? "Афиша ↗" : "У организатора";
+    const official = create("a", "listing-link", sourceLabel);
     official.href = item.link;
     official.target = "_blank";
     official.rel = "noopener noreferrer";
@@ -6661,7 +7273,7 @@ function fetchAppApi(path, options) {
     const detail = cardDetailLink(item, listingDetails.show, "Подробнее", "listing-link listing-detail-link");
     actions.append(detail, official);
     const map = cityMapLink(item);
-    if (map) {
+    if (map && map !== item.link) {
       const directions = create("a", "listing-link map-link", "На карте");
       directions.href = map;
       directions.target = "_blank";
@@ -6687,9 +7299,12 @@ function fetchAppApi(path, options) {
     const specialties = [...new Set([...venueCuisineLabels(item).map((label) => label + " кухня"), ...venueBarLabels(item)])]
       .filter((label) => label !== item.venueType);
     if (specialties.length) body.append(create("p", "food-profiles", specialties.join(" · ")));
-    body.append(create("p", "listing-meta", item.address), create("p", "listing-description", item.description));
+    const locality = venueLocality(item);
+    const address = locality === "nsk" ? item.address : cityLocalities[locality] + " · " + item.address;
+    body.append(create("p", "listing-meta", address), create("p", "listing-description", item.description));
     if (item.scheduleLabel) body.append(create("p", "listing-schedule", item.scheduleLabel));
     if (item.guestCheck || item.averageCheck) body.append(create("p", "listing-price", (item.guestCheck ? "По чекам гостей ≈ " : "Средний чек ≈ ") + rubles.format(item.guestCheck || item.averageCheck) + " ₽"));
+    else if (item.priceLabel) body.append(create("p", "listing-price", item.priceLabel));
     body.append(listingActions(item, true, true));
     node.append(body);
     return node;
@@ -6700,13 +7315,13 @@ function fetchAppApi(path, options) {
     for (const button of foodButtons) {
       button.setAttribute("aria-pressed", String(state.foodCategory === button.dataset.food));
     }
-    const visible = restaurants.filter(matchesFood);
+    const visible = diningDirectory.filter(matchesFood);
     foodGrid.replaceChildren(...visible.slice(0, foodLimit).map(foodCard));
     get("food-empty").hidden = Boolean(visible.length);
     get("food-count").textContent = visible.length ? "Показано " + Math.min(visible.length, foodLimit) + " из " + visible.length : "";
     get("food-more").hidden = visible.length <= foodLimit;
     if (foodReset) {
-      foodReset.hidden = !state.foodSearch && state.foodCategory === "all" && !foodCuisine.value && !foodBarFormat.value;
+      foodReset.hidden = foodLocality.value === "nsk" && !state.foodSearch && state.foodCategory === "all" && !foodCuisine.value && !foodBarFormat.value;
     }
   }
 
@@ -6940,16 +7555,18 @@ function fetchAppApi(path, options) {
     foodLimit = 12;
     renderFood();
   });
-  for (const control of [foodCuisine, foodBarFormat]) control?.addEventListener("change", () => {
+  for (const control of [foodLocality, foodCuisine, foodBarFormat]) control.addEventListener("change", () => {
     foodLimit = 12;
     renderFood();
   });
   foodReset?.addEventListener("click", () => {
     state.foodCategory = "all";
     state.foodSearch = "";
+    foodLocality.value = "nsk";
     foodSearch.value = foodCuisine.value = foodBarFormat.value = "";
     foodLimit = 12;
     renderFood();
+    refreshChoiceSelect(foodLocality);
     refreshChoiceSelect(foodCuisine);
     refreshChoiceSelect(foodBarFormat);
     foodSearch.focus({ preventScroll: true });
@@ -6966,6 +7583,8 @@ function fetchAppApi(path, options) {
     state.search = "";
     state.foodCategory = "all";
     state.foodSearch = "";
+    foodLocality.value = "nsk";
+    refreshChoiceSelect(foodLocality);
     search.value = "";
     foodSearch.value = "";
     for (const control of [foodCuisine, foodBarFormat]) if (control) {
