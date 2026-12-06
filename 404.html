@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Страница не найдена · Место на сегодня</title>
+  <script>
+    const url = new URL(location.href);
+    const poll = /^(.*\/)v\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})\/?$/.exec(url.pathname);
+    if (poll) {
+      url.pathname = poll[1];
+      url.searchParams.set("eveningPoll", poll[2]);
+      url.hash = "evening";
+      location.replace(url.href);
+    }
+  </script>
+</head>
+<body>
+  <h1>Страница не найдена</h1>
+  <p><a href="https://sib-today.ru/">На главную</a></p>
+</body>
+</html>
