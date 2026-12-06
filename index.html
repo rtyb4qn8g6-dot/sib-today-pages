@@ -13,11 +13,11 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css">
+  <link rel="stylesheet" href="./styles-v27.css?v=e8c4344e037d">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=93940d2a6090" defer></script>
+  <script src="./app-v27.js?v=2b5169746f11" defer></script>
 </head>
 <body>
   <header class="top">
@@ -109,6 +109,15 @@
             <option value="2000">До 2 000 ₽</option>
             <option value="3000">До 3 000 ₽</option>
             <option value="5000">До 5 000 ₽</option>
+          </select></span>
+        </label>
+        <label for="evening-food-kind">
+          Место после события
+          <span class="evening-select"><select id="evening-food-kind">
+            <option value="">Любой формат</option>
+            <option value="coffee">Кофейня</option>
+            <option value="dining">Кафе или ресторан</option>
+            <option value="bars">Бар</option>
           </select></span>
         </label>
         <button type="submit" class="button primary">Показать планы</button>

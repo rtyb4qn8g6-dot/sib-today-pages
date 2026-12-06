@@ -251,6 +251,11 @@ const VENUE_BAR_FORMATS = {
 
 const CUISINE_GROUPS = { asian: ["panasian", "japanese"], european: ["italian"], caucasian: ["georgian"] };
 
+function matchesFoodCategory(item, category) {
+  return category === "all" || category === item.category ||
+    (category === "bars" && Boolean(VENUE_BAR_FORMATS[item.id]?.length));
+}
+
 function venueMatchesCuisine(item, cuisine) {
   return (VENUE_CUISINES[item.id] || []).some((key) => key === cuisine || CUISINE_GROUPS[cuisine]?.includes(key));
 }
@@ -4516,7 +4521,8 @@ function eveningPair(event, start, origin, departure, recommendation) {
   const check = place.guestCheck ?? place.averageCheck ?? null;
   return {
     key: [event.id, start.getTime(), place.id].join(":"),
-    eventId: event.id, title: event.title, venueId: origin.id, venue: origin.title, address: event.address || origin.address,
+    eventId: event.id, occurrence: eveningOccurrence(event, origin.id),
+    title: event.title, venueId: origin.id, venue: origin.title, address: event.address || origin.address,
     category: event.category, starts: start.getTime(), departure: departure.time.getTime(),
     estimatedEnd: departure.estimated, ticket, priceLabel: event.priceLabel || null,
     eventUrl: event.bookingUrl || event.link || event.url,
@@ -4525,12 +4531,20 @@ function eveningPair(event, start, origin, departure, recommendation) {
   };
 }
 
+function eveningOccurrence(event, venueId) {
+  const title = event.title.toLowerCase().replaceAll("ё", "е")
+    .replace(/^(?:балет|опера|мюзикл|спектакль|оперетта)\s+[«"]/i, "")
+    .replace(/[^\p{L}\p{N}]/gu, "");
+  return venueId + ":" + title;
+}
+
 function eveningSlot(pair) {
   return pair.eventId + ":" + pair.starts;
 }
 
 function eveningCandidates(events, food, filters, now = new Date()) {
-  const { date, time, region, budget } = filters;
+  const { date, time, region, budget, foodKind } = filters;
+  const places = foodKind ? food.filter((place) => matchesFoodCategory(place, foodKind)) : food;
   const earliest = Math.max(now.getTime(), Date.parse(date + "T" + (time === "all" ? "00:00" : time) + ":00+07:00"));
   const cutoff = Date.parse(date + "T00:00:00+07:00") + planDayMs;
   const options = events.flatMap((event) => {
@@ -4540,7 +4554,7 @@ function eveningCandidates(events, food, filters, now = new Date()) {
     const start = event.starts.find((candidate) => +candidate >= earliest && +candidate < cutoff);
     if (!start) return [];
     const departure = afterEventTime(event, start);
-    return afterEventOptions(origin, food, departure.time, { limit: Infinity })
+    return afterEventOptions(origin, places, departure.time, { limit: Infinity })
       .filter(({ place }) => !region || cityRegion(place) === region)
       .map((option) => eveningPair(event, start, origin, departure, option));
   });
@@ -4606,7 +4620,10 @@ const eveningPollPath = /^\/v\/([a-f0-9-]{36})$/;
 const eveningPollInvitation = "Куда идём? Выбери план на вечер.";
 
 function eveningPollUrl(id, origin) {
-  return new URL("/v/" + id, origin).href;
+  const url = new URL(origin);
+  url.searchParams.set("eveningPoll", id);
+  url.hash = "evening";
+  return url.href;
 }
 
 function telegramShareUrl(url, text = "") {
@@ -4948,6 +4965,7 @@ function installEvening(getData) {
   const time = document.getElementById("evening-time");
   const region = document.getElementById("evening-region");
   const budget = document.getElementById("evening-budget");
+  const foodKind = document.getElementById("evening-food-kind");
   const presets = [...form.querySelectorAll("[data-evening-preset]")];
   const regionLabels = { ...cityRegions, right: "Правый берег", academy: "Академгородок" };
   const params = new URLSearchParams(location.search);
@@ -5104,6 +5122,7 @@ function installEvening(getData) {
         if (input.checked) selection.add(pair.key);
         else selection.delete(pair.key);
         createRequest = null;
+        content.querySelector("#evening-create-status").textContent = "";
         refreshChoices();
       });
       label.append(input, node("span", "", "Для голосования"));
@@ -5130,29 +5149,36 @@ function installEvening(getData) {
     const buttons = [...content.querySelectorAll(".evening-choice input")];
     for (const input of buttons) input.disabled = createBusy || (selection.size >= 2 && !input.checked);
     const compare = content.querySelector("#evening-compare");
-    if (compare) compare.disabled = createBusy || selection.size !== 2;
+    if (!compare) return;
+    compare.disabled = createBusy || selection.size !== 2;
+    compare.textContent = createBusy ? "Создаём голосование…" : "Сравнить с друзьями";
+    content.querySelector("#evening-selection-count").textContent = "Для голосования выбрано " + selection.size + " из 2 планов.";
   }
 
   async function createPoll() {
     if (createBusy || selection.size !== 2) return;
-    const refs = shown.filter((pair) => selection.has(pair.key)).map(({ eventId, placeId, starts }) => ({ eventId, placeId, starts }));
+    const refs = shown.filter((pair) => selection.has(pair.key))
+      .map(({ eventId, occurrence, placeId, starts }) => ({ eventId, occurrence, placeId, starts }));
     if (refs.length !== 2) return;
     createRequest ??= { id: crypto.randomUUID(), owner: crypto.randomUUID() };
     const draft = createRequest;
+    const message = content.querySelector("#evening-create-status");
     createBusy = true;
     refreshChoices();
-    status.textContent = "Создаём голосование…";
+    message.textContent = "";
     try {
       const { poll } = await api("polls", { action: "create", id: draft.id, refs }, { "x-mesto-poll-owner": draft.owner });
       room = poll.id;
       owner = draft.owner;
       safeStorage.set("mesto:evening:owner:" + room, owner);
-      history.replaceState(history.state, "", pollUrl());
+      history.replaceState(history.state, "", eveningPollUrl(room, new URL("./", location.href)));
       openPollPage();
       renderPoll(poll);
+      content.querySelector("#evening-copy-link")?.focus({ preventScroll: true });
     } catch (error) {
-      status.textContent = error.message === "plans_changed" ?
-        "Один из планов изменился. Обнови подборку и выбери два варианта снова." : "Голосование не создалось. Попробуй ещё раз.";
+      message.textContent = error.message === "plans_changed" ?
+        "Один из планов изменился или уже начался. Выбери два других варианта." :
+        "Не удалось создать голосование. Попробуй ещё раз через несколько секунд.";
     } finally {
       createBusy = false;
       refreshChoices();
@@ -5160,7 +5186,7 @@ function installEvening(getData) {
   }
 
   function readFilters() {
-    return { date: date.value, time: time.value, region: region.value, budget: Number(budget.value) };
+    return { date: date.value, time: time.value, region: region.value, budget: Number(budget.value), foodKind: foodKind.value };
   }
 
   function updateDays(now = new Date()) {
@@ -5186,12 +5212,14 @@ function installEvening(getData) {
   }
 
   function applyFilters(values = readFilters(), preset) {
+    if (createBusy) return;
     date.value = values.date;
     time.value = values.time;
     region.value = values.region;
     budget.value = String(values.budget);
+    foodKind.value = values.foodKind;
     time.dispatchEvent(new Event("change"));
-    for (const select of [date, region, budget]) refreshChoiceSelect(select);
+    for (const select of [date, region, budget, foodKind]) refreshChoiceSelect(select);
     markPreset(preset);
     filters = readFilters();
     showAlternatives = false;
@@ -5204,6 +5232,7 @@ function installEvening(getData) {
   }
 
   function renderSearch() {
+    if (createBusy) return;
     updateDays();
     const data = getData();
     if (!data.loaded) {
@@ -5260,20 +5289,23 @@ function installEvening(getData) {
     }
     if (shown.length >= 2) {
       const controls = node("div", "evening-compare");
+      const progress = node("p", "evening-meta");
+      progress.id = "evening-selection-count";
+      progress.setAttribute("role", "status");
       const compare = button("Сравнить с друзьями", "button primary", createPoll);
       compare.id = "evening-compare";
-      controls.append(node("p", "evening-meta", "Отметь два плана, чтобы отправить их на голосование."), compare);
+      const message = node("p", "evening-create-status evening-meta");
+      message.id = "evening-create-status";
+      message.setAttribute("role", "status");
+      compare.setAttribute("aria-describedby", progress.id + " " + message.id);
+      controls.append(progress, compare, message);
       content.append(controls);
     }
     refreshChoices();
   }
 
   function pollUrl() {
-    if (!staticEventFeed()) return eveningPollUrl(room, publicAppOrigin());
-    const url = new URL(publicAppOrigin());
-    url.searchParams.set("eveningPoll", room);
-    url.hash = "evening";
-    return url.href;
+    return eveningPollUrl(room, publicAppOrigin());
   }
 
   function sharePoll(label, text, style) {
@@ -5310,8 +5342,36 @@ function installEvening(getData) {
     }, 12000);
   }
 
+  function pollLinkPanel(poll) {
+    const panel = node("div", "evening-poll-share");
+    const field = node("input");
+    field.type = "url";
+    field.readOnly = true;
+    field.value = pollUrl();
+    const label = node("label", "", "Ссылка на голосование");
+    label.append(field);
+    const copied = node("p", "evening-meta");
+    copied.setAttribute("role", "status");
+    const copy = button("Скопировать ссылку", "button primary", async () => {
+      try {
+        await navigator.clipboard.writeText(field.value);
+        copied.textContent = "Ссылка скопирована.";
+      } catch {
+        field.focus({ preventScroll: true });
+        field.select();
+        copied.textContent = "Скопируй выделенную ссылку.";
+      }
+    });
+    copy.id = "evening-copy-link";
+    const actions = node("div", "evening-compare");
+    actions.append(copy, sharePoll("Поделиться в Telegram", poll.winner === null ? eveningPollInvitation : "Наш план на вечер.", "button neutral"));
+    panel.append(label, actions, copied);
+    return panel;
+  }
+
   function renderPoll(poll) {
     const last = JSON.stringify(pollState);
+    const sharePanel = pollState?.winner === poll.winner && content.querySelector(".evening-poll-share") || pollLinkPanel(poll);
     pollState = poll;
     status.textContent = poll.closed ? poll.winner === null ? "Голосование завершилось с равным счётом." : "План выбран." :
       "Голосование до " + planDateLabel.format(poll.expires);
@@ -5341,10 +5401,8 @@ function installEvening(getData) {
       panel.append(voting);
       grid.append(panel);
     }
-    const controls = node("div", "evening-compare");
-    controls.append(anchor("Собрать другой вечер", "/#evening", "button neutral"),
-      sharePoll("Поделиться в Telegram", poll.winner === null ? eveningPollInvitation : "Наш план на вечер.", "button primary"));
-    content.replaceChildren(grid, controls);
+    content.replaceChildren(sharePanel, grid,
+      anchor("Собрать другой вечер", new URL("#evening", publicAppOrigin()).href, "button neutral"));
     if (poll.choices.some((pair) => Number.isFinite(pair.walkingMinutes))) content.append(afterRouteAttribution());
   }
 
@@ -6401,8 +6459,7 @@ function fetchAppApi(path, options) {
   }
 
   function matchesFoodKind(item) {
-    return state.foodCategory === "all" || state.foodCategory === item.category ||
-      (state.foodCategory === "bars" && Boolean(VENUE_BAR_FORMATS[item.id]?.length));
+    return matchesFoodCategory(item, state.foodCategory);
   }
 
   function matchesFood(item) {
