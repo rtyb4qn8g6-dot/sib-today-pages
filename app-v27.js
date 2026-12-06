@@ -6268,18 +6268,30 @@ function fetchAppApi(path, options) {
 
   showScreen();
   const appMenu = get("app-menu");
-  const menuDestinations = [...(appMenu?.querySelectorAll('nav a[href^="/"]') || [])];
+  const menuHome = new URL(staticEventFeed() ? "./" : "/", document.baseURI);
+  const menuDestinations = [...(appMenu?.querySelectorAll("nav a[href]") || [])].flatMap((link) => {
+    const url = new URL(link.href);
+    if (url.origin !== menuHome.origin || url.pathname !== menuHome.pathname) return [];
+    return [{ link, destination: url.search + url.hash }];
+  });
   const openMenu = () => {
     if (!appMenu || appMenu.open) return;
-    let destination = "/#" + activeScreen;
+    const screen = "#" + activeScreen;
+    let destination = screen;
     if (activeScreen === "afisha") {
-      if (state.savedOnly) destination = "/?saved=1#afisha";
-      else if (state.category !== "all") destination = "/?day=week&category=" + state.category + "#afisha";
+      if (state.savedOnly) destination = "?saved=1#afisha";
+      else if (state.category !== "all") destination = "?day=week&category=" + state.category + "#afisha";
     }
-    const current = menuDestinations.find((link) => link.getAttribute("href") === destination) ||
-      menuDestinations.find((link) => link.getAttribute("href") === "/#" + activeScreen);
-    for (const link of menuDestinations) {
-      if (link === current) link.setAttribute("aria-current", "page");
+    if (activeScreen === "map") {
+      destination = new URLSearchParams(location.search).get("places") === "winter"
+        ? "?places=winter&city=all#map"
+        : "?city=all#map";
+    }
+    const current = menuDestinations.find((item) => item.destination === destination) ||
+      menuDestinations.find((item) => item.destination === screen);
+    for (const item of menuDestinations) {
+      const { link } = item;
+      if (item === current) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
     appMenu.showModal();
@@ -6663,6 +6675,7 @@ function fetchAppApi(path, options) {
 
   function emptyMessage(remaining) {
     if (state.savedOnly) return ["Здесь будут сохранённые события", "Отметьте звёздочкой событие или площадку, чтобы вернуться к ним позже."];
+    if (!scheduleLoaded) return ["Проверяем афишу", "События появятся после загрузки расписания."];
     if (state.search || state.category !== "all") return ["По этим фильтрам ничего нет", "Попробуйте другое слово или выберите все категории."];
     if (remaining) return ["На эту дату пока нет событий", "Посмотрите другую дату или проверьте расписание площадок ниже."];
     return ["Новых событий в подборке пока нет", "Перейдите на сайт площадки и посмотрите актуальное расписание."];
