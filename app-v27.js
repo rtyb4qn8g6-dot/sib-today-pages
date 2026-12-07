@@ -213,7 +213,7 @@ const FOOD_CUISINES = {
   vietnamese: "Вьетнамская", korean: "Корейская", thai: "Тайская", armenian: "Армянская",
   azerbaijani: "Азербайджанская", german: "Немецкая", mediterranean: "Средиземноморская",
   home: "Домашняя", buryat: "Бурятская",
-  chinese: "Китайская", indian: "Индийская",
+  chinese: "Китайская", indian: "Индийская", uzbek: "Узбекская",
 };
 
 const BAR_FORMATS = {
@@ -222,7 +222,7 @@ const BAR_FORMATS = {
   dance: "Танцевальный бар", music: "Бар с концертами", karaoke: "Караоке-бар",
   broadcast: "Спортивные трансляции",
   shopBar: "Магазин-бар", sparkling: "Бар игристого вина", lounge: "Лаундж-бар",
-  lobby: "Лобби-бар",
+  lobby: "Лобби-бар", cafeBar: "Кафе-бар",
 };
 
 // Specializations are taken from the venue descriptions and linked menus.
@@ -262,6 +262,7 @@ const CUISINE_GROUPS = {
   asian: ["panasian", "japanese", "vietnamese", "korean", "thai", "chinese", "indian"],
   european: ["italian", "german", "mediterranean"],
   caucasian: ["georgian", "armenian", "azerbaijani"],
+  centralAsian: ["uzbek"],
 };
 
 const BAR_FORMAT_GROUPS = { wine: ["sparkling"] };
@@ -3558,11 +3559,64 @@ const DIRECTORY_VENUES = [
     address: "Пролетарская, 12А/1", coords: [54.347876, 84.209759], gisId: "70000001075078146", averageCheck: 350,
     description: "Кафе на Пролетарской улице, в нескольких минутах от краеведческого музея.",
   },
-].map(({ gisId, url, ...place }) => {
-  const twoGisUrl = "https://2gis.ru/novosibirsk/firm/" + gisId;
+  {
+    id: "karasuk-veranda", title: "Веранда", category: "dining", locality: "karasuk", gisCity: "karasuk", venueType: "Кафе",
+    address: "Кутузова, 42А/1", coords: [53.727857, 78.056814], gisId: "70000001085592584", averageCheck: 350,
+    description: "Кафе на Кутузова с супами, салатами и бургерами. Есть бизнес-ланч.", cuisines: ["russian", "european"],
+  },
+  {
+    id: "karasuk-meduza", title: "Meduza", category: "dining", locality: "karasuk", gisCity: "karasuk", venueType: "Кафе",
+    address: "Ленина, 7", coords: [53.726478, 78.035144], gisId: "70000001078821214", averageCheck: 1350,
+    description: "Кафе с роллами, том-ямом, пиццей и напитками. Есть доставка.", cuisines: ["panasian"],
+  },
+  {
+    id: "karasuk-pobeda", title: "Победа", category: "dining", locality: "karasuk", gisCity: "karasuk", venueType: "Кафе",
+    address: "Луначарского, 17", coords: [53.730182, 78.048799], gisId: "70000001045827077", averageCheck: 850,
+    description: "Кафе на Луначарского с роллами, шаурмой, пиццей, супами и салатами.",
+  },
+  {
+    id: "karasuk-otdykh", title: "Отдых", category: "dining", locality: "karasuk", gisCity: "karasuk", venueType: "Кафе",
+    address: "Деповская, 1Б", coords: [53.748279, 78.027092], gisId: "70000001116429509",
+    description: "Кафе на Деповской с шашлыком, стейками и салатами.", cuisines: ["european"], tags: ["grill"],
+  },
+  {
+    id: "karasuk-nyam", title: "Ням-ням", category: "dining", locality: "karasuk", gisCity: "karasuk", venueType: "Экспресс-кафе",
+    address: "Чапаева, 31", coords: [53.728767, 78.031562], gisId: "70000001116201450", averageCheck: 200,
+    description: "Кафе на Чапаева с пловом, мантами, лагманом, супами и выпечкой.", cuisines: ["uzbek", "russian"],
+  },
+  {
+    id: "karasuk-alisa", title: "Алиса", category: "bars", locality: "karasuk", gisCity: "karasuk", venueType: "Кафе-бар",
+    address: "Октябрьская, 1А", coords: [53.730260, 78.045392], gisId: "70000001053279682",
+    description: "Кафе-бар на Октябрьской улице. Контакты и часы работы есть в карточке 2ГИС.", barFormats: ["cafeBar"],
+  },
+  {
+    id: "karasuk-ladushki", title: "Ладушки", category: "dining", locality: "karasuk", gisCity: "karasuk", venueType: "Детское кафе",
+    address: "Кутузова, 44/1", coords: [53.728597, 78.056693], gisId: "70000001053411710",
+    description: "Детское кафе на Кутузова. Режим работы и условия посещения указаны в карточке площадки.", tags: ["family"],
+  },
+  {
+    id: "karasuk-local-history", title: "Карасукский краеведческий музей", category: "culture", locality: "karasuk", gisCity: "karasuk", venueType: "Краеведческий музей",
+    address: "Октябрьская, 14", coords: [53.730913, 78.049226], gisId: "70000001045826886",
+    description: "Музей истории Карасука и его окрестностей. В экспозиции казахская юрта, предметы быта переселенцев и коллекция старинных монет.",
+    url: "https://vmuzey.com/museum/karasukskiy-kraevedcheskiy-muzey", tags: ["history"],
+  },
+  {
+    id: "barabinsk-local-history", title: "Барабинский краеведческий музей", category: "culture", locality: "barabinsk", gisCity: "barabinsk", venueType: "Краеведческий музей",
+    address: "Кирова, 3/1", coords: [55.348564, 78.360499], gisId: "70000001065547304",
+    description: "Музей о природе Барабы и истории города. В залах воссозданы крестьянская изба и интерьеры горожан разных эпох.",
+    url: "https://www.culture.ru/institutes/11022/barabinskii-kraevedcheskii-muzei", tags: ["history"],
+  },
+  {
+    id: "barabinsk-modern", title: "Модерн", category: "culture", locality: "barabinsk", gisCity: "barabinsk", venueType: "Кинотеатр",
+    address: "Ульяновская, 70", coords: [55.348948, 78.354300], gisId: "70000001101365062",
+    description: "Городской кинозал на Ульяновской. Расписание и цены зависят от фильма и сеанса.", tags: ["cinema"],
+  },
+].map(({ gisId, gisCity = "novosibirsk", url, ...place }) => {
+  const twoGisBase = "https://2gis.ru/" + gisCity;
+  const twoGisUrl = twoGisBase + "/firm/" + gisId;
   return {
     ...place, url: url || twoGisUrl, directoryOnly: !url, twoGisUrl,
-    galleryUrl: "https://2gis.ru/novosibirsk/gallery/firm/" + gisId, galleryLabel: "Фото в 2ГИС",
+    galleryUrl: twoGisBase + "/gallery/firm/" + gisId, galleryLabel: "Фото в 2ГИС",
     ...(!place.averageCheck && !place.priceLabel ? { priceNote: "Стоимость уточняйте у площадки." } : {}),
     ...(place.averageCheck ? { checkSource: twoGisUrl, checkCredit: "Ориентир по данным 2ГИС" } : {}),
   };
@@ -3911,7 +3965,7 @@ const cityTags = {
   chamber: "Камерно", quiet: "Спокойная атмосфера", live: "Живая музыка", jazz: "Джаз",
   rock: "Рок", classical: "Классика", dance: "Танцы", wine: "Вино", cocktails: "Коктейли",
   beer: "Пиво", breakfast: "Завтраки", family: "С детьми", art: "Современное искусство",
-  cinema: "Авторское кино", history: "История", science: "Наука", outdoors: "На воздухе",
+  cinema: "Кино", history: "История", science: "Наука", outdoors: "На воздухе",
   "local-food": "Локальная кухня", comedy: "Стендап", pools: "Бассейн", baths: "Бани и сауны",
   river: "У воды", grill: "Гриль", asian: "Паназиатская кухня", spa: "Спа-процедуры", halal: "Халяль",
   "workspace-library": "Рабочие места в библиотеке", "workspace-office": "Офисный коворкинг",
@@ -3921,7 +3975,7 @@ const cityRegions = { center: "Центр", right: "Правый берег за
 const cityLocalities = {
   nsk: "Новосибирск", academy: "Академгородок и рядом", berdsk: "Бердск", krasnoobsk: "Краснообск",
   koltsovo: "Кольцово", iskitim: "Искитим", ob: "Обь", kamenushka: "Каменушка", kuibyshev: "Куйбышев", toguchin: "Тогучин",
-  barabinsk: "Барабинск", cherepanovo: "Черепаново", ordynskoye: "Ордынское",
+  barabinsk: "Барабинск", karasuk: "Карасук", cherepanovo: "Черепаново", ordynskoye: "Ордынское",
   tatarsk: "Татарск", suzun: "Сузун", kolyvan: "Колывань", kochenevo: "Коченёво", maslyanino: "Маслянино",
 };
 
