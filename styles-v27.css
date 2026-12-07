@@ -484,7 +484,7 @@ main.wrap { padding-top: 22px; }
 .food-types button[aria-pressed="true"] { background: var(--accent); color: #292134; border-color: var(--accent); }
 .food-filters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 240px)) auto;
+  grid-template-columns: repeat(5, minmax(0, 200px));
   justify-content: start;
   align-items: end;
   gap: 8px;
@@ -492,8 +492,11 @@ main.wrap { padding-top: 22px; }
 }
 .food-filters label { display: grid; min-width: 0; gap: 4px; color: var(--soft); font-size: 13px; font-weight: 720; }
 .food-filters select { min-width: 0; min-height: 44px; background: var(--field); color: var(--ink); }
-.food-filters .button { min-height: 44px; }
+.food-filters .button { min-height: 44px; justify-self: start; }
 .food-profiles { color: #e0cbff; font-size: 14px; line-height: 1.35; }
+@media (max-width: 860px) {
+  .food-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 530px) {
   .food-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .food-filters .button { justify-self: start; grid-column: 1 / -1; }
@@ -518,6 +521,7 @@ main.wrap { padding-top: 22px; }
 .food-card[data-category="wellness"] .food-kind { color: #e4fffa; background: #285950; }
 .venue-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 14px; margin-block: 12px; }
 .wellness-section .food-card { background: #1d2930; border-color: #36565b; }
+.wellness-section .types { margin-bottom: 12px; }
 .wellness-section .venue-card-photo { aspect-ratio: 1.72; }
 
 .listing-card, .city-spot, .empty { border-color: var(--line); background: var(--paper); }
