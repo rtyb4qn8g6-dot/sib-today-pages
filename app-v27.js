@@ -7488,6 +7488,138 @@ function installNearby(getFood, showDetails) {
   return render;
 }
 
+const cinemaTimeZone = "Asia/Novosibirsk";
+const cinemaDate = new Intl.DateTimeFormat("en-CA", { timeZone: cinemaTimeZone });
+const cinemaDayLabel = new Intl.DateTimeFormat("ru-RU", {
+  timeZone: cinemaTimeZone, weekday: "short", day: "numeric", month: "long",
+});
+const cinemaClock = new Intl.DateTimeFormat("ru-RU", {
+  timeZone: cinemaTimeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+const cinemaPrice = new Intl.NumberFormat("ru-RU");
+let cinemaRequest, cinemaRequestedAt = 0;
+
+function cinemaDay(date) {
+  const parts = Object.fromEntries(cinemaDate.formatToParts(date).map(({ type, value }) => [type, value]));
+  return parts.year + "-" + parts.month + "-" + parts.day;
+}
+
+function cinemaWindow(now, range) {
+  const midnight = Date.parse(cinemaDay(now) + "T00:00:00+07:00");
+  const day = 86_400_000;
+  const from = midnight + (range === "tomorrow" ? day : 0);
+  return [from, from + day * (range === "week" ? 7 : 1)];
+}
+
+function cinemaNode(name, className, value) {
+  const element = document.createElement(name);
+  if (className) element.className = className;
+  if (value) element.textContent = value;
+  return element;
+}
+
+function cinemaExternalLink(text, href) {
+  const link = cinemaNode("a", "listing-link", text);
+  link.href = href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+
+function cinemaBooking(href) {
+  try {
+    const url = new URL(href);
+    if (url.protocol !== "https:" || url.port || url.username || url.password) return false;
+    return (url.hostname === "afisha.yandex.ru" && url.searchParams.has("sessionKey")) ||
+      (url.hostname === "kinoteatr.ru" && url.searchParams.has("openWidget"));
+  } catch {
+    return false;
+  }
+}
+
+function loadCinemaSchedule() {
+  const snapshot = staticEventFeed();
+  if (!snapshot) return Promise.resolve(null);
+  if (cinemaRequest && Date.now() - cinemaRequestedAt < 120_000) return cinemaRequest;
+  cinemaRequestedAt = Date.now();
+  cinemaRequest = fetch(new URL("cinema.json", new URL(snapshot, document.baseURI)), {
+    signal: AbortSignal.timeout?.(8000),
+  }).then(async (response) => {
+    if (!response.ok) return null;
+    const payload = await response.json();
+    if (!payload?.venues || typeof payload.venues !== "object" || Array.isArray(payload.venues)) return null;
+    const venues = new Map();
+    for (const [id, sessions] of Object.entries(payload.venues)) {
+      if (!Array.isArray(sessions)) continue;
+      const valid = sessions.filter((item) => item && typeof item.title === "string" && item.title.trim() &&
+        Number.isFinite(Date.parse(item.startsAt)) && cinemaBooking(item.bookingUrl));
+      venues.set(id, valid);
+    }
+    return venues;
+  }).catch(() => null);
+  return cinemaRequest;
+}
+
+function cinemaSessions(feed, id, range, now) {
+  const [from, until] = cinemaWindow(now, range);
+  return (feed?.get(id) || []).filter((item) => {
+    const starts = Date.parse(item.startsAt);
+    return starts >= from && starts < until;
+  });
+}
+
+function cinemaProgram(sessions, now) {
+  const program = cinemaNode("div", "cinema-program");
+  const days = new Map();
+  for (const session of sessions) {
+    const date = new Date(session.startsAt);
+    const day = cinemaDay(date);
+    if (!days.has(day)) days.set(day, new Map());
+    const films = days.get(day);
+    if (!films.has(session.title)) films.set(session.title, []);
+    films.get(session.title).push({ ...session, date });
+  }
+  for (const [day, films] of days) {
+    const group = cinemaNode("div", "cinema-day");
+    if (days.size > 1 || day !== cinemaDay(now)) {
+      group.append(cinemaNode("strong", "", cinemaDayLabel.format(new Date(day + "T12:00:00+07:00"))));
+    }
+    for (const [title, showtimes] of films) {
+      const row = cinemaNode("div", "cinema-film");
+      const times = cinemaNode("div", "cinema-times");
+      for (const session of showtimes) {
+        const time = cinemaClock.format(session.date);
+        if (session.date < now) {
+          times.append(cinemaNode("span", "listing-link detail-muted", time + " · прошёл"));
+          continue;
+        }
+        const label = Number.isFinite(session.price) ? time + " · от " + cinemaPrice.format(session.price) + " ₽" : time;
+        const booking = cinemaExternalLink(label, session.bookingUrl);
+        booking.setAttribute("aria-label", "Билеты на фильм «" + title + "», " + cinemaDayLabel.format(session.date) + ", " + label);
+        times.append(booking);
+      }
+      row.append(cinemaNode("strong", "", title), times);
+      group.append(row);
+    }
+    program.append(group);
+  }
+  return program;
+}
+
+function cinemaVenueToday(item) {
+  const section = cinemaNode("section", "detail-section cinema-venue-today");
+  const status = cinemaNode("p", "detail-muted", "Загружаем киносеансы…");
+  status.setAttribute("role", "status");
+  section.append(cinemaNode("h3", "", "Сеансы сегодня"), status);
+  loadCinemaSchedule().then((feed) => {
+    const now = new Date();
+    const sessions = cinemaSessions(feed, item.id, "today", now);
+    if (sessions.length) status.replaceWith(cinemaProgram(sessions, now));
+    else status.textContent = "Сеансы на сегодня можно проверить в расписании площадки.";
+  });
+  return section;
+}
+
 function listingDetailUrl(id) {
   const url = new URL(window.location.href);
   url.searchParams.set("place", id);
@@ -7919,6 +8051,7 @@ function installDetails(getItems, getFood) {
       if (item.priceSource) price.append(link("Источник цены", item.priceSource, "detail-credit"));
       children.push(price);
     } else if (item.priceNote) children.push(node("p", "detail-muted", item.priceNote));
+    if (item.tags?.includes("cinema")) children.push(cinemaVenueToday(item));
     const actions = node("div", "detail-actions");
     if (item.category === "theatre") {
       const schedule = new URL(publicAppOrigin());
@@ -8020,6 +8153,7 @@ function fetchAppApi(path, options) {
   const foodReset = get("food-reset");
   const foodOpenMap = get("food-open-map");
   const categories = {
+    cinema: "Кино",
     stage: "Спектакль",
     concerts: "Концерт",
     sports: "Спорт",
@@ -8171,6 +8305,7 @@ function fetchAppApi(path, options) {
     let destination = screen;
     if (activeScreen === "afisha") {
       if (state.savedOnly) destination = "?saved=1#afisha";
+      else if (state.category === "cinema") destination = "?category=cinema#afisha";
       else if (state.category !== "all") destination = "?day=week&category=" + state.category + "#afisha";
     }
     if (activeScreen === "map") {
@@ -8242,6 +8377,18 @@ function fetchAppApi(path, options) {
   let foodFilterScope;
 
   const listingDetails = installDetails(() => [...placeCatalog, ...places, ...events, ...curated], () => food);
+  const cinemaVenues = mapItems.filter((item) => item.tags?.includes("cinema"))
+    .sort((a, b) => a.title.localeCompare(b.title, "ru"));
+  const cinemaVenueSelect = get("cinema-venue");
+  for (const venue of cinemaVenues) {
+    const option = create("option", "", venue.title + " · " + cityLocalities[venueLocality(venue)]);
+    option.value = venue.id;
+    cinemaVenueSelect.append(option);
+  }
+  cinemaVenueSelect.addEventListener("change", render);
+  let cinemaRenderVersion = 0;
+  let cinemaRenderedFeed, cinemaRenderedKey;
+
   const renderEvening = installEvening(() => ({
     events: eveningSchedule?.events ?? events,
     food,
@@ -8661,6 +8808,51 @@ function fetchAppApi(path, options) {
     return ["Новых событий в подборке пока нет", "Перейдите на сайт площадки и посмотрите актуальное расписание."];
   }
 
+  async function renderCinema(now) {
+    const version = ++cinemaRenderVersion;
+    const grid = get("cinema-grid");
+    const status = get("cinema-status");
+    if (!grid.childElementCount) status.textContent = "Проверяем расписание кинотеатров…";
+    const feed = await loadCinemaSchedule();
+    if (version !== cinemaRenderVersion || activeScreen !== "afisha" || state.category !== "cinema" || state.savedOnly) return;
+    const query = strip(state.search);
+    const selected = cinemaVenueSelect.value;
+    const key = JSON.stringify([state.range, query, selected, Math.floor(now.getTime() / 60_000)]);
+    if (cinemaRenderedFeed === feed && cinemaRenderedKey === key) return;
+    cinemaRenderedFeed = feed;
+    cinemaRenderedKey = key;
+    const openCards = new Set([...grid.querySelectorAll("details[open]")].map((detail) => detail.dataset.venue));
+    const venues = cinemaVenues.filter((venue) => !selected || selected === venue.id).flatMap((venue) => {
+      const sessions = cinemaSessions(feed, venue.id, state.range, now);
+      const locality = cityLocalities[venueLocality(venue)];
+      const venueMatches = strip([venue.title, locality, venue.address].join(" ")).includes(query);
+      const shown = venueMatches ? sessions : sessions.filter((session) => strip(session.title).includes(query));
+      return venueMatches || shown.length ? [{ venue, locality, sessions: shown }] : [];
+    }).sort((a, b) => Number(Boolean(b.sessions.length)) - Number(Boolean(a.sessions.length)));
+    const venueWord = { one: "кинотеатр", few: "кинотеатра", many: "кинотеатров", other: "кинотеатра" };
+    status.textContent = venues.length
+      ? venues.length + " " + venueWord[plural.select(venues.length)] + " · время новосибирское"
+      : "Кинотеатры или фильмы по этому запросу не найдены.";
+    grid.replaceChildren(...venues.map(({ venue, locality, sessions }) => {
+      const card = create("article", "cinema-card");
+      const actions = create("div", "cinema-card-actions");
+      actions.append(cardDetailLink(venue, listingDetails.show, "Карточка", "listing-link"));
+      actions.append(cinemaExternalLink(venue.cinemaSourceLabel || "Расписание и билеты", venue.link));
+      card.append(create("h3", "", venue.title), create("p", "detail-muted", [locality, venue.address].filter(Boolean).join(" · ")));
+      if (sessions.length) {
+        const program = create("details", "cinema-program");
+        program.dataset.venue = venue.id;
+        program.open = Boolean(selected || query || openCards.has(venue.id));
+        program.append(create("summary", "", "Фильмы и сеансы"), cinemaProgram(sessions, now));
+        card.append(program);
+      } else {
+        card.append(create("p", "detail-muted", "Сеансы на выбранные даты уточняй у площадки."));
+      }
+      card.append(actions);
+      return card;
+    }));
+  }
+
   function renderAfisha(now, remaining) {
     const today = dayKey(now);
     const visible = remaining.flatMap((item) => {
@@ -8681,14 +8873,19 @@ function fetchAppApi(path, options) {
     concertControls.hidden = state.category !== "concerts";
     const selectedCategory = categoryButtons.find((button) => button.dataset.category === state.category);
     const categoryLabel = selectedCategory?.textContent;
-    const tracks = get("category-controls");
-    if (selectedCategory && (selectedCategory.offsetLeft < tracks.scrollLeft ||
-        selectedCategory.offsetLeft + selectedCategory.offsetWidth > tracks.scrollLeft + tracks.clientWidth)) {
-      tracks.scrollLeft = selectedCategory.offsetLeft - 8;
-    }
     get("afisha-title").textContent = state.savedOnly ? "Сохранённое" :
       state.category === "all" ? "Афиша" : state.category === "stage" ? "Театры" : categoryLabel || "Афиша";
     get("saved-places-link").hidden = !state.savedOnly;
+    const showCinema = !state.savedOnly && state.category === "cinema";
+    get("afisha-cinema").hidden = !showCinema;
+    get("afisha-schedule-info").hidden = showCinema;
+    search.placeholder = showCinema ? "Фильм или кинотеатр" : "Событие или площадка";
+    if (showCinema) {
+      listingGrid.hidden = get("places").hidden = get("empty").hidden = true;
+      renderCinema(now);
+      return;
+    }
+
     listingGrid.replaceChildren(...visible.map((item) => card(item, now)));
     placeGrid.replaceChildren(...visiblePlaces.map((item) => card(item, now, true)));
     listingGrid.hidden = !visible.length;
@@ -8725,6 +8922,7 @@ function fetchAppApi(path, options) {
       refreshEveningSchedule();
       return;
     }
+    if (activeScreen === "afisha" && state.category === "cinema" && !state.savedOnly) renderCinema(new Date());
     if (scheduleScreens.has(activeScreen) || new URLSearchParams(location.search).has("place")) refreshSchedule();
   }
 
@@ -8951,6 +9149,7 @@ function fetchAppApi(path, options) {
   setInterval(() => {
     if (!document.hidden && scheduleSignature(new Date()) !== scheduleKey) render();
     else if (!document.hidden && activeScreen === "evening") renderEvening();
+    else if (!document.hidden && activeScreen === "afisha" && state.category === "cinema" && !state.savedOnly) renderCinema(new Date());
   }, 60_000);
   setInterval(() => {
     if (!document.hidden) loadScreen();

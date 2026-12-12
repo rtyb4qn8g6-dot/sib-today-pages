@@ -13,11 +13,11 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=ae63e1af7c4e">
+  <link rel="stylesheet" href="./styles-v27.css?v=ed00b7880b64">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=6a09ebbcf2cd" defer></script>
+  <script src="./app-v27.js?v=0988d4761fb0" defer></script>
 </head>
 <body>
   <header class="top">
@@ -50,11 +50,19 @@
         <div class="home-discover-links">
           <a href="./#afisha">
             <strong>Афиша</strong>
-            <span>Театры, выставки, концерты и спорт</span>
+            <span>Кино, театры, концерты и спорт</span>
           </a>
-          <a href="./?places=cinema&amp;city=all#map">
-            <strong>Кинотеатры</strong>
-            <span>Кино и кинозалы по области</span>
+          <a href="./?category=cinema#afisha">
+            <strong>Кино</strong>
+            <span>Сеансы и кинотеатры</span>
+          </a>
+          <a href="./?city=all#map">
+            <strong>Карта мест</strong>
+            <span>Новосибирск и область</span>
+          </a>
+          <a href="./?places=coworking&amp;city=all#map">
+            <strong>Коворкинги</strong>
+            <span>Библиотеки и рабочие пространства</span>
           </a>
           <a href="./#nearby">
             <strong>Рядом сейчас</strong>
@@ -64,17 +72,9 @@
             <strong>Где поесть</strong>
             <span>Кафе, рестораны и бары</span>
           </a>
-          <a href="./?city=all#map">
-            <strong>Карта мест</strong>
-            <span>Новосибирск и область</span>
-          </a>
           <a class="home-winter" href="./?places=winter&amp;city=all#map">
             <strong>Зимний отдых</strong>
-            <span>Катки, лыжные базы и горнолыжные склоны</span>
-          </a>
-          <a href="./?places=coworking&amp;city=all#map">
-            <strong>Коворкинги</strong>
-            <span>Библиотеки и рабочие пространства</span>
+            <span>Катки, лыжи и горнолыжки</span>
           </a>
         </div>
       </nav>
@@ -265,6 +265,7 @@
       </div>
       <div class="types" id="category-controls" role="group" aria-label="Категория">
         <button type="button" data-category="all" aria-pressed="true">Всё</button>
+        <button type="button" data-category="cinema" aria-pressed="false">Кино</button>
         <button type="button" data-category="concerts" aria-pressed="false">Концерты</button>
         <button type="button" data-category="sports" aria-pressed="false">Спорт</button>
         <button type="button" data-category="stage" aria-pressed="false">Театр</button>
@@ -286,7 +287,15 @@
         <button class="listing-link" type="button" id="share-concerts">Поделиться подборкой</button>
         <p class="notice" id="concert-share-status" role="status"></p>
       </div>
-      <div class="schedule-info">
+      <section id="afisha-cinema" class="afisha-cinema" aria-label="Киносеансы и кинотеатры" hidden>
+        <div class="concert-controls cinema-controls">
+          <label>Кинотеатр<select id="cinema-venue"><option value="">Все кинотеатры</option></select></label>
+          <a class="listing-link" href="./?places=cinema&amp;city=all#map">На карте ↗</a>
+        </div>
+        <p id="cinema-status" class="results-meta" role="status"></p>
+        <div id="cinema-grid" class="cinema-grid"></div>
+      </section>
+      <div class="schedule-info" id="afisha-schedule-info">
         <p class="results-meta" id="results-meta" role="status"></p>
         <details id="feed-details" class="feed-details">
           <summary id="feed-label">Проверяем афиши</summary>
@@ -396,6 +405,7 @@
         <a href="./?day=week&amp;category=workshops#afisha">Мастер-классы</a>
         <a href="./?day=week&amp;category=family#afisha">С детьми</a>
         <a href="./#afisha">Вся афиша</a>
+        <a href="./?category=cinema#afisha">Киносеансы</a>
       </div>
       <h3>Места и подборки</h3>
       <div class="menu-grid">

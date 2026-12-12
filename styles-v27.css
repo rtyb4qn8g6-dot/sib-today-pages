@@ -924,7 +924,6 @@ body.city-map-lock { overflow: hidden; overscroll-behavior: none; }
 .home-discover-links a:nth-child(2) strong { color: #aeefd9; }
 .home-discover-links a:nth-child(3) strong { color: #ffc1e1; }
 .home-discover-links a:nth-child(4) strong { color: #e0cbff; }
-.home-discover-links .home-winter { grid-column: 1 / -1; }
 .home-winter strong { color: #a8d7ff; }
 .route-heading:focus { outline: none; }
 .menu-toggle {
@@ -1091,17 +1090,33 @@ main > section[data-screen].section:not(.evening-section) { padding-top: 15px; }
 #places { display: grid; gap: 10px; margin-top: 16px; }
 #places h3 { font-size: 19px; }
 #saved-places-link { margin: 0 0 10px; }
-#category-controls { position: relative; }
+.afisha-cinema { display: grid; gap: 12px; margin-top: 12px; }
+.cinema-controls { margin-top: 0; }
+.cinema-grid { display: grid; gap: 10px; }
+.cinema-card {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  padding: clamp(12px, 3vw, 18px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #261e34;
+}
+.cinema-card h3 { margin: 0; font-size: 17px; }
+.cinema-card > p, .cinema-program p { margin: 0; }
+.cinema-program { display: grid; gap: 9px; }
+.cinema-program summary { cursor: pointer; color: var(--accent); padding-block: 7px; }
+.cinema-day { display: grid; gap: 10px; margin-block: 8px; }
+.cinema-film { display: grid; gap: 5px; }
+.cinema-times { display: flex; flex-wrap: wrap; gap: 5px; }
+.cinema-times a { min-height: 36px; }
+.cinema-card-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.cinema-venue-today { margin-block: 12px; }
 @media (max-width: 665px) {
   .home-intro {
     background-image: linear-gradient(0deg, #180e25fa 5%, #261730cf 53%, #22142b17 100%), url("./city-evening.jpg");
   }
   .home-discover-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #category-controls {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    padding: 3px 4px 5px;
-  }
-  #category-controls button { flex: 0 0 auto; white-space: nowrap; }
+  #category-controls button { min-height: 39px; padding-inline: 9px; }
+  .home-discover-links span { font-size: 12px; }
 }
