@@ -13,11 +13,11 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=ed00b7880b64">
+  <link rel="stylesheet" href="./styles-v27.css?v=2068804a63bf">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=0988d4761fb0" defer></script>
+  <script src="./app-v27.js?v=4f49e3b6c29e" defer></script>
 </head>
 <body>
   <header class="top">
@@ -51,10 +51,6 @@
           <a href="./#afisha">
             <strong>Афиша</strong>
             <span>Кино, театры, концерты и спорт</span>
-          </a>
-          <a href="./?category=cinema#afisha">
-            <strong>Кино</strong>
-            <span>Сеансы и кинотеатры</span>
           </a>
           <a href="./?city=all#map">
             <strong>Карта мест</strong>
@@ -372,14 +368,13 @@
 
     <section class="partners" id="partners" data-screen hidden aria-labelledby="partners-title">
       <div>
-        <p class="partner-label">Для площадок Новосибирска</p>
-        <h2 id="partners-title">Освободилось место?</h2>
-        <p>Пришлите дату, время, цену и ссылку на запись. Предложение попадёт в афишу после проверки. В боте также можно обсудить продвижение площадки.</p>
+        <h2 id="partners-title">Для ресторанов и площадок</h2>
+        <p>Предложите событие для афиши или напишите нам в Telegram, чтобы обсудить бронирование и индивидуальную акцию для гостей.</p>
         <p id="telegram-status" class="partner-status" role="status">Приём заявок откроется после подключения Telegram-бота.</p>
       </div>
       <div class="partner-actions">
         <a class="button primary" id="partner-cta" hidden rel="noopener noreferrer">Предложить место ↗</a>
-        <a class="button neutral" id="promo-cta" hidden rel="noopener noreferrer">Обсудить продвижение ↗</a>
+        <a class="button neutral" id="promo-cta" hidden rel="noopener noreferrer">Обсудить бронь и акции ↗</a>
         <a class="button neutral" id="editor-contact" hidden rel="noopener noreferrer">Контакт редакции ↗</a>
       </div>
     </section>
@@ -397,7 +392,7 @@
       <h3>Афиша</h3>
       <div class="menu-grid">
         <a href="./?day=week&amp;category=stage#afisha">Театры</a>
-        <a href="./?places=cinema&amp;city=all#map">Кинотеатры</a>
+        <a href="./?category=cinema#afisha">Кино</a>
         <a href="./?day=week&amp;category=exhibitions#afisha">Выставки</a>
         <a href="./?day=week&amp;category=sports#afisha">Спорт</a>
         <a href="./?day=week&amp;category=concerts#afisha">Концерты</a>
@@ -405,7 +400,6 @@
         <a href="./?day=week&amp;category=workshops#afisha">Мастер-классы</a>
         <a href="./?day=week&amp;category=family#afisha">С детьми</a>
         <a href="./#afisha">Вся афиша</a>
-        <a href="./?category=cinema#afisha">Киносеансы</a>
       </div>
       <h3>Места и подборки</h3>
       <div class="menu-grid">

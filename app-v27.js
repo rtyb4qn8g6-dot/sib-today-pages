@@ -1,5 +1,134 @@
 const EVENTS = [
   {
+    id: "plant-nsk-mini-florarium-dec26",
+    title: "Мини-флорариум",
+    venue: "PLANT.NSK",
+    address: "ул. Советская, 8",
+    category: "workshops",
+    startsAt: "2026-12-13T12:00:00+07:00",
+    price: 1500,
+    description: "Соберите композицию с живым растением в небольшой стеклянной бутылочке.",
+    url: "https://plantsnsk.ru/masterklass"
+  },
+  {
+    id: "plant-nsk-conifer-glass-dec26",
+    title: "Хвойная композиция в стакане",
+    venue: "PLANT.NSK",
+    address: "ул. Советская, 8",
+    category: "workshops",
+    startsAt: "2026-12-13T14:00:00+07:00",
+    additionalStarts: ["2026-12-20T17:00:00+07:00", "2026-12-25T18:30:00+07:00", "2026-12-26T12:00:00+07:00"],
+    price: 1900,
+    description: "Соберите небольшую новогоднюю композицию из хвои.",
+    url: "https://plantsnsk.ru/masterklass"
+  },
+  {
+    id: "plant-nsk-kids-glass-dec26",
+    title: "Новогодняя композиция для детей",
+    venue: "PLANT.NSK",
+    address: "ул. Советская, 8",
+    category: "workshops",
+    startsAt: "2026-12-19T12:00:00+07:00",
+    additionalStarts: ["2026-12-23T18:30:00+07:00", "2026-12-26T14:00:00+07:00", "2026-12-30T12:00:00+07:00"],
+    price: 1500,
+    description: "Детский мастер-класс по сборке праздничной композиции в стакане.",
+    url: "https://plantsnsk.ru/masterklass"
+  },
+  {
+    id: "plant-nsk-table-candles-dec26",
+    title: "Настольная композиция со свечами",
+    venue: "PLANT.NSK",
+    address: "ул. Советская, 8",
+    category: "workshops",
+    startsAt: "2026-12-19T14:00:00+07:00",
+    additionalStarts: ["2026-12-30T18:00:00+07:00"],
+    price: 3900,
+    description: "Сделайте праздничную композицию для стола со свечами.",
+    url: "https://plantsnsk.ru/masterklass"
+  },
+  {
+    id: "plant-nsk-fir-wreath-dec26",
+    title: "Еловый венок",
+    venue: "PLANT.NSK",
+    address: "ул. Советская, 8",
+    category: "workshops",
+    startsAt: "2026-12-20T18:30:00+07:00",
+    price: 5000,
+    description: "Соберите новогодний венок из еловых веток.",
+    url: "https://plantsnsk.ru/masterklass"
+  },
+  {
+    id: "plant-nsk-table-tree-dec26",
+    title: "Настольная ёлка",
+    venue: "PLANT.NSK",
+    address: "ул. Советская, 8",
+    category: "workshops",
+    startsAt: "2026-12-27T12:00:00+07:00",
+    price: 5000,
+    description: "Создайте компактную новогоднюю ёлку для стола.",
+    url: "https://plantsnsk.ru/masterklass"
+  },
+  {
+    id: "plant-nsk-bulb-arrangement-dec26",
+    title: "Композиция с хвоей и луковичными",
+    venue: "PLANT.NSK",
+    address: "ул. Советская, 8",
+    category: "workshops",
+    startsAt: "2026-12-27T18:00:00+07:00",
+    price: 5000,
+    description: "Соберите зимнюю композицию из хвойных веток и луковичных растений.",
+    url: "https://plantsnsk.ru/masterklass"
+  },
+  {
+    id: "ngonb-birch-painting-dec26",
+    title: "Берестяные сказки: роспись на спиле",
+    venue: "Новосибирская областная научная библиотека",
+    address: "ул. Советская, 6, каб. 324",
+    category: "workshops",
+    startsAt: "2026-12-13T14:00:00+07:00",
+    additionalStarts: ["2026-12-17T14:00:00+07:00"],
+    price: 500,
+    description: "Роспись деревянного спила по мотивам любимых книг. 12+.",
+    url: "https://nsk.kassir.ru/obrazovanie/berestyanyie-skazki-rospis-na-spile-master-klass",
+    priceLabel: "От 500 ₽"
+  },
+  {
+    id: "nghm-vrubel-collage-dec26",
+    title: "Врубель. Жемчужина",
+    venue: "Новосибирский государственный художественный музей",
+    address: "Красный проспект, 5",
+    category: "workshops",
+    startsAt: "2026-12-13T12:00:00+07:00",
+    price: 2800,
+    description: "Занятие изостудии «Палитры» по коллажу и графике.",
+    url: "https://nsartmuseum.ru/events/events/detail/vrubel-zhemchuzhina-kollazh-grafika.2/",
+    priceLabel: "2 800 ₽ · льготный 2 500 ₽"
+  },
+  {
+    id: "nghm-utrillo-oil-dec26",
+    title: "Утрилло. Монмартр",
+    venue: "Новосибирский государственный художественный музей",
+    address: "Красный проспект, 5",
+    category: "workshops",
+    startsAt: "2026-12-19T12:00:00+07:00",
+    additionalStarts: ["2026-12-20T12:00:00+07:00"],
+    price: 2800,
+    description: "Напишите городской пейзаж маслом. В стоимость входят материалы.",
+    url: "https://nsartmuseum.ru/art-studio-adults",
+    priceLabel: "2 800 ₽ · льготный 2 500 ₽"
+  },
+  {
+    id: "nghm-prusov-ornament-dec26",
+    title: "Роспись ёлочного шара акрилом",
+    venue: "Новосибирский государственный художественный музей",
+    address: "Красный проспект, 5",
+    category: "workshops",
+    startsAt: "2026-12-26T12:00:00+07:00",
+    additionalStarts: ["2026-12-27T12:00:00+07:00"],
+    description: "Занятие изостудии «Палитры» по росписи новогоднего шара.",
+    url: "https://nsartmuseum.ru/art-studio-adults"
+  },
+  {
     id: "sibiryak-futsal-dec5",
     title: "Сибиряк — Норильск",
     venue: "Центр мини-футбола «Сибиряк»",
@@ -8951,6 +9080,13 @@ function fetchAppApi(path, options) {
   categoryButtons.forEach((button) => button.addEventListener("click", () => {
     state.category = button.dataset.category;
     if (state.category === "sports" && state.range === "today") state.range = "week";
+    if (state.category === "workshops" && state.range === "today") {
+      const now = new Date();
+      const today = dayKey(now);
+      const hasWorkshopToday = events.some((item) => item.category === "workshops" &&
+        item.starts.some((date) => date >= now && dayKey(date) === today));
+      if (!hasWorkshopToday) state.range = "week";
+    }
     state.savedOnly = false;
     render();
   }));

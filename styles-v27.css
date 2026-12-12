@@ -904,7 +904,7 @@ body.city-map-lock { overflow: hidden; overscroll-behavior: none; }
 .home-all-sections:hover { color: var(--ink); text-decoration: underline; }
 .home-discover-links {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(7px, 1.2vw, 14px);
 }
 .home-discover-links a {
