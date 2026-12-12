@@ -13,11 +13,11 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=2068804a63bf">
+  <link rel="stylesheet" href="./styles-v27.css?v=32f0ea536c37">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=0ca5cef30052" defer></script>
+  <script src="./app-v27.js?v=94f5ce6812dc" defer></script>
 </head>
 <body>
   <header class="top">
@@ -368,14 +368,47 @@
 
     <section class="partners" id="partners" data-screen hidden aria-labelledby="partners-title">
       <div>
-        <h2 id="partners-title">Для ресторанов и площадок</h2>
-        <p>Предложите событие для афиши или напишите нам в Telegram, чтобы обсудить бронирование и индивидуальную акцию для гостей.</p>
+        <h2 id="partners-title">Отправить предложение</h2>
+        <p>Предложите событие, расскажите о площадке или обсудите продвижение.</p>
         <p id="telegram-status" class="partner-status" role="status">Приём заявок откроется после подключения Telegram-бота.</p>
       </div>
+      <div class="partner-actions" id="partner-form-actions" hidden>
+        <button class="button primary" type="button" data-partner-kind="venue">Предложить событие или место</button>
+        <button class="button neutral" type="button" data-partner-kind="promo">Обсудить продвижение</button>
+        <button class="button neutral" type="button" data-partner-kind="suggest">Другое предложение</button>
+      </div>
+      <form class="partner-form" id="partner-request" hidden>
+        <fieldset data-partner-step>
+          <legend>1 из 4</legend>
+          <label for="partner-name">Как называется площадка или проект?</label>
+          <input id="partner-name" name="name" maxlength="140">
+        </fieldset>
+        <fieldset data-partner-step hidden disabled>
+          <legend>2 из 4</legend>
+          <label for="partner-topic">Что хотите продвигать, добавить или обсудить?</label>
+          <textarea id="partner-topic" name="topic" rows="3" maxlength="800" placeholder="Для события укажите дату и время"></textarea>
+        </fieldset>
+        <fieldset data-partner-step hidden disabled>
+          <legend>3 из 4</legend>
+          <label for="partner-website">Есть ссылка на сайт или страницу?</label>
+          <input id="partner-website" name="website" inputmode="url" autocomplete="url" maxlength="500">
+          <button type="button" class="button neutral" data-no-website>Сайта нет</button>
+        </fieldset>
+        <fieldset data-partner-step hidden disabled>
+          <legend>4 из 4</legend>
+          <label for="partner-contact">Рабочий контакт для уточнения</label>
+          <input id="partner-contact" name="contact" maxlength="180" placeholder="Telegram, телефон или email">
+        </fieldset>
+        <div class="partner-actions">
+          <button class="button neutral" type="button" id="partner-request-back" hidden>Назад</button>
+          <button class="button primary" type="submit" id="partner-request-next">Далее</button>
+        </div>
+      </form>
+      <p class="notice" role="status" id="partner-request-status"></p>
       <div class="partner-actions">
-        <a class="button primary" id="partner-cta" hidden rel="noopener noreferrer">Предложить место ↗</a>
-        <a class="button neutral" id="promo-cta" hidden rel="noopener noreferrer">Обсудить бронь и акции ↗</a>
-        <a class="button neutral" id="editor-contact" hidden rel="noopener noreferrer">Контакт редакции ↗</a>
+        <a class="button neutral" id="partner-cta" hidden rel="noopener noreferrer">Предложить место в Telegram ↗</a>
+        <a class="button neutral" id="promo-cta" hidden rel="noopener noreferrer">Обсудить продвижение в Telegram ↗</a>
+        <a class="button neutral" id="editor-contact" hidden rel="noopener noreferrer">Написать редакции ↗</a>
       </div>
     </section>
   </main>
@@ -413,7 +446,7 @@
         <a id="telegram-link" href="https://t.me/estonasegodnya_nsk_bot">Бот в Telegram</a>
       </div>
       <div class="menu-extra">
-        <a href="./#partners">Для площадок</a>
+        <a href="./#partners">Отправить предложение</a>
         <button id="share-app" type="button">Поделиться</button>
       </div>
     </nav>

@@ -9455,3 +9455,102 @@ function fetchAppApi(path, options) {
   loadScreen();
   readStatus();
 })();
+
+(() => {
+  const section = document.getElementById("partners");
+  const actions = document.getElementById("partner-form-actions");
+  const form = document.getElementById("partner-request");
+  if (!section || !actions || !form) return;
+  const cards = [...form.querySelectorAll("[data-partner-step]")];
+  const status = document.getElementById("partner-request-status");
+  const next = document.getElementById("partner-request-next");
+  const back = document.getElementById("partner-request-back");
+  const auth = window.Telegram?.WebApp?.initData;
+  let id, type, step, busy = false;
+
+  function showStep(index) {
+    step = index;
+    cards.forEach((card, position) => {
+      card.hidden = card.disabled = position !== index;
+    });
+    next.textContent = index === cards.length - 1 ? "Отправить заявку" : "Далее";
+    back.hidden = index === 0;
+    status.textContent = "";
+    cards[index].querySelector("input, textarea")?.focus({ preventScroll: true });
+  }
+  function showReceipt(reference) {
+    form.reset();
+    form.hidden = true;
+    actions.hidden = false;
+    status.textContent = "Заявка №" + reference + " отправлена редакции.";
+    id = null;
+  }
+
+  for (const button of actions.querySelectorAll("[data-partner-kind]")) {
+    button.addEventListener("click", () => {
+      id = crypto.randomUUID().replaceAll("-", "");
+      type = button.dataset.partnerKind;
+      form.reset();
+      form.hidden = false;
+      actions.hidden = true;
+      showStep(0);
+    });
+  }
+
+  back.addEventListener("click", () => { if (!busy && step > 0) showStep(step - 1); });
+  form.querySelector("[data-no-website]").addEventListener("click", () => {
+    form.elements.website.value = "";
+    showStep(step + 1);
+  });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    const field = cards[step].querySelector("input, textarea");
+    if (!field.value.trim()) {
+      status.textContent = step === 2 ? "Пришлите ссылку или выберите «Сайта нет»." : "Заполните поле, чтобы продолжить.";
+      return;
+    }
+    if (step === 2) {
+      try {
+        const input = field.value.trim();
+        const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(input) ? input : "https://" + input);
+        if (!["http:", "https:"].includes(url.protocol) || !/\.[a-z0-9-]{2,}$/i.test(url.hostname) ||
+            url.username || url.password || /\s/.test(input)) throw new Error();
+        field.value = url.href;
+      } catch {
+        status.textContent = "Укажите адрес сайта или выберите «Сайта нет».";
+        return;
+      }
+    }
+    if (step < cards.length - 1) return showStep(step + 1);
+    busy = next.disabled = back.disabled = true;
+    status.textContent = "Отправляем заявку…";
+    try {
+      const result = await fetchAppApi("/api/partner-requests", {
+        method: "POST",
+        headers: { authorization: "tma " + auth, "content-type": "application/json" },
+        body: JSON.stringify({ id, type, ...Object.fromEntries(["name", "topic", "website", "contact"].map(
+          (name) => [name, form.elements[name].value.trim()]
+        )) }),
+        signal: AbortSignal.timeout?.(10000),
+      });
+      const data = await result.json().catch(() => null);
+      if (result.ok && typeof data?.reference === "string") showReceipt(data.reference);
+      else if (result.status === 401) status.textContent = "Вход истёк. Для отправки откройте мини-приложение заново из Telegram.";
+      else if (result.status === 429) status.textContent = "Слишком много заявок. Попробуйте позже.";
+      else if (result.status === 400) status.textContent = "Проверьте ответы. Можно вернуться к предыдущему вопросу.";
+      else status.textContent = "Доставка не подтверждена. Ответы сохранены на экране. Можно повторить отправку.";
+    } catch {
+      status.textContent = "Доставка не подтверждена. Проверьте соединение и повторите отправку.";
+    } finally {
+      busy = next.disabled = back.disabled = false;
+    }
+  });
+
+  if (auth) fetchAppApi("/api/status").then(async (result) => {
+    if (!result.ok || !(await result.json()).partnerFormEnabled) return;
+    actions.hidden = false;
+    const hint = document.getElementById("telegram-status");
+    hint.textContent = "Заявка уйдёт редакции. Рабочий контакт нужен, чтобы ответить вам.";
+  }).catch(() => {});
+})();
