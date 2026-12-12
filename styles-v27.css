@@ -735,6 +735,8 @@ body.city-map-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .evening-select:has(.choice-trigger)::after { display: none; }
 .choice-picker { width: min(440px, calc(100% - 24px)); }
+.choice-search { margin-top: 12px; }
+.choice-search[hidden], .choice-option[hidden] { display: none; }
 .choice-options {
   position: relative;
   max-height: min(52dvh, 360px);

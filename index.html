@@ -13,11 +13,11 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=f65be1f07bdf">
+  <link rel="stylesheet" href="./styles-v27.css?v=ae63e1af7c4e">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=2e67edfac0b6" defer></script>
+  <script src="./app-v27.js?v=679df8180f28" defer></script>
 </head>
 <body>
   <header class="top">
@@ -214,6 +214,14 @@
           <button type="button" class="button neutral" id="food-reset" hidden>Сбросить фильтры</button>
         </div>
         <div class="venue-pagination"><p id="food-count" class="results-meta" role="status"></p><a id="food-open-map" class="listing-link" href="./#map" hidden>На карте</a></div>
+        <p id="food-osm-credit" class="results-meta" hidden>
+          <a class="listing-link" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> ·
+          <a class="listing-link" href="https://rtyb4qn8g6-dot.github.io/sib-today-pages/osm-food.json">Открытые данные (ODbL)</a>
+        </p>
+        <div id="food-external-links" class="venue-pagination" aria-label="Поиск на внешних картах">
+          <a class="listing-link" data-map-provider="gis" href="https://2gis.ru/novosibirsk" target="_blank" rel="noopener noreferrer">Искать в 2ГИС ↗</a>
+          <a class="listing-link" data-map-provider="yandex" href="https://yandex.ru/maps/65/novosibirsk/" target="_blank" rel="noopener noreferrer">Искать в Яндекс Картах ↗</a>
+        </div>
         <div class="food-grid" id="food-grid" aria-label="Заведения Новосибирской области"></div>
         <div class="venue-pagination"><button class="button neutral" id="food-more" type="button" hidden>Ещё места</button></div>
         <p id="food-empty" class="results-meta" hidden>Под эти фильтры ничего не нашлось. Выбери другую кухню, формат или сбрось фильтры.</p>
@@ -343,6 +351,10 @@
         <div id="city-map-selected" class="city-map-selected" aria-live="polite" hidden></div>
       </div>
       <div id="city-map-list" class="city-map-list" aria-label="Список мест" hidden></div>
+      <p id="city-osm-credit" class="results-meta" hidden>
+        <a class="listing-link" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> ·
+        <a class="listing-link" href="https://rtyb4qn8g6-dot.github.io/sib-today-pages/osm-food.json">Открытые данные (ODbL)</a>
+      </p>
     </section>
 
     <section class="partners" id="partners" data-screen hidden aria-labelledby="partners-title">
