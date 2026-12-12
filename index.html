@@ -17,7 +17,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=679df8180f28" defer></script>
+  <script src="./app-v27.js?v=6a09ebbcf2cd" defer></script>
 </head>
 <body>
   <header class="top">
@@ -204,13 +204,16 @@
           <button type="button" data-food="coffee" aria-pressed="false">Кофейни</button>
           <button type="button" data-food="dining" aria-pressed="false">Кафе и рестораны</button>
           <button type="button" data-food="bars" aria-pressed="false">Бары</button>
+          <button type="button" data-food-format="canteen" aria-pressed="false">Столовые</button>
+          <button type="button" data-food-format="shawarma" aria-pressed="false">Шаурма и донер</button>
+          <button type="button" id="food-evening-offers" aria-pressed="false">Вечерние скидки</button>
         </div>
         <div class="food-filters">
           <label>Город или посёлок<select id="food-locality"><option value="">Вся область</option></select></label>
           <label>Формат заведения<select id="food-format"></select></label>
           <label>Как поесть<select id="food-service"></select></label>
           <label>Кухня<select id="food-cuisine"></select></label>
-          <label>Формат бара<select id="food-bar-format"></select></label>
+          <label hidden>Формат бара<select id="food-bar-format"></select></label>
           <button type="button" class="button neutral" id="food-reset" hidden>Сбросить фильтры</button>
         </div>
         <div class="venue-pagination"><p id="food-count" class="results-meta" role="status"></p><a id="food-open-map" class="listing-link" href="./#map" hidden>На карте</a></div>
@@ -329,6 +332,7 @@
           <label hidden>Состояние катка<select id="city-rink-status"><option value="">Любое</option></select></label>
         </div>
       </div>
+      <label class="listing-link" hidden><input type="checkbox" id="city-map-evening-offers"> Вечерние скидки</label>
       <div class="city-map-tools">
         <div class="types" role="group" aria-label="Вид каталога">
           <button type="button" data-city-view="map" aria-pressed="true">Карта</button>
