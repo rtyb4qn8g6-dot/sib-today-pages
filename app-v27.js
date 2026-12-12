@@ -1041,11 +1041,13 @@ const CITY_VENUES = [
     id: "pobeda",
     title: "Кинотеатр «Победа»",
     category: "culture",
+    venueType: "Кинотеатр",
     address: "Ленина, 7",
     description: "Авторское кино, фестивальные показы и обсуждения в центре.",
     coords: [55.029196, 82.914797],
     tags: ["cinema"],
     url: "https://kinopobeda.ru/",
+    cinemaSourceLabel: "Сеансы и билеты",
   },
   {
     id: "cc19",
@@ -1626,10 +1628,14 @@ const REGIONAL_VENUES = [
     id: "oblast-koltsovo-culture-house",
     title: "Дом культуры «Кольцово»",
     category: "culture",
+    venueType: "Дом культуры с кинозалом",
     locality: "koltsovo",
     address: "Центральная, 10А",
     coords: [54.943251, 83.178084],
-    description: "Муниципальная площадка с концертами, творческими коллективами и культурными программами.",
+    description: "Муниципальная площадка с концертами и кинопоказами. Проверяй фильмы и даты в афише Дома культуры.",
+    tags: ["cinema"],
+    cinemaSourceLabel: "Афиша площадки",
+    scheduleLabel: "Кинопоказы по афише ДК",
     url: "https://kolcovo.ru/SocialSphere/Culture/DK/",
   },
   {
@@ -2955,6 +2961,195 @@ const VENUE_ADDITIONS = [
   },
 ];
 
+const CINEMA_VENUES = [
+  {
+    id: "kino-karo-galereya", title: "КАРО 10 Галерея", address: "Гоголя, 13, ТРЦ «Галерея Новосибирск»",
+    coords: [55.043802, 82.921600], gisId: "70000001046538377",
+    url: "https://afisha.yandex.ru/novosibirsk/cinema/places/karo-10-galereia",
+    description: "Многозальный кинотеатр в ТРЦ «Галерея Новосибирск» рядом с метро «Сибирская».",
+  },
+  {
+    id: "kino-cinema-park-aura", title: "Синема Парк · Аура", address: "Военная, 5, ТРЦ «Аура»",
+    coords: [55.028191, 82.936133], gisId: "141265770824119",
+    url: "https://nsk.burocultura.ru/cinemas/sinema-park-aura",
+    description: "Кинотеатр в ТРЦ «Аура» с несколькими залами. Выбери фильм и время в расписании.",
+  },
+  {
+    id: "kino-cinema-park-royal", title: "Синема Парк · Ройял Парк", address: "Красный проспект, 101, ТРК «Ройял Парк»",
+    coords: [55.055832, 82.912301], gisId: "141265769663876",
+    url: "https://nsk.burocultura.ru/cinemas/sinema-park-royyal-park",
+    description: "Многозальный кинотеатр на Красном проспекте рядом с метро «Гагаринская».",
+  },
+  {
+    id: "kino-cinema-park-sun-city", title: "Синема Парк · Сан Сити", address: "Площадь Карла Маркса, 7, ТРК «Сан Сити»",
+    coords: [54.980526, 82.898458], gisId: "141265770538610",
+    url: "https://nsk.burocultura.ru/cinemas/sinema-park-san-siti",
+    description: "Кинотеатр в «Сан Сити» у метро «Площадь Маркса».",
+  },
+  {
+    id: "kino-cinema-park-kontinent", title: "Синема Парк · Континент", address: "Троллейная, 130А, ТРЦ «Континент»",
+    coords: [54.966840, 82.852420], gisId: "141265769880187",
+    url: "https://nsk.burocultura.ru/cinemas/sinema-park-kontinent",
+    description: "Кинотеатр в ТРЦ «Континент» на левом берегу. В расписании есть дневные и вечерние показы.",
+  },
+  {
+    id: "kino-cinemacity-frunze", title: "КиноСити · Сибирский Молл", address: "Фрунзе, 238, ТРЦ «Сибирский Молл»",
+    coords: [55.038728, 82.960291], gisId: "141265769983481",
+    url: "https://nsk.burocultura.ru/cinemas/kinositi-novosibirsk",
+    description: "Многозальный кинотеатр в «Сибирском Молле» на улице Фрунзе.",
+  },
+  {
+    id: "kino-cinemapublic-roshcha", title: "Синемапаблик · Роща", address: "Проспект Дзержинского, 2/2, ТЦ «Роща»",
+    coords: [55.043990, 82.953329], gisId: "70000001032409707",
+    url: "https://nsk.burocultura.ru/cinemas/cinema-public",
+    description: "Кинотеатр у метро «Берёзовая роща». Сеансы проходят в ТЦ «Роща».",
+  },
+  {
+    id: "kino-rassvet", title: "Рассвет", address: "Рихарда Зорге, 47/2",
+    coords: [54.934997, 82.913886], gisId: "141265769360714", region: "left",
+    url: "https://kino-city.ru/theatre/rassvet/schedule",
+    description: "Кинотеатр в Затулинском жилмассиве у парка. Расписание публикует оператор.",
+  },
+  {
+    id: "kino-kinoatlas", title: "Киноатлас", address: "Гребенщикова, 2, ТЦ «Атлас»",
+    coords: [55.106974, 82.938623], gisId: "70000001032947852",
+    url: "https://nsk.burocultura.ru/cinemas/kinoatlas",
+    description: "Кинотеатр в ТЦ «Атлас» в микрорайоне Родники.",
+  },
+  {
+    id: "kino-sinema-kainskaya", title: "Синема", venueType: "Кинозал", address: "Каинская, 4",
+    coords: [55.018587, 82.924394], gisId: "141265769360889",
+    url: "https://kino-nso.ru/",
+    description: "Камерный кинозал с авторским и документальным кино, ретроспективами и специальными показами.", tags: ["art"],
+  },
+  {
+    id: "kino-edem", title: "Киномир · Эдем", locality: "academy", address: "Кутателадзе, 4/4, ТРК «Эдем»",
+    coords: [54.859934, 83.104245], gisId: "70000001026842530",
+    url: "https://afisha.yandex.ru/novosibirsk/cinema/places/edem",
+    description: "Кинотеатр в ТРК «Эдем» в нижней зоне Академгородка.",
+  },
+  {
+    id: "kino-dk-akademiya", title: "Кинозал ДК «Академия»", locality: "academy", venueType: "Кинозал при ДК", address: "Ильича, 4",
+    coords: [54.837972, 83.097063],
+    url: "https://nsk.burocultura.ru/cinemas/kinozal-dk-akademiya",
+    description: "Кинопоказы в Доме культуры «Академия» в верхней зоне Академгородка.",
+  },
+  {
+    id: "kino-orion-berdsk", title: "Орион", locality: "berdsk", address: "Островского, 69",
+    coords: [54.756771, 83.103255],
+    gisId: "141265769531144", gisCity: "berdsk",
+    url: "https://www.afisha.ru/berdsk/cinema/orion-berdsk-2746/",
+    description: "Кинотеатр в Бердске с прокатом новых фильмов. Цены зависят от фильма и времени.",
+  },
+  {
+    id: "kino-rossiya-iskitim", title: "Кинотеатр ДК «Россия»", locality: "iskitim", venueType: "Кинозал при ДК", address: "Юбилейный проспект, 15",
+    coords: [54.619348, 83.287546],
+    gisId: "141265769940038", gisCity: "iskitim",
+    url: "https://afisha.yandex.ru/iskitim/cinema/places/rossia-iskitim",
+    description: "Кинотеатр с двумя залами во Дворце культуры «Россия». В большом зале проходят также концерты и спектакли.",
+  },
+  {
+    id: "kino-kosmos-karasuk", title: "Космос", locality: "karasuk", venueType: "Киноконцертный зал", address: "Октябрьская, 8",
+    coords: [53.730185, 78.046138],
+    url: "https://r.cinemapublic.ru/theatre/kosmos-3/schedule",
+    description: "Киноконцертный зал в Карасуке. Сеансы и адрес указаны на странице продажи билетов.",
+  },
+  {
+    id: "kino-dk-kuibysheva", title: "Кинозал ДК им. Куйбышева", locality: "kuibyshev", venueType: "Кинозал при ДК", address: "Партизанская, 95",
+    coords: [55.443992, 78.334898],
+    url: "https://nsk.burocultura.ru/cinemas/kinozal-dk-im-kuybysheva-kuybyshev",
+    description: "Кинопоказы в Доме культуры имени В. В. Куйбышева на Партизанской.",
+  },
+  {
+    id: "kino-kdc-kuibyshev", title: "Кинозал КДЦ", locality: "kuibyshev", venueType: "Кинозал при ДК", address: "Краскома, 3",
+    coords: [55.447413, 78.304825],
+    url: "https://nsk.burocultura.ru/cinemas/kinozal-kdts-kuybyshev",
+    description: "Кинозал культурно-досугового центра в Куйбышеве на улице Краскома.",
+  },
+  {
+    id: "kino-sibir-kupino", title: "Сибирь", locality: "kupino", address: "Розы Люксембург, 7",
+    coords: [54.371081, 77.315782],
+    url: "https://premierzal.ru/theatre/sibir/schedule",
+    description: "Городской кинотеатр Купинского района. Сеансы публикуются на сайте оператора.",
+  },
+  {
+    id: "kino-rodina-tatarsk", title: "Родина", locality: "tatarsk", venueType: "Кинозал при ДК", address: "Ленина, 94",
+    url: "https://xn----7sbbobylnphsd8a.xn--p1ai/novosibirsk",
+    description: "Кинозал в Доме культуры «Родина». Афиша площадки включает новинки проката и тематические показы.",
+  },
+  {
+    id: "kino-zhdanko-cherepanovo", title: "Кинотеатр им. С. А. Жданько", locality: "cherepanovo", address: "Партизанская, 10Б",
+    url: "https://www.kinoafisha.info/russia/cherepanovo/cinema/8327378/schedule/",
+    description: "Городской кинотеатр Черепаново. Репертуар и цены публикуются для конкретного дня.",
+  },
+  {
+    id: "kino-rdk-bolotnoye", title: "Кинозал ДК им. Кирова", locality: "bolotnoye", venueType: "Кинозал при ДК", address: "Ленина, 4",
+    coords: [55.670984, 84.389491],
+    url: "https://nsk.burocultura.ru/cinemas/kinozal-rdk-bolotnoe",
+    description: "Районный кинозал в Болотном. Перед поездкой проверь наличие показов на выбранную дату.",
+  },
+  {
+    id: "kino-kdc-toguchin", title: "Кинозал Тогучинского КДЦ", locality: "toguchin", venueType: "Кинозал при ДК", address: "Садовая, 25",
+    url: "https://www.culture.ru/institutes/64373/toguchinskii-kulturno-dosugovyi-centr",
+    cinemaSourceLabel: "Афиша площадки", scheduleLabel: "Показы по афише КДЦ",
+    description: "Кинопоказы в культурно-досуговом центре Тогучина. Ближайшие события уточняй в афише площадки.",
+  },
+  {
+    id: "kino-suzun-culture", title: "Кинозал ЦКиДМ", locality: "suzun", venueType: "Кинозал при ДК", address: "Строительная, 35",
+    coords: [53.799983, 82.315168],
+    url: "https://kino-city.ru/suzun",
+    description: "Кинозал Центра культуры и досуга молодёжи Сузуна. Фильмы и мультфильмы в форматах 2D и 3D.",
+  },
+  {
+    id: "kino-kolyvan-yunost", title: "Кинозал ДК «Юность»", locality: "kolyvan", venueType: "Кинозал при ДК", address: "Московская, 48",
+    url: "https://klvnso.ru/afisha/dk-yunost/",
+    cinemaSourceLabel: "Афиша площадки", scheduleLabel: "Показы по афише ДК",
+    description: "Цифровой кинозал в Колыванском Доме культуры «Юность».",
+  },
+  {
+    id: "kino-maslyanino-dk", title: "Кинозал Дворца культуры", locality: "maslyanino", venueType: "Кинозал при ДК", address: "Коммунистическая, 4",
+    url: "https://www.culture.ru/institutes/100772/dvorec-kultury-maslyaninskogo-municipalnogo-okruga",
+    cinemaSourceLabel: "Афиша площадки", scheduleLabel: "Показы по афише ДК",
+    description: "Кинозал в здании Дворца культуры Маслянинского округа.",
+  },
+  {
+    id: "kino-kinogalaktika-bagan", title: "КиноГалактика", locality: "bagan", venueType: "Кинозал при ДК", address: "Максима Горького, 30",
+    coords: [54.099865, 77.662263],
+    url: "https://nsk.burocultura.ru/cinemas/kinogalaktika-bagan",
+    description: "Кинозал в селе Баган. В программе бывают художественные фильмы и мультфильмы.",
+  },
+  {
+    id: "kino-sozvezdie-chany", title: "Созвездие", locality: "chany", venueType: "Кинозал при ДК", address: "Советская, 120",
+    coords: [55.308003, 76.763968],
+    url: "https://www.kinoafisha.info/russia/chani/cinema/8325754/",
+    description: "Кинозал Чановского районного Дома культуры. Время ближайших показов смотри в афише.",
+  },
+  {
+    id: "kino-culture-chistoozyornoye", title: "Чистоозёрный", locality: "chistoozyornoye", venueType: "Кинозал при ДК", address: "Покрышкина, 12",
+    coords: [54.706683, 76.573614],
+    url: "https://nsk.burocultura.ru/cinemas/kinozal-dk-chistoozernoe",
+    description: "Кинозал Чистоозёрного культурно-досугового центра.",
+  },
+  {
+    id: "kino-krasnozerskoye-dk", title: "Кинозал Краснозёрского ДК", locality: "krasnozerskoye", venueType: "Кинозал при ДК", address: "Советская, 2",
+    coords: [53.977201, 79.240730],
+    url: "https://nsk.burocultura.ru/cinemas/kinozal-dk-krasnozerskoe",
+    description: "Кинозал в Краснозёрском Доме культуры. Перед поездкой проверь даты показов.",
+  },
+  {
+    id: "kino-gorny-kdc", title: "Кинозал Горновского КДЦ", locality: "gorny", venueType: "Кинозал при ДК", address: "Советская, 15А",
+    url: "https://www.culture.ru/institutes/85530/gornovskii-kulturno-dosugovyi-centr",
+    cinemaSourceLabel: "Афиша площадки", scheduleLabel: "Показы по афише КДЦ",
+    description: "Кинозал культурно-досугового центра рабочего посёлка Горный в Тогучинском районе.",
+  },
+].map(({ tags = [], ...place }) => ({
+  category: "culture",
+  venueType: "Кинотеатр",
+  cinemaSourceLabel: "Расписание сеансов",
+  ...place,
+  tags: ["cinema", ...tags],
+}));
+
 const NOVOSIBIRSK_FOOD_CHAINS = [
   {
     key: "dodo", title: "Додо Пицца", venueType: "Пиццерия", foodFormat: "pizzeria",
@@ -3032,6 +3227,7 @@ const NOVOSIBIRSK_FOOD_CHAINS = [
 ];
 
 const DIRECTORY_VENUES = [
+  ...CINEMA_VENUES,
   ...NOVOSIBIRSK_FOOD_CHAINS.flatMap(({ key, branches, ...profile }) =>
     branches.map(([gisId, address, coords, averageCheck, region]) => ({
       ...profile, id: key + "-" + gisId, gisId, category: "dining", address, coords, averageCheck, region,
@@ -3986,6 +4182,7 @@ const DIRECTORY_VENUES = [
     id: "barabinsk-modern", title: "Модерн", category: "culture", locality: "barabinsk", gisCity: "barabinsk", venueType: "Кинотеатр",
     address: "Ульяновская, 70", coords: [55.348948, 78.354300], gisId: "70000001101365062",
     description: "Городской кинозал на Ульяновской. Расписание и цены зависят от фильма и сеанса.", tags: ["cinema"],
+    url: "https://nsk.burocultura.ru/cinemas/modern-barabinsk", cinemaSourceLabel: "Расписание сеансов",
   },
 ].map(({ gisId, gisCity = "novosibirsk", url, ...place }) => {
   const twoGisBase = "https://2gis.ru/" + gisCity;
@@ -4331,7 +4528,7 @@ function venuePhoto(item, className, { decorative = false, eager = false } = {})
 }
 
 const cityKinds = {
-  wellness: "Спа и термы", theatre: "Театры", sports: "Спортивные площадки", winter: "Зимний отдых", music: "Концертные площадки", culture: "Музеи и арт", outdoors: "Прогулки",
+  wellness: "Спа и термы", theatre: "Театры", cinema: "Кинотеатры и кинозалы", sports: "Спортивные площадки", winter: "Зимний отдых", music: "Концертные площадки", culture: "Музеи и арт", outdoors: "Прогулки",
   dining: "Кафе и рестораны", coffee: "Кофейни", bars: "Бары", nightlife: "Ночные клубы", coworking: "Коворкинги", food: "Кафе, рестораны и бары"
 };
 const winterFormats = {
@@ -4353,6 +4550,8 @@ const cityLocalities = {
   koltsovo: "Кольцово", iskitim: "Искитим", ob: "Обь", kamenushka: "Каменушка", kuibyshev: "Куйбышев", toguchin: "Тогучин",
   barabinsk: "Барабинск", karasuk: "Карасук", cherepanovo: "Черепаново", ordynskoye: "Ордынское",
   tatarsk: "Татарск", suzun: "Сузун", kolyvan: "Колывань", kochenevo: "Коченёво", maslyanino: "Маслянино",
+  bagan: "Баган", bolotnoye: "Болотное", gorny: "Горный", krasnozerskoye: "Краснозёрское",
+  kupino: "Купино", chany: "Чаны", chistoozyornoye: "Чистоозёрное",
 };
 
 function venueLocality(item) {
@@ -4368,6 +4567,7 @@ function venueInLocality(item, area) {
 function venueMatchesKind(item, kind) {
   return !kind || kind === item.category || kind === item.secondaryCategory ||
     (kind === "food" && isFoodVenue(item)) ||
+    (kind === "cinema" && item.tags?.includes("cinema")) ||
     (kind === "bars" && matchesFoodCategory(item, kind));
 }
 
@@ -4431,6 +4631,8 @@ function cityVisible(items, state) {
 
 function installCityMap(getData, showDetails, toggleSaved) {
   const root = document.getElementById("map");
+  const heading = document.getElementById("city-map-title");
+  const description = document.getElementById("city-map-description");
   const canvas = document.getElementById("city-map-canvas");
   const list = document.getElementById("city-map-list");
   const selected = document.getElementById("city-map-selected");
@@ -4561,6 +4763,13 @@ function installCityMap(getData, showDetails, toggleSaved) {
     bookmark.setAttribute("aria-pressed", String(booked));
     bookmark.addEventListener("click", () => toggleSaved("place:" + item.id));
     actions.append(more, bookmark);
+    if (item.cinemaSourceLabel && item.link) {
+      const source = node("a", "listing-link", item.cinemaSourceLabel);
+      source.href = item.link;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      actions.append(source);
+    }
     const directions = cityMapLink(item);
     if (directions) {
       const mapLink = node("a", "listing-link map-link", "В 2ГИС ↗");
@@ -4588,7 +4797,9 @@ function installCityMap(getData, showDetails, toggleSaved) {
     article.append(title, node("p", "city-spot-meta", info.join(" · ")));
     const status = rinkAvailability(item);
     if (status) article.append(node("p", "city-spot-meta rink-status", rinkStatusLabels[status.state]));
-    else if (item.category === "winter" && item.scheduleLabel) article.append(node("p", "city-spot-meta", item.scheduleLabel));
+    else if ((item.category === "winter" || item.tags?.includes("cinema")) && item.scheduleLabel) {
+      article.append(node("p", "city-spot-meta", item.scheduleLabel));
+    }
     const profile = [...venueCuisineLabels(item).map((label) => label + " кухня"), ...venueBarLabels(item)]
       .filter((label) => label !== item.venueType);
     if (profile.length) article.append(node("p", "food-profiles", profile.join(" · ")));
@@ -4663,6 +4874,9 @@ function installCityMap(getData, showDetails, toggleSaved) {
 
   function update() {
     academy.hidden = !map || (locality.value !== "nsk" && locality.value !== "");
+    const cinemas = kind.value === "cinema";
+    heading.textContent = cinemas ? "Кинотеатры и кинозалы" : "Карта мест";
+    description.textContent = cinemas ? "Выбери населённый пункт и проверь расписание у площадки." : "Кафе, бары и отдых в Новосибирске и области.";
     winterFilters.hidden = kind.value !== "winter";
     rinkStatus.closest("label").hidden = kind.value !== "winter";
     region.closest("label").hidden = locality.value !== "nsk";
@@ -4759,10 +4973,10 @@ function installCityMap(getData, showDetails, toggleSaved) {
   });
   for (const button of mode) button.addEventListener("click", () => {
     setView(button.dataset.cityView);
-    if (view === "map" && (kind.value === "winter" || locality.value !== "nsk" || region.value)) fitMarkers();
+    if (view === "map" && (["winter", "cinema"].includes(kind.value) || locality.value !== "nsk" || region.value)) fitMarkers();
   });
   fit.addEventListener("click", fitMarkers);
-  if (params.get("view") !== "map" && (params.get("placesSaved") === "1" || ["winter", "coworking"].includes(asked) || requestedCity)) setView("list");
+  if (params.get("view") !== "map" && (params.get("placesSaved") === "1" || ["winter", "coworking", "cinema"].includes(asked) || requestedCity)) setView("list");
   else if (window.L) {
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -7353,7 +7567,8 @@ function installDetails(getItems, getFood) {
     if (item.availability === "sold_out") children.push(node("p", "detail-muted", "По афише билеты проданы."));
     if (item.bookingUrl && item.availability !== "sold_out") actions.append(link("Билеты", item.bookingUrl));
     const map = cityMapLink(item);
-    if (item.link !== item.bookingUrl && item.link !== map) actions.append(link(item.starts ? "Страница события" : item.onlineOrder ? "Заказать" : item.directoryOnly ? "Справка о месте" : "Сайт места", item.link));
+    if (item.link !== item.bookingUrl && item.link !== map) actions.append(link(item.cinemaSourceLabel ??
+      (item.starts ? "Страница события" : item.onlineOrder ? "Заказать" : item.directoryOnly ? "Справка о месте" : "Сайт места"), item.link));
     if (item.relatedFoodSearch) {
       const food = new URL(publicAppOrigin());
       food.searchParams.set("q", item.relatedFoodSearch);

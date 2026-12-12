@@ -17,7 +17,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=90d09f93bc87" defer></script>
+  <script src="./app-v27.js?v=2e67edfac0b6" defer></script>
 </head>
 <body>
   <header class="top">
@@ -51,6 +51,10 @@
           <a href="./#afisha">
             <strong>Афиша</strong>
             <span>Театры, выставки, концерты и спорт</span>
+          </a>
+          <a href="./?places=cinema&amp;city=all#map">
+            <strong>Кинотеатры</strong>
+            <span>Кино и кинозалы по области</span>
           </a>
           <a href="./#nearby">
             <strong>Рядом сейчас</strong>
@@ -292,7 +296,7 @@
 
     <section id="map" data-screen hidden class="section city-map-section" aria-labelledby="city-map-title">
       <div class="section-head">
-        <div><h2 id="city-map-title">Карта мест</h2><p>Кафе, бары и отдых в Новосибирске и области.</p></div>
+        <div><h2 id="city-map-title">Карта мест</h2><p id="city-map-description">Кафе, бары и отдых в Новосибирске и области.</p></div>
         <a class="listing-link" href="https://2gis.ru/novosibirsk" target="_blank" rel="noopener noreferrer">Открыть город в 2ГИС ↗</a>
       </div>
       <div class="city-map-controls">
@@ -368,6 +372,7 @@
       <h3>Афиша</h3>
       <div class="menu-grid">
         <a href="./?day=week&amp;category=stage#afisha">Театры</a>
+        <a href="./?places=cinema&amp;city=all#map">Кинотеатры</a>
         <a href="./?day=week&amp;category=exhibitions#afisha">Выставки</a>
         <a href="./?day=week&amp;category=sports#afisha">Спорт</a>
         <a href="./?day=week&amp;category=concerts#afisha">Концерты</a>
