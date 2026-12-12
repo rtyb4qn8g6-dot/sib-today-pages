@@ -13,7 +13,7 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=32f0ea536c37">
+  <link rel="stylesheet" href="./styles-v27.css?v=city-refresh">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
@@ -74,6 +74,7 @@
           </a>
         </div>
       </nav>
+      <a class="home-proposal" href="./#partners">Отправить предложение</a>
       <noscript><p class="notice">Включи JavaScript, чтобы открыть разделы.</p></noscript>
     </section>
 
@@ -370,7 +371,7 @@
       <div>
         <h2 id="partners-title">Отправить предложение</h2>
         <p>Предложите событие, расскажите о площадке или обсудите продвижение.</p>
-        <p id="telegram-status" class="partner-status" role="status">Приём заявок откроется после подключения Telegram-бота.</p>
+        <p id="telegram-status" class="partner-status" role="status">Предложение можно отправить в Telegram.</p>
       </div>
       <div class="partner-actions" id="partner-form-actions" hidden>
         <button class="button primary" type="button" data-partner-kind="venue">Предложить событие или место</button>
@@ -406,8 +407,8 @@
       </form>
       <p class="notice" role="status" id="partner-request-status"></p>
       <div class="partner-actions">
-        <a class="button neutral" id="partner-cta" hidden rel="noopener noreferrer">Предложить место в Telegram ↗</a>
-        <a class="button neutral" id="promo-cta" hidden rel="noopener noreferrer">Обсудить продвижение в Telegram ↗</a>
+        <a class="button neutral" id="partner-cta" href="https://t.me/estonasegodnya_nsk_bot?start=venue" rel="noopener noreferrer">Предложить место в Telegram ↗</a>
+        <a class="button neutral" id="promo-cta" href="https://t.me/estonasegodnya_nsk_bot?start=promo" rel="noopener noreferrer">Обсудить продвижение в Telegram ↗</a>
         <a class="button neutral" id="editor-contact" hidden rel="noopener noreferrer">Написать редакции ↗</a>
       </div>
     </section>

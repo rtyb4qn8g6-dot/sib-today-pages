@@ -1152,3 +1152,34 @@ main > section[data-screen].section:not(.evening-section) { padding-top: 15px; }
     .detail-dialog[open]::backdrop { opacity: 0; }
   }
 }
+
+.home-intro {
+  border: 0;
+  border-radius: 22px;
+  background-image: linear-gradient(90deg, #171922f5 0%, #171922bb 36%, #1719221a 72%), url("./city-evening.jpg?v=city-original");
+  background-position: center, center 55%;
+  background-size: cover;
+  gap: 12px;
+}
+.home-date { color: #f2d6c6; }
+.home-intro h1 { font-weight: 720; letter-spacing: -.05em; }
+.home-summary { color: #fff3e9; }
+.home-intro .home-action { background: #f3d9c9; color: #332622; }
+.home-intro .home-action:hover { background: #ffe6d8; color: #332622; }
+.home-discover-links a {
+  border-color: #514459;
+  background: #241e2e;
+}
+.home-discover-links a:hover { background: #302739; }
+.home-discover-links a strong { color: var(--ink); font-weight: 700; }
+.home-proposal { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; color: var(--soft); text-underline-offset: 3px; }
+.home-proposal:hover { color: var(--ink); }
+.partners:has(.partner-form:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.partners .partner-form { width: min(100%, 520px); }
+@media (max-width: 665px) {
+  .home-intro {
+    background-image: linear-gradient(0deg, #171922fa 3%, #171922ac 48%, #17192212 86%), url("./city-evening.jpg?v=city-original");
+    background-position: center, center 56%;
+    min-height: clamp(255px, 42svh, 330px);
+  }
+}
