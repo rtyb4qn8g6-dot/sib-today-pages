@@ -1,3 +1,137 @@
+(() => {
+  const home = new URL(document.querySelector(".brand").href);
+  const marker = "mestoNavigation";
+  const storageKey = "mesto:navigation";
+  const maxEdge = 30;
+  const interactive = "input, textarea, select, [contenteditable], .city-map-canvas, .detail-photos";
+  let memory;
+  let tracked;
+  let gesture;
+  let navigating = false;
+
+  function readNavigation() {
+    try {
+      return JSON.parse(sessionStorage.getItem(storageKey)) || memory;
+    } catch {
+      return memory;
+    }
+  }
+
+  function storeNavigation(record) {
+    memory = record;
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(record));
+    } catch {
+      // Same-document swipes still work when session storage is disabled.
+    }
+  }
+
+  function syncNavigation() {
+    navigating = false;
+    const record = readNavigation();
+    const current = history.state?.[marker];
+    if (current) {
+      tracked = current;
+      if (record?.id !== current.id) storeNavigation({ ...current, end: current.index });
+      return;
+    }
+    const pending = record?.pending;
+    const followsLink = pending?.href === location.href && Date.now() - pending.at < 10_000;
+    tracked = followsLink
+      ? { id: record.id, index: pending.index }
+      : { id: crypto.randomUUID(), index: 0 };
+    history.replaceState({ ...history.state, [marker]: tracked }, "");
+    storeNavigation({ ...tracked, end: tracked.index });
+  }
+
+  window.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
+        event.altKey || event.shiftKey || link.target && link.target !== "_self" || link.hasAttribute("download")) return;
+    const destination = new URL(link.href);
+    if (destination.origin !== home.origin || destination.pathname !== home.pathname || destination.href === location.href) return;
+    const record = readNavigation();
+    storeNavigation({
+      ...tracked, end: record?.id === tracked.id ? record.end : tracked.index,
+      pending: { href: destination.href, index: tracked.index + 1, at: Date.now() },
+    });
+  });
+  window.addEventListener("popstate", syncNavigation);
+  window.addEventListener("hashchange", syncNavigation);
+  window.addEventListener("pageshow", syncNavigation);
+  syncNavigation();
+
+  function go(direction) {
+    if (navigating) return;
+    const record = readNavigation();
+    const canGo = direction < 0 ? tracked.index > 0 : record?.id === tracked.id && tracked.index < record.end;
+    if (canGo) {
+      navigating = true;
+      history.go(direction);
+      setTimeout(() => { navigating = false; }, 700);
+    } else if (direction < 0 && location.href !== home.href) {
+      location.replace(home.href);
+    }
+  }
+
+  function contextAt(target, x) {
+    if (target.closest?.(interactive) || document.querySelector("dialog[open]:not(#listing-details)")) return null;
+    const detail = document.getElementById("listing-details");
+    if (detail?.open) return detail.contains(target) ? { detail } : null;
+    if (x <= maxEdge) return { direction: -1 };
+    if (window.innerWidth - x <= maxEdge) return { direction: 1 };
+    return null;
+  }
+
+  function touchStart(event) {
+    gesture = null;
+    if (event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const context = contextAt(event.target, touch.clientX);
+    if (!context) return;
+    gesture = { ...context, id: touch.identifier, x: touch.clientX, y: touch.clientY };
+  }
+
+  function travel(event) {
+    if (!gesture) return null;
+    const touch = Array.from(event.changedTouches).find(({ identifier }) => identifier === gesture.id);
+    return touch && { x: touch.clientX - gesture.x, y: Math.abs(touch.clientY - gesture.y) };
+  }
+
+  function touchMove(event) {
+    const delta = travel(event);
+    if (!gesture || !delta) return;
+    const horizontal = Math.abs(delta.x);
+    if (event.touches.length !== 1 || (delta.y > 16 && delta.y > horizontal) ||
+        (gesture.direction && horizontal > 18 && Math.sign(delta.x) === gesture.direction)) {
+      gesture = null;
+    } else if (horizontal > 16 && horizontal > delta.y * 1.4 && event.cancelable) {
+      event.preventDefault();
+    }
+  }
+
+  function touchEnd(event) {
+    const delta = travel(event);
+    const swipe = gesture;
+    gesture = null;
+    if (!delta || Math.abs(delta.x) < 68 || Math.abs(delta.x) < delta.y * 1.6) return;
+    if (swipe.detail) {
+      if (!swipe.detail.open || document.querySelector("dialog[open]:not(#listing-details)")) return;
+      swipe.detail.close();
+    } else {
+      if (Math.sign(delta.x) === swipe.direction || document.querySelector("dialog[open]")) return;
+      go(swipe.direction);
+    }
+    if (event.cancelable) event.preventDefault();
+  }
+
+  if (matchMedia("(any-pointer: coarse)").matches) document.documentElement.style.overscrollBehaviorX = "none";
+  document.addEventListener("touchstart", touchStart, { passive: true });
+  document.addEventListener("touchmove", touchMove, { passive: false });
+  document.addEventListener("touchend", touchEnd, { passive: false });
+  document.addEventListener("touchcancel", () => { gesture = null; });
+})();
+
 const EVENTS = [
   {
     id: "plant-nsk-mini-florarium-dec26",
