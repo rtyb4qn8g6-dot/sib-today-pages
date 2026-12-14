@@ -14,11 +14,11 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=24340a87f6ec">
+  <link rel="stylesheet" href="./styles-v27.css?v=4666d69f5c69">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=94f5ce6812dc" defer></script>
+  <script src="./app-v27.js?v=06139b7bbd72" defer></script>
 </head>
 <body>
   <header class="top">
@@ -40,13 +40,11 @@
       <div class="home-intro">
         <p class="home-date">Новосибирск <span id="today-label"></span></p>
         <h1 id="main-title">Куда сегодня?</h1>
-        <p class="home-summary">Выбери событие, узнай, куда зайти после, и построй пеший маршрут.</p>
         <a class="button primary home-action" href="./#evening">Собрать вечер</a>
       </div>
       <nav class="home-discover" aria-labelledby="home-discover-title">
         <div class="home-discover-header">
           <h2 id="home-discover-title">Афиша и места</h2>
-          <button class="home-all-sections" id="home-menu-open" type="button" aria-haspopup="dialog" aria-controls="app-menu">Все разделы</button>
         </div>
         <div class="home-discover-links">
           <a href="./#afisha">
@@ -75,7 +73,7 @@
           </a>
         </div>
       </nav>
-      <a class="home-proposal" href="./#partners">Отправить предложение</a>
+      <a class="home-proposal" href="./#partners">Отправить предложение <span aria-hidden="true">↗</span></a>
       <noscript><p class="notice">Включи JavaScript, чтобы открыть разделы.</p></noscript>
     </section>
 
@@ -371,10 +369,9 @@
     <section class="partners" id="partners" data-screen hidden aria-labelledby="partners-title">
       <div>
         <h2 id="partners-title">Отправить предложение</h2>
-        <p>Предложите событие, расскажите о площадке или обсудите продвижение.</p>
-        <p id="telegram-status" class="partner-status" role="status">Предложение можно отправить в Telegram.</p>
+        <p>Выберите тему. Ответим по контакту, который вы оставите.</p>
       </div>
-      <div class="partner-actions" id="partner-form-actions" hidden>
+      <div class="partner-actions" id="partner-form-actions">
         <button class="button primary" type="button" data-partner-kind="venue">Предложить событие или место</button>
         <button class="button neutral" type="button" data-partner-kind="promo">Обсудить продвижение</button>
         <button class="button neutral" type="button" data-partner-kind="suggest">Другое предложение</button>
@@ -387,7 +384,7 @@
         </fieldset>
         <fieldset data-partner-step hidden disabled>
           <legend>2 из 4</legend>
-          <label for="partner-topic">Что хотите продвигать, добавить или обсудить?</label>
+          <label for="partner-topic">О чём хотите рассказать?</label>
           <textarea id="partner-topic" name="topic" rows="3" maxlength="800" placeholder="Для события укажите дату и время"></textarea>
         </fieldset>
         <fieldset data-partner-step hidden disabled>
@@ -398,8 +395,8 @@
         </fieldset>
         <fieldset data-partner-step hidden disabled>
           <legend>4 из 4</legend>
-          <label for="partner-contact">Рабочий контакт для уточнения</label>
-          <input id="partner-contact" name="contact" maxlength="180" placeholder="Telegram, телефон или email">
+          <label for="partner-contact">Как с вами связаться?</label>
+          <input id="partner-contact" name="contact" maxlength="180" placeholder="@username, телефон или email">
         </fieldset>
         <div class="partner-actions">
           <button class="button neutral" type="button" id="partner-request-back" hidden>Назад</button>
@@ -408,12 +405,19 @@
       </form>
       <p class="notice" role="status" id="partner-request-status"></p>
       <div class="partner-actions">
-        <a class="button neutral" id="partner-cta" href="https://t.me/estonasegodnya_nsk_bot?start=venue" rel="noopener noreferrer">Предложить место в Telegram ↗</a>
-        <a class="button neutral" id="promo-cta" href="https://t.me/estonasegodnya_nsk_bot?start=promo" rel="noopener noreferrer">Обсудить продвижение в Telegram ↗</a>
+        <a class="button neutral" id="partner-sign-in" href="https://t.me/estonasegodnya_nsk_bot" hidden>Открыть бота</a>
         <a class="button neutral" id="editor-contact" hidden rel="noopener noreferrer">Написать редакции ↗</a>
       </div>
     </section>
   </main>
+  <nav class="app-tabs" aria-label="Основные разделы">
+    <div class="app-tabs-inner">
+      <a href="./#home" data-tab="home" aria-current="page"><span class="tab-icon tab-home" aria-hidden="true"></span>Главная</a>
+      <a href="./#afisha" data-tab="afisha"><span class="tab-icon tab-calendar" aria-hidden="true"></span>Афиша</a>
+      <a href="./#food" data-tab="food"><span class="tab-icon tab-food" aria-hidden="true"></span>Где поесть</a>
+      <a href="./?city=all#map" data-tab="map"><span class="tab-icon tab-map" aria-hidden="true"></span>Карта</a>
+    </div>
+  </nav>
   <dialog id="app-menu" class="app-menu" aria-labelledby="menu-title">
     <div class="app-menu-header">
       <h2 id="menu-title">Меню</h2>
