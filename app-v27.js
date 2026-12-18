@@ -8774,14 +8774,15 @@ function fetchAppApi(path, options) {
     }).sort((a, b) => a.start - b.start);
   }
 
-  function inRange(item, range, today) {
+  function inRange(item, range, today, now) {
     const start = Date.parse(today + "T00:00:00Z");
     const weekday = new Date(start).getUTCDay();
     const from = range === "weekend" ? start + (weekday === 0 ? 0 : 6 - weekday) * dayMs :
       range === "tomorrow" ? start + dayMs : start;
     const through = from + (range === "weekend" && weekday !== 0 ? dayMs : range === "week" ? 6 * dayMs : 0);
     if (range === "tonight" && (isMultiDay(item) ||
-      +item.start < Date.parse(today + "T17:00:00+07:00") || +item.start < Date.now())) return false;
+      +item.start < Date.parse(today + "T17:00:00+07:00") || item.start < now)) return false;
+    if (range === "weekend" && Math.max(+item.start, item.end ? +item.end : 0) < +now) return false;
     const eventDay = Date.parse(dayKey(item.start) + "T00:00:00Z");
     const lastDay = isMultiDay(item) ? Date.parse(dayKey(item.end) + "T00:00:00Z") : eventDay;
     return eventDay <= through && lastDay >= from;
@@ -9081,7 +9082,7 @@ function fetchAppApi(path, options) {
   }
 
   function scheduleSignature(now, list = scheduled(now)) {
-    return dayKey(now) + "|" + list.map((item) => item.id + "=" + item.start.getTime() + (item.start < now ? "!" : "")).join("|");
+    return dayKey(now) + "|" + list.map((item) => item.id + "=" + item.start.getTime() + (item.start < now ? "!" : "") + (item.end && item.end < now ? "~" : "")).join("|");
   }
 
   function showFeed(sources, updatedAt) {
@@ -9222,8 +9223,8 @@ function fetchAppApi(path, options) {
     const today = dayKey(now);
     const visible = remaining.flatMap((item) => {
       if (!matches(item)) return [];
-      if (state.savedOnly || inRange(item, state.range, today)) return [item];
-      const time = item.starts.find((start) => start >= now && inRange({ ...item, start }, state.range, today));
+      if (state.savedOnly || inRange(item, state.range, today, now)) return [item];
+      const time = item.starts.find((start) => start >= now && inRange({ ...item, start }, state.range, today, now));
       return time ? [{ ...item, start: time }] : [];
     }).sort((a, b) => a.start - b.start);
     const visiblePlaces = (["tonight", "weekend"].includes(state.range) && !state.savedOnly ? [] : places).filter((item) => (!item.expires || dayKey(item.expires) >= today) && matches(item, true));
