@@ -14,12 +14,19 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=41e11c5e3ba2">
+  <link rel="stylesheet" href="./styles-v27.css?v=75719c50b06f">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=bc1e4526e5cf" defer></script>
+  <script src="./app-v27.js?v=4cf2411e0b56" defer></script>
   <script>
+    // Taps do not draw a keyboard focus ring, including when a dialog restores focus.
+    document.addEventListener("pointerdown", () => {
+      document.documentElement.dataset.focusInput = "pointer";
+    }, { capture: true, passive: true });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Tab") delete document.documentElement.dataset.focusInput;
+    }, true);
     document.addEventListener("DOMContentLoaded", () => {
       const app = window.Telegram?.WebApp;
       if (app && (app.initData || (app.platform && app.platform !== "unknown"))) {

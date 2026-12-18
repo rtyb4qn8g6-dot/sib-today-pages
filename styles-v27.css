@@ -16,9 +16,11 @@
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh}
 button,input{font:inherit}
+a,button,input,select,textarea,[role="button"]{-webkit-tap-highlight-color:transparent}
 button{cursor:pointer}
 a{color:inherit}
-:focus-visible{outline:3px solid #4b68b4;outline-offset:3px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+:root[data-focus-input="pointer"] :focus-visible{outline:none}
 h1,h2,h3,p{margin:0}
 .wrap{width:min(1120px,calc(100% - 48px));margin-inline:auto}
 .top{background:#fbfbf8;border-bottom:1px solid var(--line)}
@@ -52,7 +54,7 @@ main.wrap{padding-top:22px}
 .search{min-width:min(100%,242px);min-height:46px;display:flex;align-items:center;gap:7px;padding-inline:10px;border:1px solid var(--line);border-radius:13px;background:#fff}
 .search span{color:var(--soft);font-size:20px}
 .search input{border:0;width:100%;min-width:0;color:var(--ink);background:transparent;outline:0;font-size:16px}
-.search:focus-within{outline:2px solid #4b68b4;outline-offset:2px}
+.search:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .types{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
 .types button{border-color:var(--line);background:#fff;border-radius:999px;min-height:35px;padding-inline:11px}
 .types button[aria-pressed="true"]{color:#253b80;background:#e4eaff;border-color:#b5c2f5}
@@ -462,7 +464,6 @@ body { background: var(--page); }
 .brand-icon span { border-color: currentColor; }
 .icon-button { background: var(--field); color: var(--ink); }
 .icon-button:hover { background: var(--hover); }
-:focus-visible, .search:focus-within { outline-color: var(--accent); }
 main.wrap { padding-top: 22px; }
 
 .button { min-height: 43px; border-radius: 11px; }
@@ -1064,9 +1065,8 @@ body:has(.app-menu[open]) { overflow: hidden; }
   transform: rotate(45deg);
 }
 .app-menu :is(a, button):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: -2px;
-  background-color: var(--tint);
 }
 @media (hover: hover) and (pointer: fine) {
   .app-menu nav :is(a, button):hover { background-color: var(--field); }
@@ -1093,9 +1093,6 @@ body:has(.app-menu[open]) { overflow: hidden; }
   .app-menu nav :is(a, button) { transition: none; }
 }
 .app-back {
-  position: sticky;
-  top: 8px;
-  z-index: 8;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1145,11 +1142,15 @@ main > section[data-screen].section:not(.evening-section) { padding-top: 15px; }
   #category-controls button { min-height: 39px; padding-inline: 9px; }
   .home-discover-links span { font-size: 12px; }
   .detail-dialog {
-    inset: auto 0 0;
-    width: 100%;
-    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)));
+    --detail-gutter: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --detail-bottom: max(8px, env(safe-area-inset-bottom));
+    position: fixed;
+    inset: auto var(--detail-gutter) var(--detail-bottom);
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - var(--detail-bottom));
     margin: 0;
-    border-radius: 22px 22px 0 0;
+    border-radius: 20px;
   }
   .detail-content { padding-bottom: max(22px, env(safe-area-inset-bottom)); }
 }
@@ -1284,17 +1285,21 @@ html[data-shell="telegram"] .city-map-expanded :is(.city-map-nav,.map-tone) { to
 html[data-shell="telegram"] .city-map-expanded .city-map-selected { bottom: max(22px,var(--shell-bottom)); }
 @media (max-width:665px) {
   html[data-shell="telegram"] .app-menu { bottom: max(8px,var(--shell-bottom)); }
-  html[data-shell="telegram"] :is(.app-menu,.detail-dialog) {
+  html[data-shell="telegram"] .app-menu {
     max-height: calc(var(--tg-viewport-stable-height,100dvh) - var(--shell-top) - var(--shell-bottom) - 16px);
   }
-  html[data-shell="telegram"] .detail-content { padding-bottom: max(22px,var(--shell-bottom)); }
+  html[data-shell="telegram"] .detail-dialog {
+    --detail-gutter: max(10px, var(--shell-left), var(--shell-right));
+    --detail-bottom: max(8px, var(--shell-bottom));
+    max-height: calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - max(12px, var(--shell-top)) - var(--detail-bottom));
+  }
   html[data-shell="telegram"] .time-picker { padding-bottom: max(16px,var(--shell-bottom)); }
 }
 
 .afisha-quick { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .home-quick { grid-column:1 / -1; }
 .home-quick a { display:inline-flex; align-items:center; min-height:44px; padding:7px 13px; border:1px solid var(--line); border-radius:999px; background:var(--paper); color:var(--ink); text-decoration:none; font-weight:700; font-size:14px; }
-.home-quick a:hover { outline:1px solid var(--accent); }
+.home-quick a:hover { background:var(--hover); }
 .afisha-refine { margin-block:8px; }
 .afisha-refine button[aria-pressed="true"] { background:var(--accent); color:#1d1725; border-color:transparent; }
 @media (min-width:1000px) {

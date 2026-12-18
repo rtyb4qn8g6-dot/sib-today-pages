@@ -8347,7 +8347,7 @@ function installDetails(getItems, getFood) {
       content.replaceChildren(...children);
       dialog.scrollTop = 0;
       if (!dialog.open) dialog.showModal();
-      close.focus();
+      close.focus({ preventScroll: true });
       return;
     }
     const cuisines = venueCuisineLabels(item);
@@ -8426,7 +8426,7 @@ function installDetails(getItems, getFood) {
     content.replaceChildren(...children);
     dialog.scrollTop = 0;
     if (!dialog.open) dialog.showModal();
-    close.focus();
+    close.focus({ preventScroll: true });
   }
 
   function openRequested() {
@@ -8446,7 +8446,7 @@ function installDetails(getItems, getFood) {
       history.replaceState(history.state, "", url);
     }
     activeId = null;
-    if (openedFrom?.isConnected) openedFrom.focus();
+    if (openedFrom?.isConnected) openedFrom.focus({ preventScroll: true });
     openedFrom = null;
     openedUrl = null;
   });
