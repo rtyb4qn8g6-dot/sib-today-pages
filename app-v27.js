@@ -134,6 +134,59 @@
 
 const EVENTS = [
   {
+    "id": "editor-ck19-belyaev-dec26",
+    "title": "Новые рисунки. Александр Беляев",
+    "venue": "Центр культуры ЦК19",
+    "address": "Свердлова, 13",
+    "category": "exhibitions",
+    "startsAt": "2026-11-27",
+    "endAt": "2026-12-25T23:59:59+07:00",
+    "description": "Графика и эскизы Александра Беляева. Часы работы и условия посещения уточняйте у ЦК19.",
+    "url": "https://kulturansk.ru/events/vystavki/vystavka-novye-risunki-aleksandr-belyaev/"
+  },
+  {
+    "id": "editor-money-museum-winter",
+    "title": "Время денег",
+    "venue": "Музей на Набережной",
+    "address": "Обская, 4",
+    "category": "exhibitions",
+    "startsAt": "2026-06-06",
+    "endAt": "2027-01-31T23:59:59+07:00",
+    "description": "Банкноты, монеты и старинные сейфы. Воскресенье и понедельник — выходные; посещение по билету в музей.",
+    "url": "https://www.welcome-novosibirsk.ru/events/vystavka_vremya_deneg/"
+  },
+  {
+    "id": "editor-gold-patterns-dec19",
+    "title": "Золотые узоры Нового года",
+    "venue": "Библиотека им. А. В. Луначарского",
+    "address": "Жуковского, 106а",
+    "category": "workshops",
+    "startsAt": "2026-12-19T13:00:00+07:00",
+    "description": "Арт-мастерская по мотивам хохломской росписи. Стоимость и доступность уточняйте у билетного оператора.",
+    "url": "https://nsk.kassir.ru/obrazovanie/zolotyie-uzoryi-novogo-goda-art-masterskaya"
+  },
+  {
+    "id": "editor-kolyvan-dec19",
+    "title": "Колывань купеческая",
+    "venue": "Выезд с площади Ленина",
+    "address": "Красный проспект, 25",
+    "category": "excursions",
+    "startsAt": "2026-12-19T10:00:00+07:00",
+    "description": "Выездная экскурсия «Гид Сибирь» в Колывань, с возвращением в Новосибирск. Наличие мест уточняйте у организатора.",
+    "url": "https://welcome-novosibirsk.ru/excursions/kolyvan-kupecheskaya/"
+  },
+  {
+    "id": "editor-bugakov-tree-dec24",
+    "title": "Открытие ёлки в Бугаков-парке",
+    "venue": "Бугаков-парк",
+    "address": "Ипподромская, 12к1",
+    "category": "family",
+    "price": 0,
+    "startsAt": "2026-12-24T16:00:00+07:00",
+    "description": "Семейная программа под открытым небом до 18:00. Вход свободный.",
+    "url": "https://welcome-novosibirsk.ru/events/otkrytie_yelki_v_bugakov_parke/"
+  },
+  {
     id: "plant-nsk-mini-florarium-dec26",
     title: "Мини-флорариум",
     venue: "PLANT.NSK",
@@ -6518,7 +6571,7 @@ const eveningDayLabel = new Intl.DateTimeFormat("ru-RU", {
 });
 
 function eveningPair(event, start, origin, departure, recommendation) {
-  const { place, distance, walkingMinutes, close } = recommendation;
+  const { place, distance, walkingMinutes, close, hoursSource } = recommendation;
   const ticket = Number.isFinite(event.price) && event.price >= 0 ? event.price : null;
   const check = place.guestCheck ?? place.averageCheck ?? null;
   return {
@@ -6529,7 +6582,7 @@ function eveningPair(event, start, origin, departure, recommendation) {
     estimatedEnd: departure.estimated, ticket, priceLabel: event.priceLabel || null,
     eventUrl: event.bookingUrl || event.link || event.url,
     placeId: place.id, place: place.title, placeAddress: place.address,
-    distance, walkingMinutes, close, check, route: afterWalkingLink(origin, place)
+    distance, walkingMinutes, close, hoursSource, check, route: afterWalkingLink(origin, place)
   };
 }
 
@@ -7132,7 +7185,12 @@ function installEvening(getData, refreshSchedule) {
         actions.append(swap);
       }
     }
-    second.append(node("p", "evening-distance", afterWalkingLabel(pair)));
+    const arrival = Number.isFinite(pair.departure) && Number.isFinite(pair.walkingMinutes)
+      ? " · к " + afterClock.format(pair.departure + pair.walkingMinutes * 60_000) : "";
+    second.append(node("p", "evening-distance", afterWalkingLabel(pair) + arrival));
+    if (pair.hoursSource && /^https:\/\//.test(pair.hoursSource)) {
+      second.append(anchor("Уточнить часы работы ↗", pair.hoursSource, "listing-link", true));
+    }
     article.append(first, second, price, actions);
     if (promotion) article.append(offerBlock(pairRef));
     if (!started && compare) {
@@ -8397,7 +8455,7 @@ function fetchAppApi(path, options) {
   const get = (id) => document.getElementById(id);
   const listingGrid = get("listing-grid");
   const placeGrid = get("place-grid");
-  const rangeButtons = [...get("view-controls").querySelectorAll("[data-range]")];
+  const rangeButtons = [...document.querySelectorAll("#view-controls [data-range], .afisha-refine [data-range]")];
   const categoryButtons = [...get("category-controls").querySelectorAll("[data-category]")];
   const search = get("search");
   const savedToggle = get("saved-toggle");
@@ -8424,6 +8482,7 @@ function fetchAppApi(path, options) {
     musical: "Музыкальный театр",
     exhibitions: "Выставка",
     workshops: "Мастер-класс",
+    excursions: "Экскурсия",
     family: "Для семьи",
     other: "Досуг",
     coffee: "Кофейня",
@@ -8431,7 +8490,7 @@ function fetchAppApi(path, options) {
     wellness: "Спа и термы",
     bars: "Бар",
   };
-  const rangeLabels = {today: "Сегодня", tomorrow: "Завтра", week: "Ближайшие 7 дней"};
+  const rangeLabels = {today: "Сегодня", tomorrow: "Завтра", week: "Ближайшие 7 дней", tonight: "Сегодня вечером", weekend: "На выходных"};
   const dayParts = new Intl.DateTimeFormat("en-CA", {
     timeZone: cityZone, year: "numeric", month: "2-digit", day: "2-digit",
   });
@@ -8627,6 +8686,7 @@ function fetchAppApi(path, options) {
   const requestedFoodSearch = location.hash === "#food" ? (queryParams.get("q") || "").trim() : "";
   foodSearch.value = requestedFoodSearch;
   const state = {
+    freeOnly: queryParams.get("free") === "1",
     range: Object.hasOwn(rangeLabels, askedRange) ? askedRange : "today",
     category: Object.hasOwn(categories, requestedCategory) ? requestedCategory : "all", search: "", savedOnly: queryParams.get("saved") === "1",
     foodCategory: foodButtons.some((button) => button.dataset.food === requestedFoodKind) ? requestedFoodKind : (queryParams.has("barFormat") ? "bars" : "all"),
@@ -8690,14 +8750,20 @@ function fetchAppApi(path, options) {
 
   function inRange(item, range, today) {
     const start = Date.parse(today + "T00:00:00Z");
-    const from = range === "tomorrow" ? start + dayMs : start;
-    const through = from + (range === "week" ? 6 * dayMs : 0);
+    const weekday = new Date(start).getUTCDay();
+    const from = range === "weekend" ? start + (weekday === 0 ? 0 : 6 - weekday) * dayMs :
+      range === "tomorrow" ? start + dayMs : start;
+    const through = from + (range === "weekend" && weekday !== 0 ? dayMs : range === "week" ? 6 * dayMs : 0);
+    if (range === "tonight" && (isMultiDay(item) ||
+      +item.start < Date.parse(today + "T17:00:00+07:00") || +item.start < Date.now())) return false;
     const eventDay = Date.parse(dayKey(item.start) + "T00:00:00Z");
     const lastDay = isMultiDay(item) ? Date.parse(dayKey(item.end) + "T00:00:00Z") : eventDay;
     return eventDay <= through && lastDay >= from;
   }
 
   function matches(item, place = false) {
+    if (!state.savedOnly && state.freeOnly && (place || !(item.price === 0 ||
+      (!Number.isFinite(item.price) && /^(?:бесплатно|вход свободный)[.!]?$/iu.test((item.priceLabel || "").trim()))))) return false;
     if (state.savedOnly && !saved.has(idFor(item, place))) return false;
     if (state.category === "stage" ? !isTheatreEvent(item) : state.category !== "all" && state.category !== item.category) return false;
     if (["stage", "musical"].includes(state.category) && theatreSelect.value &&
@@ -9070,7 +9136,7 @@ function fetchAppApi(path, options) {
   function emptyMessage(remaining) {
     if (state.savedOnly) return ["Здесь будут сохранённые события", "Отметьте звёздочкой событие или площадку, чтобы вернуться к ним позже."];
     if (!scheduleLoaded) return ["Проверяем афишу", "События появятся после загрузки расписания."];
-    if (state.search || state.category !== "all") return ["По этим фильтрам ничего нет", "Попробуйте другое слово или выберите все категории."];
+    if (state.freeOnly || state.range === "tonight" || state.range === "weekend" || state.search || state.category !== "all") return ["По этим фильтрам ничего нет", "Попробуйте другое слово или выберите все категории."];
     if (remaining) return ["На эту дату пока нет событий", "Посмотрите другую дату или проверьте расписание площадок ниже."];
     return ["Новых событий в подборке пока нет", "Перейдите на сайт площадки и посмотрите актуальное расписание."];
   }
@@ -9128,7 +9194,7 @@ function fetchAppApi(path, options) {
       const time = item.starts.find((start) => start >= now && inRange({ ...item, start }, state.range, today));
       return time ? [{ ...item, start: time }] : [];
     }).sort((a, b) => a.start - b.start);
-    const visiblePlaces = places.filter((item) => (!item.expires || dayKey(item.expires) >= today) && matches(item, true));
+    const visiblePlaces = (["tonight", "weekend"].includes(state.range) && !state.savedOnly ? [] : places).filter((item) => (!item.expires || dayKey(item.expires) >= today) && matches(item, true));
     for (const button of rangeButtons) {
       button.setAttribute("aria-pressed", String(!state.savedOnly && state.range === button.dataset.range));
     }
@@ -9136,6 +9202,7 @@ function fetchAppApi(path, options) {
       button.setAttribute("aria-pressed", String(state.category === button.dataset.category));
     }
     savedToggle.setAttribute("aria-pressed", String(state.savedOnly));
+    get("afisha-free").setAttribute("aria-pressed", String(state.freeOnly && !state.savedOnly));
     theatreControls.hidden = !["stage", "musical"].includes(state.category);
     concertControls.hidden = state.category !== "concerts";
     const selectedCategory = categoryButtons.find((button) => button.dataset.category === state.category);
@@ -9210,13 +9277,24 @@ function fetchAppApi(path, options) {
     }
   });
 
+  get("afisha-free").addEventListener("click", () => {
+    state.freeOnly = !state.freeOnly;
+    state.savedOnly = false;
+    if (state.category === "cinema") state.category = "all";
+    render();
+  });
   rangeButtons.forEach((button) => button.addEventListener("click", () => {
     state.range = button.dataset.range;
+    if (state.category === "cinema" && ["tonight", "weekend"].includes(state.range)) state.category = "all";
     state.savedOnly = false;
     render();
   }));
   categoryButtons.forEach((button) => button.addEventListener("click", () => {
     state.category = button.dataset.category;
+    if (state.category === "cinema") {
+      state.freeOnly = false;
+      if (["tonight", "weekend"].includes(state.range)) state.range = "today";
+    }
     if (state.category === "sports" && state.range === "today") state.range = "week";
     if (state.category === "workshops" && state.range === "today") {
       const now = new Date();
@@ -9341,6 +9419,7 @@ function fetchAppApi(path, options) {
   get("clear-filters")?.addEventListener("click", () => {
     state.category = "all";
     state.range = "week";
+    state.freeOnly = false;
     state.savedOnly = false;
     state.search = "";
     search.value = "";

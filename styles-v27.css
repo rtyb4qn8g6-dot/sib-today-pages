@@ -1235,3 +1235,68 @@ main.wrap { padding-bottom: calc(86px + var(--tab-inset)); }
 .tab-map::before { top: 2px; left: 3px; width: 15px; height: 15px; transform: rotate(-45deg); border: 1.6px solid; border-radius: 50% 50% 50% 2px; }
 .tab-map::after { top: 7px; left: 8px; width: 5px; height: 5px; border: 1.5px solid; border-radius: 50%; }
 .partner-form :is(input, textarea)[aria-invalid="true"] { border-color: var(--accent); }
+
+.desktop-nav { display: none; }
+@media (min-width: 1000px) {
+  html:not([data-shell="telegram"]) .wrap { width: min(1320px, calc(100% - 88px)); }
+  html:not([data-shell="telegram"]) .top-inner { min-height: 76px; }
+  html:not([data-shell="telegram"]) .desktop-nav { display: flex; align-items: center; gap: clamp(8px,2vw,28px); }
+  .desktop-nav a { padding: 9px 13px; border-radius: 999px; text-decoration: none; color: var(--soft); font-weight: 680; }
+  .desktop-nav a:hover, .desktop-nav a[aria-current="page"] { color: var(--ink); background: var(--hover); }
+  html:not([data-shell="telegram"]) .app-tabs { display: none; }
+  html:not([data-shell="telegram"]) main.wrap { padding-top: 32px; padding-bottom: 30px; }
+  html:not([data-shell="telegram"]) #home { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+  html:not([data-shell="telegram"]) .home-intro {
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+    min-height: 445px; padding: 34px; border-radius: 22px; background:
+      linear-gradient(0deg,#121a16f2, #121a1655 60%,transparent), #37443b url("./city-evening.jpg?v=city-original") center / cover;
+  }
+  html:not([data-shell="telegram"]) .home-intro::before { content: none; }
+  html:not([data-shell="telegram"]) .home-intro :is(h1,.home-date) { color: #fffaf0; }
+  html:not([data-shell="telegram"]) .home-discover {
+    align-content: start; padding: 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper);
+  }
+  html:not([data-shell="telegram"]) .home-discover-links { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+  html:not([data-shell="telegram"]) .home-discover-links a {
+    min-height: 98px; padding-inline: 12px; border: 1px solid var(--line); border-radius: 12px;
+  }
+  html:not([data-shell="telegram"]) .home-discover-links a:hover { background: var(--hover); }
+  html:not([data-shell="telegram"]) .home-proposal { grid-column: 1 / -1; }
+}
+
+/* Reserve space for Telegram chrome without changing the regular mobile layout. */
+html[data-shell="telegram"] {
+  --shell-top: max(env(safe-area-inset-top,0px),calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)));
+  --shell-bottom: max(env(safe-area-inset-bottom,0px),calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px)));
+  --shell-left: max(env(safe-area-inset-left,0px),calc(var(--tg-safe-area-inset-left,0px) + var(--tg-content-safe-area-inset-left,0px)));
+  --shell-right: max(env(safe-area-inset-right,0px),calc(var(--tg-safe-area-inset-right,0px) + var(--tg-content-safe-area-inset-right,0px)));
+}
+html[data-shell="telegram"] body {
+  --tab-inset: var(--shell-bottom);
+  min-height: var(--tg-viewport-stable-height,100dvh);
+  padding-inline: var(--shell-left) var(--shell-right);
+}
+html[data-shell="telegram"] .top { padding-top: var(--shell-top); }
+html[data-shell="telegram"] .app-tabs { padding-inline: max(8px,var(--shell-left)) max(8px,var(--shell-right)); }
+html[data-shell="telegram"] .photo-viewer-bar { padding: max(12px,var(--shell-top)) max(16px,var(--shell-right)) 12px max(16px,var(--shell-left)); }
+html[data-shell="telegram"] .photo-dots { padding-bottom: max(12px,var(--shell-bottom)); }
+html[data-shell="telegram"] .city-map-expanded :is(.city-map-nav,.map-tone) { top: max(8px,var(--shell-top)); }
+html[data-shell="telegram"] .city-map-expanded .city-map-selected { bottom: max(22px,var(--shell-bottom)); }
+@media (max-width:665px) {
+  html[data-shell="telegram"] .app-menu { bottom: max(8px,var(--shell-bottom)); }
+  html[data-shell="telegram"] :is(.app-menu,.detail-dialog) {
+    max-height: calc(var(--tg-viewport-stable-height,100dvh) - var(--shell-top) - var(--shell-bottom) - 16px);
+  }
+  html[data-shell="telegram"] .detail-content { padding-bottom: max(22px,var(--shell-bottom)); }
+  html[data-shell="telegram"] .time-picker { padding-bottom: max(16px,var(--shell-bottom)); }
+}
+
+.afisha-quick { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.home-quick { grid-column:1 / -1; }
+.home-quick a { display:inline-flex; align-items:center; min-height:44px; padding:7px 13px; border:1px solid var(--line); border-radius:999px; background:var(--paper); color:var(--ink); text-decoration:none; font-weight:700; font-size:14px; }
+.home-quick a:hover { outline:1px solid var(--accent); }
+.afisha-refine { margin-block:8px; }
+.afisha-refine button[aria-pressed="true"] { background:var(--accent); color:#1d1725; border-color:transparent; }
+@media (min-width:1000px) {
+  html:not([data-shell="telegram"]) .home-discover { grid-row:1; grid-column:2; }
+}

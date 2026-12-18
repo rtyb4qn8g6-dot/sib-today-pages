@@ -14,11 +14,32 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=4666d69f5c69">
+  <link rel="stylesheet" href="./styles-v27.css?v=41e11c5e3ba2">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=06139b7bbd72" defer></script>
+  <script src="./app-v27.js?v=92689279d690" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const app = window.Telegram?.WebApp;
+      if (app && (app.initData || (app.platform && app.platform !== "unknown"))) {
+        document.documentElement.dataset.shell = "telegram";
+        if (!app.initData) {
+          try { app.expand?.(); } catch {}
+          try { app.ready?.(); } catch {}
+        }
+      }
+      const syncDesktopNav = () => {
+        const active = document.querySelector("main > section[data-screen]:not([hidden])")?.id;
+        for (const link of document.querySelectorAll(".desktop-nav [data-tab]")) {
+          if (link.dataset.tab === active) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        }
+      };
+      syncDesktopNav();
+      window.addEventListener("hashchange", syncDesktopNav);
+    });
+  </script>
 </head>
 <body>
   <header class="top">
@@ -27,6 +48,12 @@
         <span class="brand-icon" aria-hidden="true"><span></span></span>
         <span>место<span class="brand-dot">.</span><small>на сегодня</small></span>
       </a>
+      <nav class="desktop-nav" aria-label="Основные разделы">
+        <a href="./#afisha" data-tab="afisha">Афиша</a>
+        <a href="./#food" data-tab="food">Где поесть</a>
+        <a href="./?city=all#map" data-tab="map">Карта</a>
+        <a href="./#evening" data-tab="evening">Собрать вечер</a>
+      </nav>
       <button class="menu-toggle" id="menu-open" type="button" aria-haspopup="dialog" aria-controls="app-menu">
         <span class="menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>
         Меню
@@ -42,6 +69,12 @@
         <h1 id="main-title">Куда сегодня?</h1>
         <a class="button primary home-action" href="./#evening">Собрать вечер</a>
       </div>
+      <nav class="afisha-quick home-quick" aria-label="Быстрый выбор">
+        <a href="./?day=tonight#afisha">Сегодня вечером</a>
+        <a href="./?day=week&amp;free=1#afisha">Бесплатно</a>
+        <a href="./?day=week&amp;category=family#afisha">С детьми</a>
+        <a href="./?day=weekend#afisha">На выходных</a>
+      </nav>
       <nav class="home-discover" aria-labelledby="home-discover-title">
         <div class="home-discover-header">
           <h2 id="home-discover-title">Афиша и места</h2>
@@ -259,6 +292,11 @@
         </div>
         <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Поиск по афише" placeholder="Событие или площадка" autocomplete="off"></label>
       </div>
+      <div class="afisha-quick afisha-refine" role="group" aria-label="Быстрые фильтры">
+        <button type="button" class="button neutral" data-range="tonight" aria-pressed="false">Сегодня вечером</button>
+        <button type="button" class="button neutral" data-range="weekend" aria-pressed="false">На выходных</button>
+        <button type="button" class="button neutral" id="afisha-free" aria-pressed="false">Бесплатно</button>
+      </div>
       <div class="types" id="category-controls" role="group" aria-label="Категория">
         <button type="button" data-category="all" aria-pressed="true">Всё</button>
         <button type="button" data-category="cinema" aria-pressed="false">Кино</button>
@@ -268,6 +306,7 @@
         <button type="button" data-category="standup" aria-pressed="false">Стендап</button>
         <button type="button" data-category="musical" aria-pressed="false">Музыкальный театр</button>
         <button type="button" data-category="exhibitions" aria-pressed="false">Выставки</button>
+        <button type="button" data-category="excursions" aria-pressed="false">Экскурсии</button>
         <button type="button" data-category="workshops" aria-pressed="false">Мастер-классы</button>
         <button type="button" data-category="family" aria-pressed="false">С детьми</button>
         <button type="button" data-category="other" aria-pressed="false">Ещё</button>
