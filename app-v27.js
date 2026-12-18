@@ -6170,6 +6170,19 @@ const afterClock = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "Asia/Novosibirsk", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
 });
 
+function directEventPlanHref(item, now, baseUrl) {
+  const starts = item.start;
+  if (!Number.isFinite(starts?.getTime()) || starts <= now ||
+      item.availability === "sold_out" || /отмен[её]н|перенес[её]н/i.test(item.title || "") ||
+      (item.end && planDateKey(starts) !== planDateKey(item.end)) || !afterEventOrigin(item)) return null;
+  const url = new URL(baseUrl);
+  url.searchParams.set("planDay", planDateKey(starts));
+  url.searchParams.set("planKind", "all");
+  url.searchParams.set("pick", "event:" + item.id + ":" + starts.getTime());
+  url.hash = "plan";
+  return url.href;
+}
+
 function afterEventCategory(item) {
   return isTheatreEvent(item) || item.category === "sports";
 }
@@ -6337,20 +6350,20 @@ function planOptions(data, day, kind, now, preferred, afterChoice) {
   return matchingPlanEvents(data.events, day, kind, now, preferred).map(({key, event, time}) => {
     const stops = [{label: planDateLabel.format(time), place: event, official: "Афиша организатора ↗", eventTime: time}];
     const choice = afterChoice?.key === key ? afterChoice : null;
-    if (!afterEventCategory(event) && !choice) {
+    const origin = afterEventOrigin(event);
+    if (!origin && !choice) {
       const place = eventFood(event, data.food, kind);
       if (place) stops.push({ label: "Ещё по пути", place, official: "Сайт места ↗" });
       return { key, stops };
     }
-    const origin = afterEventOrigin(event);
-    const { time: end } = afterEventTime(event, time);
+    const { time: end, estimated } = afterEventTime(event, time);
     const departure = new Date(end.getTime() + (choice?.delay ?? 0) * 60_000);
     const options = afterEventOptions(origin, data.food, departure, { family: kind === "family", limit: Infinity });
     const selected = options.find(({ place }) => place.id === choice?.placeId) || options[0];
     if (selected) {
-      stops.push({ label: "После события", place: selected.place, walking: selected, directions: afterWalkingLink(origin, selected.place) });
+      stops.push({ label: "После события", place: selected.place, walking: selected, arrival: new Date(+departure + (selected.walkingMinutes ?? 0) * 60_000), arrivalEstimated: estimated, directions: afterWalkingLink(origin, selected.place) });
     }
-    return { key, stops, afterPlace: selected?.place.id, afterDelay: choice?.delay ?? 0, afterOptions: options };
+    return { key, stops, afterPlace: selected?.place.id, afterDelay: choice?.delay ?? 0, afterOptions: options, noAfterCafe: Boolean(origin && !selected) };
   });
 }
 
@@ -6432,10 +6445,12 @@ function installPlanner(getData, showDetails) {
     }
     const map = cityMapLink(place);
     if (item.directions) {
-      const { close } = item.walking;
+      const { close, hoursSource, walkingMinutes } = item.walking;
       const check = place.guestCheck ?? place.averageCheck;
       const notes = [afterWalkingLabel(item.walking), close ? "до " + close : "круглосуточно"];
+      if (Number.isFinite(walkingMinutes)) notes.push("приход ≈ " + afterClock.format(item.arrival));
       if (Number.isFinite(check)) notes.push("чек ≈ " + eveningMoney(check));
+      if (hoursSource) actions.append(external("Проверить часы ↗", hoursSource));
       card.append(node("p", "evening-distance", notes.join(" · ")));
       const route = external("Пешком в 2ГИС", item.directions, "listing-link map-link");
       route.addEventListener("click", () => eveningMetric("route"));
@@ -6471,6 +6486,7 @@ function installPlanner(getData, showDetails) {
     }
     if (selectedPlan) {
       output.replaceChildren(...selectedPlan.stops.map(stop));
+      if (selectedPlan.noAfterCafe) output.append(node("p", "plan-notice", "Пока нет подтверждённых вариантов рядом, которые открыты к приходу. Само событие остаётся в плане."));
     } else {
       const message = data.loaded ? "Подходящих событий пока нет. Попробуй другой день или выбери прогулку." : "Загружаем расписание.";
       const notice = node("div", "plan-notice", message);
@@ -8958,6 +8974,12 @@ function fetchAppApi(path, options) {
     });
     const detail = cardDetailLink(item, listingDetails.show, "Подробнее", "listing-link listing-detail-link");
     actions.append(detail, official);
+    const plan = !place && !foodCard ? directEventPlanHref(item, new Date(), publicAppOrigin()) : null;
+    if (plan) {
+      const link = create("a", "listing-link detail-primary", "Собрать вечер");
+      link.href = plan;
+      actions.append(link);
+    }
     const map = cityMapLink(item);
     if (map && map !== item.link) {
       const directions = create("a", "listing-link map-link", "На карте");
