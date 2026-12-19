@@ -6400,7 +6400,7 @@ function afterEventOptions(origin, food, departure, { family = false, limit = 3 
     const walkingAllowance = walkingMinutes ?? Math.max(5, Math.ceil(distance / 55));
     const arrival = departure.getTime() + walkingAllowance * 60_000;
     const close = afterPlaceClosing(hours.slice(1), arrival, arrival + 30 * 60_000);
-    return close === null ? [] : [{ place, distance, walkingMinutes, close, hoursSource: hours[0] }];
+    return close === null ? [] : [{ place, distance, walkingMinutes, arrival, close, hoursSource: hours[0] }];
   }).sort((a, b) => afterWalkingOrder(a) - afterWalkingOrder(b)).slice(0, limit);
 }
 
@@ -6519,7 +6519,7 @@ function planOptions(data, day, kind, now, preferred, afterChoice) {
     const options = afterEventOptions(origin, data.food, departure, { family: kind === "family", limit: Infinity });
     const selected = options.find(({ place }) => place.id === choice?.placeId) || options[0];
     if (selected) {
-      stops.push({ label: "После события", place: selected.place, walking: selected, arrival: new Date(+departure + (selected.walkingMinutes ?? 0) * 60_000), arrivalEstimated: estimated, directions: afterWalkingLink(origin, selected.place) });
+      stops.push({ label: "После события", place: selected.place, walking: selected, arrival: new Date(selected.arrival), arrivalEstimated: estimated, directions: afterWalkingLink(origin, selected.place) });
     }
     return { key, stops, afterPlace: selected?.place.id, afterDelay: choice?.delay ?? 0, afterOptions: options, noAfterCafe: Boolean(origin && !selected) };
   });
@@ -6605,8 +6605,11 @@ function installPlanner(getData, showDetails) {
     if (item.directions) {
       const { close, hoursSource, walkingMinutes } = item.walking;
       const check = place.guestCheck ?? place.averageCheck;
-      const notes = [afterWalkingLabel(item.walking), close ? "до " + close : "круглосуточно"];
-      if (Number.isFinite(walkingMinutes)) notes.push("приход ≈ " + afterClock.format(item.arrival));
+      const notes = [afterWalkingLabel(item.walking), close ? "по графику до " + close : "по графику круглосуточно"];
+      if (Number.isFinite(item.arrival?.getTime())) {
+        const basis = Number.isFinite(walkingMinutes) ? (item.arrivalEstimated ? " · конец события оценён" : "") : " · расчёт по прямой";
+        notes.push("приход ≈ " + afterClock.format(item.arrival) + basis);
+      }
       if (Number.isFinite(check)) notes.push("чек ≈ " + eveningMoney(check));
       if (hoursSource) actions.append(external("Проверить часы ↗", hoursSource));
       card.append(node("p", "evening-distance", notes.join(" · ")));
