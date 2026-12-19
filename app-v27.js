@@ -818,6 +818,8 @@ const FOOD = [
     address: "ул. Геодезическая, 2/1",
     category: "coffee",
     venueType: "Кофейня",
+    averageCheck: 350,
+    checkSource: "https://www.restoclub.ru/nsk/place/skuratov-coffee-22",
     description: "Брю-бар на левом берегу. Обжаривают собственное зерно, заваривают сезонные микролоты в V60 и готовят несколько видов кофе холодного заваривания.",
     url: "https://skuratovcoffee.ru/nsk",
     scheduleLabel: "С 06:55"
@@ -2380,10 +2382,10 @@ const REGIONAL_RINKS = [
     locality: "berdsk",
     address: "Речкуновская зона отдыха, 7",
     coords: [54.797528, 83.110495],
-    description: "Каток фестиваля «ЛёдФест» у парковки Больших Терм. Организатор заявляет прокат и тёплую раздевалку. График сверяй на странице фестиваля.",
+    description: "Ищи каток «ЛёдФеста» у парковки Больших Терм. Рядом тёплая раздевалка и прокат коньков. Перед поездкой сверь график фестиваля.",
     tags: ["outdoor-ice", "outdoors"],
-    scheduleLabel: "С 19 декабря 12:00–20:00",
-    url: "https://hvoya-park.ru/dosug",
+    scheduleLabel: "С 19 декабря · 12:00–20:00",
+    url: "https://hvoya-park.ru/zimniy-festival",
   },
   {
     id: "winter-koltsovo-ice",
@@ -2527,8 +2529,8 @@ const WINTER_RINK_STATUS = {
   },
   "winter-berdsk-ice-palace": { state: "sessions", checkedOn: "2026-12-05", source: "https://berdsk.ledokat.ru/" },
   "winter-berdsk-hvoya": {
-    state: "open", checkedOn: "2026-12-19", source: "https://hvoya-park.ru/dosug",
-    note: "С 19 декабря организатор указывает полноценный режим катания 12:00–20:00. После обслуживания 14–17 декабря каток возобновил работу 18 декабря."
+    state: "open", checkedOn: "2026-12-19", source: "https://hvoya-park.ru/zimniy-festival",
+    note: "С 19 декабря каток работает с 12:00 до 20:00. Со своими коньками вход бесплатный. До 19 декабря включительно прокат бесплатный, с 20 декабря — 200 ₽ за пару в час. 21 декабря аттракционы переезжают на «Берег», каток остаётся у терм."
   },
   "winter-koltsovo-ice": {
     state: "sessions", checkedOn: "2026-12-05", source: "https://t.me/s/lskkolcovo",
@@ -2689,6 +2691,8 @@ const VENUE_ADDITIONS = [
     category: "coffee",
     venueType: "Кофейня",
     address: "Ленина, 25",
+    averageCheck: 600,
+    checkSource: "https://www.restoclub.ru/nsk/place/skuratov-coffee-24",
     description: "Кофейня рядом с «Красным факелом» и театром кукол.",
     coords: [55.029435, 82.902771],
     url: "https://skuratovcoffee.ru/nsk",
@@ -2876,6 +2880,8 @@ const VENUE_ADDITIONS = [
     category: "dining",
     venueType: "Ресторан",
     address: "Некрасова, 65/1",
+    averageCheck: 1000,
+    checkSource: "https://www.restoclub.ru/nsk/place/testu-mesto",
     description: "Пицца, паста и другие блюда в итальянском стиле.",
     coords: [55.046985, 82.938164],
     tags: ["family"],
@@ -8633,6 +8639,520 @@ function installDetails(getItems, getFood) {
   return { show, openRequested };
 }
 
+const localSelections = [
+  {"venueId": "pho-luu", "title": "Pho Luu", "address": "Гурьевская, 93", "area": "Октябрьский рынок", "reason": "За Октябрьским рынком, в частном секторе, подают фо бо и вьетнамские котлетки с рисом.", "source": "https://t-j.ru/rekomenduiu-kafe-v-etnamskoi-kukhni-pho-luu-v-novosibirske/"},
+  {"venueId": "tram-13", "title": "Сибирский камерный театр (13 трамвай)", "address": "Дуси Ковальчук, 179/2", "area": "Площадь Калинина", "reason": "Сюда стоит идти за игрой актёров вблизи. Присмотрись к «Шуткам Чехова» или «Скамейке».", "source": "https://sibteatr.ru/"},
+  {"venueId": "teahupoo-coffee", "title": "Teahupoo Coffee", "address": "Академгородок, ул. Ильича, 10", "area": "Академгородок", "reason": "Утро в Академе можно начать с вафель с беконовым джемом и коктейля на колд-брю.", "source": "https://friendsorchestra.ru/teahupoo_coffee"},
+  {"venueId": "kino-rassvet", "title": "Рассвет", "address": "Рихарда Зорге, 47/2", "area": "Затулинка", "reason": "В «Гиганте» больше четырёхсот мест. Если любишь залы поменьше, выбирай сеанс в Relax.", "source": "https://rassvetnsk.ru/schedule"},
+  {"venueId": "planetarium", "title": "Большой новосибирский планетарий", "address": "Ключ-Камышенское Плато, 1/1", "area": "Ключ-Камышенское плато", "reason": "Загляни на второй этаж за 15 минут до сеанса. Там начинается экскурсия, а потом покажут фильм на куполе.", "source": "https://nebo-nsk.ru/node/2017"},
+  {"venueId": "nsk-na-zemle", "title": "На Земле", "address": "Николая Островского, 195/2", "area": "Дзержинский район", "reason": "У открытой кухни можно смотреть, как готовят обед. А на втором этаже есть игровая для детей.", "source": "https://nazemle.space/about"},
+  {"venueId": "winter-mamatov", "title": "Лыжная база имени Виктора Маматова", "address": "Охотская, 86/3", "area": "Заельцовский район", "reason": "Для первой прогулки хватит километрового круга без крутых подъёмов. Приезжай засветло, трасса без освещения.", "source": "https://czvs.net/sportivnye-ob-ekty/lyzhnaya-baza-po-ul-okhotskaya-86-3/"},
+  {"venueId": "chisty-list", "title": "Чистый Лист", "address": "ул. Охотская, 86/5, 1 этаж", "area": "Заельцовский район", "reason": "После лыж на базе Маматова загляни сюда на поздний завтрак. Его подают весь день.", "source": "https://volnasib.ru/cafe/"},
+  {"venueId": "left-bank-theatre", "title": "Театр «На левом берегу»", "address": "Вертковская, 10", "area": "Кировский район", "reason": "За комедией на левом берегу иди в Дом радио. В афише театра есть даже водевиль.", "source": "https://nalevomberegu.ru/"},
+  {"venueId": "kino-kinoatlas", "title": "Киноатлас", "address": "Гребенщикова, 2, ТЦ «Атлас»", "area": "Родники", "reason": "Если любишь кино в 3D, загляни в «Атлас» на Родниках. Здесь есть зал с лазерным проектором.", "source": "https://www.culture.ru/institutes/63237/kinoteatr-kinoatlas"},
+  {"venueId": "winter-lokomotiv", "title": "Ледовый комплекс «Локомотив»", "address": "Первомайская, 154", "area": "Первомайка", "reason": "Можно выйти на крытый лёд и без своих коньков. Перед поездкой проверь сеансы массового катания.", "source": "https://czvs.net/press-tsentr/info/massovoe_kanie_v_lsk_-lokomotiv/"},
+  {"venueId": "nsk-klp-food-hall", "title": "Фуд-холл 6/1", "address": "Площадь Карла Маркса, 6/1, ТРЦ KLP", "area": "Площадь Маркса", "reason": "Если не можете договориться, где поесть, встречайтесь на третьем этаже KLP. Здесь больше двух десятков кухонь.", "source": "https://klp.shopping/about"},
+];
+
+const timedOffers = [
+  {"venueId": "nsk-osteria-mario-aura", "title": "Остерия Марио", "address": "Военная, 5, ТРЦ «Аура», 4 этаж", "weekdays": [1, 2, 3, 4, 5], "start": "12:00", "end": "16:00", "offer": "−20% на основное меню", "terms": "По будням в ресторане на 4-м этаже.", "source": "https://foodparkaura.ru/", "verifiedOn": "2026-12-19", "validThrough": null},
+  {"venueId": "nsk-aura-food-hall", "title": "Русские блины", "address": "Военная, 5, ТРЦ «Аура», 4 этаж", "weekdays": [1, 2, 3, 4, 5, 6, 7], "start": "18:00", "end": "22:00", "offer": "−50% на готовые блюда", "terms": "На всё, что уже приготовили к моменту заказа.", "source": "https://foodparkaura.ru/", "verifiedOn": "2026-12-19", "validThrough": null},
+  {"venueId": "nsk-aura-food-hall", "title": "PhoBo", "address": "Военная, 5, ТРЦ «Аура», 4 этаж", "weekdays": [1, 2, 3, 4, 5, 6, 7], "start": "21:00", "end": "22:00", "offer": "−20% на супы фо", "terms": "Скидка действует только на супы фо.", "source": "https://foodparkaura.ru/", "verifiedOn": "2026-12-19", "validThrough": null},
+  {"venueId": "nsk-aura-food-hall", "title": "Ваш Лаваш", "address": "Военная, 5, ТРЦ «Аура», 4 этаж", "weekdays": [1, 2, 3, 4, 5, 6, 7], "start": "21:00", "end": "22:00", "offer": "−30% на готовые блюда", "terms": "После 21:00 и до закрытия, на всё готовое.", "source": "https://foodparkaura.ru/", "verifiedOn": "2026-12-19", "validThrough": null},
+  {"venueId": "nsk-aura-food-hall", "title": "Sushi Make", "address": "Военная, 5, ТРЦ «Аура», 4 этаж", "weekdays": [1, 2, 3, 4, 5, 6, 7], "start": "21:00", "end": "22:00", "offer": "−50% на готовые блюда", "terms": "После 21:00 и до закрытия, на уже готовые блюда.", "source": "https://foodparkaura.ru/", "verifiedOn": "2026-12-19", "validThrough": null},
+  {"venueId": "osm-node-11155923797", "title": "Лаврушка", "address": "Красный проспект, 38", "weekdays": [1, 2, 3, 4, 5, 6, 7], "start": "20:00", "end": "23:00", "offer": "−25% на готовую еду", "terms": "На часть блюд собственного приготовления. Вход с Орджоникидзе.", "source": "https://t.me/Lavrushka_sib", "verifiedOn": "2026-12-19", "validThrough": null},
+  {"venueId": "osm-node-9969560803", "title": "Сытый Прайд", "address": "Красный проспект, 188", "weekdays": [1, 2, 3, 4, 5], "start": "12:00", "end": "16:00", "offer": "−20% на все блюда кухни", "terms": "По будням в обед.", "source": "https://xn----8sbmrc8ahej3gb.xn--p1ai/", "verifiedOn": "2026-12-19", "validThrough": null},
+];
+// The ceiling is for two guests together. Unknown amounts must never count as zero.
+function duoTotal(pair) {
+  if (!Number.isFinite(pair.ticket) || pair.ticket < 0 || !Number.isFinite(pair.check) || pair.check <= 0) return null;
+  return 2 * (pair.ticket + pair.check);
+}
+
+function duoGroups(events, food, venues, cinema, now) {
+  const midnight = Date.parse(planDateKey(now) + "T00:00:00+07:00");
+  const until = midnight + 7 * planDayMs;
+  const groups = new Map();
+  const dining = food.filter(place => afterHours[place.id] && !place.closureSource);
+  function add(event, start, venue) {
+    if (!(start > now && start < until) || (+start - midnight) % planDayMs < 17 * 3600000) return;
+    if (!Number.isFinite(event.price) || event.price < 0 || event.price >= 1500 ||
+        ["sold_out", "canceled", "cancelled", "postponed"].includes(event.availability) ||
+        /отмен[её]н|перенес[её]н|билетов нет|билеты (?:распроданы|проданы)/i.test(event.title)) return;
+    if (!venue && !event.venue && !event.address && !event.theatreId && !event.sourceId) return;
+    const origin = venue || afterEventOrigin(event);
+    if (!origin?.coords || origin.closureSource) return;
+    const end = afterEventTime(event, start);
+    const options = afterEventOptions(origin, dining, end.time, {limit: Infinity});
+    const group = [];
+    for (const option of options) {
+      const pair = eveningPair(event, start, origin, end, option);
+      const total = duoTotal(pair);
+      if (total === null || total > 3000 || group.some(x => x.placeId === pair.placeId)) continue;
+      group.push(pair);
+    }
+    if (!group.length) return;
+    const key = group[0].occurrence + ":" + +start;
+    if (!groups.has(key) || group[0].ticket < groups.get(key)[0].ticket) groups.set(key, group);
+  }
+  for (const event of events) {
+    for (const start of event.starts) add(event, start);
+  }
+  if (cinema) {
+    for (const venue of venues) {
+      for (const session of cinema.get(venue.id) || []) {
+        add({
+          id: "film-" + venue.id + "-" + session.title, category: "cinema", title: session.title,
+          price: session.price, bookingUrl: session.bookingUrl, availability: session.availability
+        }, new Date(session.startsAt), venue);
+      }
+    }
+  }
+  return [...groups.values()].sort(([a],[b]) => a.starts - b.starts || duoTotal(a) - duoTotal(b));
+}
+
+function duoShareLink(pair, base) {
+  const url = new URL("./", base);
+  url.searchParams.set("duo", pair.key);
+  url.hash = "duo";
+  return telegramShareUrl(url.href, pair.title + " и " + pair.place + " · около " + eveningMoney(duoTotal(pair)) + " на двоих");
+}
+
+const ideaDate = new Intl.DateTimeFormat("ru-RU", {
+  timeZone: "Asia/Novosibirsk", weekday: "short", day: "numeric", month: "short"
+});
+
+function ideaDayLabel(time, now) {
+  const date = planDateKey(new Date(time));
+  if (date === planDateKey(now)) return "Сегодня";
+  if (date === planDateKey(new Date(+now + planDayMs))) return "Завтра";
+  return ideaDate.format(time);
+}
+
+// Local opening hours, including offers that run past midnight.
+// Undated offers disappear automatically unless checked again within 30 days.
+function ideaDealWindow(deal, now) {
+  const midnight = Date.parse(planDateKey(now) + "T00:00:00+07:00");
+  const verified = Date.parse(deal.verifiedOn + "T00:00:00+07:00");
+  const expires = deal.validThrough ? Date.parse(deal.validThrough + "T00:00:00+07:00") + planDayMs : verified + 30 * planDayMs;
+  if (!(now >= verified && now < expires)) return null;
+  for (let i = -1; i < 8; i++) {
+    const day = midnight + i * planDayMs;
+    const weekday = new Date(day + planNskOffsetMs).getUTCDay() || 7;
+    if (!deal.weekdays.includes(weekday)) continue;
+    const date = planDateKey(new Date(day));
+    const at = time => Date.parse(date + "T" + time + ":00+07:00");
+    const start = at(deal.start);
+    const end = Math.min(expires, at(deal.end) + (deal.end <= deal.start ? planDayMs : 0));
+    if (start >= verified && start < end && now < end) return {start, end, active: start <= now, deal};
+  }
+  return null;
+}
+
+function installIdeas({getEvents, getFood, places, cinemas, openItem, loaded}) {
+  const get = id => document.getElementById(id);
+  const byId = new Map(places.map(item => [item.id, item]));
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  };
+  function button(label, fn, cls = "idea-action") {
+    const b = el("button", cls, label);
+    b.type = "button";
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function link(label, url, cls = "idea-action") {
+    const a = el("a", cls, label);
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  }
+  function details(id, label) {
+    return cardDetailLink(byId.get(id), openItem, label, "idea-action");
+  }
+  function filterBar(id, choices, choose) {
+    const root = get(id);
+    for (const [value, name] of choices) {
+      const control = button(name, () => choose(value), "idea-filter");
+      control.dataset.value = value;
+      root.append(control);
+    }
+    return value => {
+      for (const control of root.children) control.setAttribute("aria-pressed", String(control.dataset.value === value));
+    };
+  }
+  const chosen = new Map();
+  let day = "week", maxCards = 6, pending = true, lastDuoRender = 0;
+  let previousDuo = "";
+  const checkDay = filterBar("duo-dates", [["week","7 дней"],["today","Сегодня"],["tomorrow","Завтра"]], value => {
+    day = value;
+    maxCards = 6;
+    pending = false;
+    renderDuo(new Date());
+  });
+
+  function duoCard(group) {
+    const slot = eveningSlot(group[0]);
+    const card = el("article", "idea-card duo-card");
+    function paint(pair) {
+      chosen.set(slot, pair.key);
+      const top = el("div", "duo-top");
+      top.append(el("span","idea-kicker", eveningDayLabel.format(pair.starts)),
+        el("strong","duo-price","≈ " + eveningMoney(duoTotal(pair))));
+      const stops = el("div", "duo-stops");
+      const stop = (clock, title, description) => {
+        const row = el("div", "duo-stop");
+        const label = el("div");
+        label.append(el("h3", "", title), el("p","idea-note",description));
+        row.append(el("strong", "duo-time", clock), label);
+        return row;
+      };
+      const walk = link(afterWalkingLabel(pair) + " · 2ГИС ↗", pair.route, "duo-walk");
+      const arrival = pair.departure + (pair.walkingMinutes ?? Math.max(5, Math.ceil(pair.distance / 55))) * 60000;
+      stops.append(stop(afterClock.format(pair.starts), pair.title, pair.venue),
+        walk, stop("≈ " + afterClock.format(arrival), pair.place, pair.placeAddress + (pair.close ? " · до " + pair.close : " · круглосуточно")));
+      const cost = el("p", "duo-cost", (pair.ticket === 0 ? "Вход свободный" : "Билеты от " + eveningMoney(pair.ticket) + " × 2") +
+        " + чек " + eveningMoney(pair.check) + " × 2");
+      const actions = el("div", "idea-actions");
+      if (/^https?:\/\//i.test(pair.eventUrl)) actions.append(link(pair.ticket ? "Билеты ↗" : "У организатора ↗", pair.eventUrl, "idea-action idea-primary"));
+      actions.append(details(pair.placeId, "О месте"), link("Поделиться", duoShareLink(pair, location.href)));
+      card.replaceChildren(top, stops, cost, actions);
+      if (group.length > 1) {
+        const index = group.indexOf(pair);
+        const swap = button("Другое место после →", () => {
+          pending = false;
+          paint(group[(index + 1) % group.length]);
+          card.querySelector(".duo-swap").focus({preventScroll:true});
+        }, "duo-swap");
+        card.append(swap);
+      }
+    }
+    paint(group.find(pair => pair.key === chosen.get(slot)) || group[0]);
+    return card;
+  }
+
+  async function renderDuo(now) {
+    const version = ++lastDuoRender;
+    checkDay(day);
+    const status = get("duo-status");
+    const list = get("duo-list");
+    const more = get("duo-more");
+    if (!list.childElementCount) status.textContent = "Сверяем билеты и часы работы…";
+    const cinema = await loadCinemaSchedule();
+    if (version !== lastDuoRender) return;
+    const groups = duoGroups(getEvents(), getFood(), cinemas, cinema, now);
+    const requested = new URL(location.href).searchParams.get("duo");
+    let message = "";
+    if (pending && requested) {
+      const match = groups.find(group => group.some(pair => pair.key === requested));
+      if (match) {
+        chosen.set(eveningSlot(match[0]), requested);
+        groups.unshift(...groups.splice(groups.indexOf(match), 1));
+        message = "Первым показываем вечер, которым с тобой поделились.";
+      } else if (loaded()) {
+        message = "Этот маршрут уже недоступен. Можно выбрать другой.";
+      }
+    }
+    const selected = planDateKey(new Date(+now + (day === "tomorrow" ? planDayMs : 0)));
+    const filtered = groups.filter(([pair]) => day === "week" || planDateKey(new Date(pair.starts)) === selected);
+    // Let different events appear before repeat screenings of the same film.
+    const distinct = new Set(), first = [], repeats = [];
+    for (const group of filtered) {
+      const title = group[0].title.toLowerCase();
+      (distinct.has(title) ? repeats : first).push(group);
+      distinct.add(title);
+    }
+    const visible = [...first, ...repeats].slice(0, maxCards);
+    if (!visible.length && loaded()) message += (message ? " " : "") + (day === "week" ?
+      "На ближайшие семь дней пока нет пар с известной ценой и подходящим временем." :
+      "На этот вечер ничего не нашлось. Посмотри варианты на семь дней.");
+    status.textContent = !visible.length && !loaded() ? "Сверяем билеты и часы работы…" : message;
+    const signature = JSON.stringify(visible.map(group => [chosen.get(eveningSlot(group[0])) || group[0].key, group]));
+    if (signature !== previousDuo) {
+      list.replaceChildren(...visible.map(duoCard));
+      previousDuo = signature;
+    }
+    more.hidden = filtered.length <= maxCards;
+  }
+  get("duo-more").addEventListener("click", () => { maxCards += 6; renderDuo(new Date()); });
+
+  const area = get("local-area");
+  const picks = localSelections.filter(item => byId.has(item.venueId));
+  for (const region of [...new Set(picks.map(item => item.area))].sort((a,b) => a.localeCompare(b,"ru"))) {
+    area.add(new Option(region, region));
+  }
+  function renderLocals() {
+    const rows = picks.filter(item => !area.value || area.value === item.area);
+    get("local-list").replaceChildren(...rows.map(item => {
+      const place = byId.get(item.venueId);
+      const card = el("article", "idea-card local-card");
+      const photo = venuePhoto(place, "local-photo", {decorative:true});
+      const heading = el("div", "local-heading");
+      const text = el("div");
+      text.append(el("span", "idea-kicker", item.area), el("h3", "", item.title), el("p","idea-note",place.address));
+      heading.append(text);
+      if (photo) heading.append(photo);
+      const actions = el("div","idea-actions");
+      actions.append(details(item.venueId, "О месте"), link("Источник ↗",item.source,"idea-source"));
+      card.append(heading, el("p","idea-reason",item.reason), actions);
+      return card;
+    }));
+  }
+  area.addEventListener("change", renderLocals);
+
+  let period = "next", previousDeals = "";
+  const checkPeriod = filterBar("deal-time", [["next","Ближайшие"],["today","Сегодня"],["now","Уже идут"]], value => {
+    period = value;
+    renderDeals(new Date());
+  });
+  function renderDeals(now) {
+    checkPeriod(period);
+    const rows = timedOffers.map(item => ideaDealWindow(item, now)).filter(row => row &&
+      (period === "next" || row.active || (period === "today" && planDateKey(new Date(row.start)) === planDateKey(now))))
+      .sort((a,b) => Number(b.active) - Number(a.active) || (a.active ? a.end - b.end : a.start - b.start));
+    const key = planDateKey(now) + JSON.stringify(rows);
+    if (key === previousDeals) return;
+    previousDeals = key;
+    get("deal-status").textContent = rows.length ? "" : period === "next" ?
+      "Пока нет свежих предложений с подтверждёнными условиями." :
+      "Сейчас подходящих скидок нет. В «Ближайших» можно посмотреть, когда начнутся следующие.";
+    get("deal-list").replaceChildren(...rows.map(({deal,start,end,active}) => {
+      const card = el("article","idea-card deal-card");
+      const when = active ? "Уже идёт · до " + afterClock.format(end) :
+        ideaDayLabel(start, now) + " · " + afterClock.format(start) + "–" + afterClock.format(end);
+      const info = el("div","deal-detail");
+      info.append(el("strong","",deal.title), el("p","idea-note",deal.address));
+      const actions = el("div","idea-actions");
+      if (byId.has(deal.venueId)) actions.append(details(deal.venueId, deal.venueId === "nsk-aura-food-hall" ? "О фуд-холле" : "О месте"));
+      else actions.append(link("На карте ↗", "https://2gis.ru/novosibirsk/search/" + encodeURIComponent(deal.title + " " + deal.address)));
+      const source = link("Условия ↗",deal.source,"idea-source");
+      actions.append(source);
+      card.append(el("span","idea-kicker",when), el("h3","",deal.offer), info, el("p","idea-reason",deal.terms),
+        el("p", "idea-note deal-checked", "Проверено " + deal.verifiedOn.split("-").reverse().join(".")), actions);
+      return card;
+    }));
+  }
+  return (screen, now) => {
+    if (screen === "duo") renderDuo(now);
+    if (screen === "locals") renderLocals();
+    if (screen === "deals") renderDeals(now);
+  };
+}
+// The feed uses Novosibirsk civil time. Each showing has its own travel deadline.
+const afterWorkReserve = 10;
+const afterWorkCount = new Intl.PluralRules("ru-RU");
+const afterWorkLeftBank = new Set(["metro-52.300", "metro-52.301", "metro-52.967", "sibir-arena", "left-bank-theatre"]);
+const afterWorkDayLabel = new Intl.DateTimeFormat("ru-RU", {
+  timeZone: "Asia/Novosibirsk", weekday: "short", day: "numeric", month: "short"
+});
+
+function afterWorkCoords(coords) {
+  return Array.isArray(coords) && coords.length === 2 && coords.every(Number.isFinite) &&
+    Math.abs(coords[0]) <= 90 && Math.abs(coords[1]) <= 180;
+}
+
+function afterWorkWalk(point, place) {
+  if (!afterWorkCoords(point?.coords) || !afterWorkCoords(place?.coords)) return null;
+  const [lat, lon] = point.coords;
+  const [north, east] = place.coords;
+  const distance = Math.ceil(111195 * Math.hypot(north - lat, (east - lon) * Math.cos((north + lat) * Math.PI / 360)));
+  const routed = walkingRoutes[point.id]?.[place.id];
+  if (Number.isFinite(routed) && routed > 0) return { distance, minutes: Math.ceil(routed) };
+  // Short as the crow flies, but there is no pedestrian crossing at the metro bridge.
+  if (point.id && afterWorkLeftBank.has(point.id) !== afterWorkLeftBank.has(place.id)) return null;
+  // Approximate 4 km/h plus 1/3 for detours. Never present this as a routed distance.
+  return { distance, minutes: Math.max(3, Math.ceil((distance + (point.accuracy || 0)) / 50)) };
+}
+
+function afterWorkOptions(events, { now, day, time, point, limit }) {
+  const planned = Date.parse(day + "T" + time + ":00+07:00");
+  const departure = Math.max(planned, +now);
+  const midnight = Date.parse(day + "T00:00:00+07:00");
+  const until = midnight + planDayMs;
+  if (!Number.isFinite(departure) || !(departure < until) || !(limit > 0)) return [];
+  const matches = [];
+  const seen = new Set();
+  for (const item of events) {
+    if (["sold_out", "canceled", "cancelled", "postponed"].includes(item.availability) ||
+        /отмен[её]н|перенес[её]н|билетов нет|билеты (?:распроданы|проданы)/i.test(item.title)) continue;
+    const starts = item.starts.filter((date) => date > departure && date < until);
+    if (!starts.length) continue;
+    const place = afterEventOrigin(item);
+    const walk = afterWorkWalk(point, place);
+    if (!walk || walk.minutes > limit) continue;
+    for (const start of starts) {
+      const by = +start - (walk.minutes + afterWorkReserve) * 60000;
+      const key = [place.id, item.title.trim().toLowerCase(), +start].join("\u0000");
+      if (by < departure || seen.has(key)) continue;
+      seen.add(key);
+      matches.push({ item, start, by, ...walk });
+    }
+  }
+  return matches.sort((a, b) => a.start - b.start || a.minutes - b.minutes || a.item.title.localeCompare(b.item.title, "ru"));
+}
+
+function installAfterWork({ root, getEvents, openEvent }) {
+  const node = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  };
+  function button(className, text, action) {
+    const el = node("button", className, text);
+    el.type = "button";
+    el.addEventListener("click", action);
+    return el;
+  }
+  const filters = node("div", "aw-fields");
+  function field(name, label, options, value) {
+    const wrap = node("label", "aw-" + name);
+    const select = node("select");
+    select.setAttribute("aria-label", label);
+    for (const [id, title] of options) select.add(new Option(title, id));
+    if (value) select.value = value;
+    wrap.append(node("span", "", label), select);
+    filters.append(wrap);
+    return select;
+  }
+  const day = field("day", "Когда", []);
+  const times = Array.from({length: 24 * 12}, (_, step) => {
+    const time = String(Math.floor(step / 12)).padStart(2, "0") + ":" + String(step % 12 * 5).padStart(2, "0");
+    return [time, time];
+  });
+  const time = field("time", "Выхожу в", times, "18:00");
+  enhanceTimeSelect(time, "Когда выходишь с работы?", {clock: true});
+  const origin = field("origin", "Откуда", nearbyPoints.map((point) =>
+    [point.id, (point.type === "metro" ? "м. " : "") + point.title]), "metro-52.297");
+  const limit = field("limit", "Пешком", [15, 20, 30, 40].map((n) => [n, "до " + n + " мин"]), "30");
+  const geoStatus = node("span", "aw-note");
+  geoStatus.setAttribute("role", "status");
+  const geo = button("aw-link", "От моего места", locate);
+  const location = node("div", "aw-location");
+  location.append(geo);
+  filters.append(location);
+  const note = node("p", "aw-note", "Время по Новосибирску. Путь оцениваем по расстоянию и оставляем 10 минут до начала. Проверь маршрут перед выходом.");
+  const status = node("p", "aw-status");
+  status.setAttribute("role", "status");
+  const list = node("div", "aw-results");
+  root.replaceChildren(filters, geoStatus, note, status, list);
+
+  let gps = null;
+  let request = 0;
+  let today;
+  let lastOrigin = origin.value;
+  let previous;
+  let previousEvents;
+  function resetLocation(message = "") {
+    request++;
+    geo.disabled = false;
+    geo.textContent = "От моего места";
+    gps = null;
+    if (origin.value === "gps") origin.value = lastOrigin;
+    if (origin.options.length > nearbyPoints.length) origin.remove(nearbyPoints.length);
+    refreshChoiceSelect(origin);
+    geoStatus.textContent = message;
+  }
+
+  function locate() {
+    if (gps) {
+      resetLocation();
+      render();
+      return;
+    }
+    const token = ++request;
+    geo.disabled = true;
+    geoStatus.textContent = "Определяем, где ты…";
+    function fail() {
+      if (token === request) resetLocation("Не удалось определить место. Выбери станцию или ориентир.");
+    }
+    try {
+      navigator.geolocation.getCurrentPosition(({coords}) => {
+        if (token !== request) return;
+        const pair = [coords.latitude, coords.longitude];
+        if (!afterWorkCoords(pair) || !Number.isFinite(coords.accuracy) || coords.accuracy > 300) return fail();
+        gps = {coords: pair, accuracy: Math.ceil(coords.accuracy)};
+        origin.add(new Option("Моё место", "gps"));
+        origin.value = "gps";
+        refreshChoiceSelect(origin);
+        geo.disabled = false;
+        geo.textContent = "Сбросить геопозицию";
+        geoStatus.textContent = "Координаты остаются на устройстве.";
+        render();
+      }, fail, {timeout: 10000, maximumAge: 60000, enableHighAccuracy: true});
+    } catch { fail(); }
+  }
+  origin.addEventListener("change", () => {
+    if (origin.value !== "gps") {
+      lastOrigin = origin.value;
+      resetLocation();
+    }
+  });
+  for (const control of [origin, day, time, limit]) control.addEventListener("change", () => render());
+
+  function eventRow({item, start, minutes, by, distance}) {
+    const row = button("aw-event", "", () => openEvent({...item, start}, row));
+    const clock = node("time", "aw-start", afterClock.format(start));
+    clock.dateTime = start.toISOString();
+    const details = node("span", "aw-details");
+    const length = distance < 1000 ? Math.max(10, Math.round(distance / 10) * 10) + " м" :
+      (distance / 1000).toLocaleString("ru-RU", {maximumFractionDigits: 1}) + " км";
+    const venue = [item.venue, item.priceLabel].filter(Boolean).join(" · ");
+    details.append(node("strong", "", item.title), node("span", "aw-note", venue),
+      node("span", "aw-trip", "Выйти до " + afterClock.format(by) + " · ≈ " + minutes + " мин пешком"),
+      node("span", "aw-note", distance < 10 ? "У места старта" : length + " по прямой"));
+    const arrow = node("span", "aw-next", "›");
+    arrow.setAttribute("aria-hidden", "true");
+    row.append(clock, details, arrow);
+    return row;
+  }
+
+  function render(now = new Date()) {
+    if (today !== planDateKey(now)) {
+      today = planDateKey(now);
+      const selected = day.value;
+      day.replaceChildren();
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(+now + i * planDayMs);
+        day.add(new Option(["Сегодня", "Завтра"][i] || afterWorkDayLabel.format(date), planDateKey(date)));
+      }
+      day.value = selected >= today ? selected : today;
+      refreshChoiceSelect(day);
+    }
+    const events = getEvents();
+    const point = gps || nearbyPoints.find((item) => item.id === origin.value);
+    const params = { now, day: day.value, time: time.value, limit: +limit.value, point };
+    const signature = [params.day, params.time, params.limit, origin.value, request, Math.ceil(+now / 60000)].join("|");
+    if (signature === previous && events === previousEvents) return;
+    previous = signature;
+    previousEvents = events;
+    const matches = afterWorkOptions(events, params);
+    const left = Date.parse(day.value + "T" + time.value + ":00+07:00") < +now;
+    const start = left ? "Считаем от текущего времени. " : "";
+    if (matches.length) {
+      const noun = {one: "событие", few: "события", many: "событий"}[afterWorkCount.select(matches.length)];
+      status.textContent = start + "Можно успеть на " + matches.length + " " + noun + ".";
+      list.replaceChildren(...matches.map(eventRow));
+      return;
+    }
+    status.textContent = start + "Подходящих событий пока нет. Попробуй другую дату или точку старта.";
+    list.replaceChildren();
+    for (const other of day.options) {
+      if (other.value <= params.day || !afterWorkOptions(events, {...params, day: other.value}).length) continue;
+      list.append(button("aw-link", "Показать варианты · " + other.text.toLowerCase(), () => {
+        day.value = other.value;
+        refreshChoiceSelect(day);
+        render();
+      }));
+      break;
+    }
+  }
+  return render;
+}
 function publicAppOrigin() {
   if (staticEventFeed()) return new URL("./", document.baseURI).href;
   return document.querySelector('meta[name="public-app-url"]')?.content || location.origin;
@@ -8809,7 +9329,7 @@ function fetchAppApi(path, options) {
   for (const [value, label] of Object.entries(CONCERT_GENRES)) genreSelect.add(new Option(label, value));
   const screens = [...document.querySelectorAll("main > section[data-screen]")];
   const screenIds = new Set(screens.map(({ id }) => id));
-  const scheduleScreens = new Set(["home", "afisha", "evening", "plan"]);
+  const scheduleScreens = new Set(["home", "afisha", "evening", "plan", "duo", "afterwork"]);
   const appTabs = document.querySelectorAll(".app-tabs [data-tab]");
   let activeScreen;
 
@@ -8977,6 +9497,13 @@ function fetchAppApi(path, options) {
   }), refreshEveningSchedule);
   const renderNearby = installNearby(() => food, listingDetails.show);
   const renderPlan = installPlanner(() => ({ events, food, restaurants, wellness, walks: WALKS, loaded: scheduleLoaded }), listingDetails.show);
+  const renderIdeas = installIdeas({
+    getEvents: () => events, getFood: () => food, places: mapItems, cinemas: cinemaVenues,
+    openItem: listingDetails.show, loaded: () => scheduleLoaded
+  });
+  const renderAfterWork = installAfterWork({
+    root: get("afterwork-content"), getEvents: () => events, openEvent: listingDetails.show
+  });
   const renderCity = installCityMap(() => ({ items: mapItems, saved }), listingDetails.show, (id) => { toggleBookmark(id); render(); });
 
   function strip(value) {
@@ -9605,6 +10132,8 @@ function fetchAppApi(path, options) {
     if (activeScreen === "plan") renderPlan();
     if (activeScreen === "evening") renderEvening();
     if (activeScreen === "nearby") renderNearby();
+    if (activeScreen === "afterwork") renderAfterWork(now);
+    renderIdeas(activeScreen, now);
   }
 
   function loadScreen() {
@@ -9855,6 +10384,7 @@ function fetchAppApi(path, options) {
   setInterval(() => {
     if (!document.hidden && scheduleSignature(new Date()) !== scheduleKey) render();
     else if (!document.hidden && activeScreen === "home") renderHomeIdeas(new Date());
+    else if (!document.hidden && ["duo", "afterwork", "deals"].includes(activeScreen)) render();
     else if (!document.hidden && activeScreen === "evening") renderEvening();
     else if (!document.hidden && activeScreen === "afisha" && state.category === "cinema" && !state.savedOnly) renderCinema(new Date());
   }, 60_000);
@@ -9863,7 +10393,7 @@ function fetchAppApi(path, options) {
   }, 10 * 60_000);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
-    if (activeScreen === "home" || scheduleSignature(new Date()) !== scheduleKey) render();
+    if (["home", "duo", "afterwork", "deals"].includes(activeScreen) || scheduleSignature(new Date()) !== scheduleKey) render();
     loadScreen();
   });
 

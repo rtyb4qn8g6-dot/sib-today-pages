@@ -14,11 +14,11 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=6f5a6d68e074">
+  <link rel="stylesheet" href="./styles-v27.css?v=0abed1d588c9">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=1d4a5af7eb3d" defer></script>
+  <script src="./app-v27.js?v=35f5a1ce6690" defer></script>
   <script>
     // Taps do not draw a keyboard focus ring, including when a dialog restores focus.
     document.addEventListener("pointerdown", () => {
@@ -85,6 +85,12 @@
         <a href="./?day=week&amp;category=family#afisha">С детьми</a>
         <a href="./?day=weekend#afisha">Выходные</a>
       </nav>
+      <nav class="idea-nav" aria-label="Идеи для вечера">
+        <a href="./#duo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 5.8a5.1 5.1 0 0 0-7.3 0L12 7l-1.2-1.2a5.1 5.1 0 0 0-7.3 7.3L12 21l8.5-7.9a5.1 5.1 0 0 0 0-7.3Z"/></svg><strong>Вечер на двоих</strong><span>Билеты и еда до 3 000 ₽</span></a>
+        <a href="./#afterwork"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM12 7v5l3 2"/></svg><strong>После работы</strong><span>Куда успею пешком</span></a>
+        <a href="./#locals"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg><strong>Куда ходят местные</strong><span>Выбор редакции</span></a>
+        <a href="./#deals"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M10 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg><strong>Станет дешевле</strong><span>Скидки по времени</span></a>
+      </nav>
       <section class="home-ideas" aria-labelledby="home-ideas-title">
         <div class="home-ideas-heading">
           <h2 id="home-ideas-title">Ближайшие события</h2>
@@ -126,11 +132,55 @@
       <noscript><p class="notice">Включи JavaScript, чтобы открыть разделы.</p></noscript>
     </section>
 
+    <section id="duo" data-screen hidden class="section ideas-section" aria-labelledby="duo-title">
+      <header class="ideas-intro">
+        <h2 id="duo-title">Вечер на двоих до 3 000 ₽</h2>
+        <p>Событие с 17:00 и кафе или бар неподалёку.</p>
+        <p class="idea-note">В сумме учтены два билета по минимальной цене и два средних чека. Время прихода примерное.</p>
+      </header>
+      <div class="idea-filters" id="duo-dates" role="group" aria-label="Дата вечера"></div>
+      <p class="idea-note" id="duo-status" role="status"></p>
+      <div class="idea-grid" id="duo-list"></div>
+      <button class="idea-action" type="button" id="duo-more" hidden>Ещё варианты</button>
+      <a class="idea-cross" href="./#evening">Собрать свой вечер →</a>
+    </section>
+
+    <section id="afterwork" data-screen hidden class="section ideas-section" aria-labelledby="afterwork-title">
+      <header class="ideas-intro">
+        <h2 id="afterwork-title">Успею после работы</h2>
+        <p>Выбери, когда и откуда выходишь. Покажем, до каких событий успеешь дойти пешком.</p>
+      </header>
+      <div class="after-work" id="afterwork-content"></div>
+    </section>
+
+    <section id="locals" data-screen hidden class="section ideas-section" aria-labelledby="locals-title">
+      <header class="ideas-intro">
+        <h2 id="locals-title">Куда ходят местные</h2>
+        <p>Выбор редакции. От вьетнамского кафе за рынком до лыжной трассы с завтраком по соседству.</p>
+      </header>
+      <label class="idea-area"><span>Район или ориентир</span>
+        <select id="local-area" aria-label="Район или ориентир"><option value="">Весь Новосибирск</option></select>
+      </label>
+      <div class="idea-grid" id="local-list"></div>
+    </section>
+
+    <section id="deals" data-screen hidden class="section ideas-section" aria-labelledby="deals-title">
+      <header class="ideas-intro">
+        <h2 id="deals-title">Станет дешевле</h2>
+        <p>Когда идти за скидкой в Новосибирске. Перед заказом уточни, какие блюда ещё остались.</p>
+      </header>
+      <div class="idea-filters" id="deal-time" role="group" aria-label="Когда действует скидка"></div>
+      <p class="idea-note" id="deal-status" role="status"></p>
+      <div class="idea-grid" id="deal-list"></div>
+      <a class="idea-cross" href="./#food">Все заведения →</a>
+    </section>
+
     <section id="evening" data-screen hidden class="section evening-section" aria-labelledby="evening-title">
       <header class="evening-header">
         <h2 id="evening-title">Собрать вечер</h2>
         <p>Событие, место после и пеший маршрут.</p>
       </header>
+      <a class="idea-cross" href="./#duo">Готовые планы на двоих до 3 000 ₽ →</a>
       <form id="evening-form" class="evening-form">
         <div class="evening-presets" role="group" aria-label="Быстрый выбор времени">
           <button type="button" data-evening-preset="now" aria-pressed="false">Сейчас</button>
@@ -241,6 +291,7 @@
           <div>
             <h2 id="food-title">Где поесть</h2>
             <p>Рестораны, столовые, пиццерии, кофейни и бары Новосибирска и области.</p>
+            <a class="idea-cross" href="./#deals">Где скоро скидки →</a>
           </div>
           <label class="search food-search"><span aria-hidden="true" class="search-icon"></span><input type="search" id="food-search" aria-label="Поиск по заведениям" placeholder="Название, адрес или кухня" autocomplete="off"></label>
         </div>
@@ -498,6 +549,13 @@
       <div class="menu-quick">
         <a href="./#evening">Собрать вечер</a>
         <a href="./#nearby">Рядом сейчас</a>
+      </div>
+      <h3>Идеи для вечера</h3>
+      <div class="menu-grid">
+        <a href="./#duo">Вдвоём до 3 000 ₽</a>
+        <a href="./#afterwork">Успею после работы</a>
+        <a href="./#locals">Куда ходят местные</a>
+        <a href="./#deals">Станет дешевле</a>
       </div>
       <h3>Афиша</h3>
       <div class="menu-grid">
