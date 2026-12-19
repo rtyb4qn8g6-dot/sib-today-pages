@@ -74,6 +74,17 @@ jobs:
           writeFileSync('_site/events.json', JSON.stringify({ events, sources, updatedAt: feed.updatedAt }));
           console.log('Published event count:', events.length);
           NODE
+      - name: Publish the latest available cinema schedule
+        shell: bash
+        run: |
+          cp cinema.json _site/cinema.json
+          for url in https://sib-today.ru/cinema.json https://rtyb4qn8g6-dot.github.io/sib-today-pages/cinema.json; do
+            if curl -fsS --connect-timeout 5 --max-time 15 --max-filesize 5000000 -o "$RUNNER_TEMP/showtimes.json" "$url" &&
+              node -e 'const s = require(process.argv[1]); if (!Number.isFinite(Date.parse(s.updatedAt)) || !s.venues || !Object.values(s.venues).some(rows => Array.isArray(rows) && rows.some(r => Date.parse(r?.startsAt) > Date.now()))) process.exit(1)' "$RUNNER_TEMP/showtimes.json"; then
+              cp "$RUNNER_TEMP/showtimes.json" _site/cinema.json
+              break
+            fi
+          done
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
