@@ -5329,7 +5329,20 @@ function cityVisible(items, state) {
   });
 }
 
+function downloadMapDirectory() {
+  // Use the exact OSM extract bundled with the app, never the user's saved places.
+  const file = new Blob([JSON.stringify(OSM_FOOD_DATA)], { type: "application/octet-stream" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "osm-food.json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+}
+
 function installCityMap(getData, showDetails, toggleSaved) {
+  document.querySelector(".map-credit-download")?.addEventListener("click", downloadMapDirectory);
   const root = document.getElementById("map");
   const heading = document.getElementById("city-map-title");
   const description = document.getElementById("city-map-description");
@@ -5348,6 +5361,8 @@ function installCityMap(getData, showDetails, toggleSaved) {
   const region = document.getElementById("city-map-region");
   const rinkStatus = document.getElementById("city-rink-status");
   const budget = document.getElementById("city-map-budget");
+  const summary = document.getElementById("city-filter-summary");
+  const secondary = [region, tag, cuisine, barFormat, foodFormat, foodService, budget, rinkStatus];
   const mode = [...root.querySelectorAll("[data-city-view]")];
   const saved = document.getElementById("city-map-saved");
   const total = document.getElementById("city-map-count");
@@ -5357,6 +5372,16 @@ function installCityMap(getData, showDetails, toggleSaved) {
   const academy = document.getElementById("city-map-academy");
   const winterFilters = document.getElementById("city-map-winter-filters");
   const winterButtons = [...winterFilters.querySelectorAll("button[data-winter-tag]")];
+  const empty = node("div", "city-map-empty");
+  const emptyMessage = node("p", "notice");
+  const reset = node("button", "button neutral", "Сбросить фильтры");
+  reset.type = "button";
+  empty.append(emptyMessage, reset);
+  const fallback = node("p", "notice");
+  fallback.id = "city-map-fallback";
+  fallback.setAttribute("role", "status");
+  empty.hidden = fallback.hidden = true;
+  panel.before(empty, fallback);
   let restoreSwipes = false;
   function setExpanded(expanded) {
     panel.classList.toggle("city-map-expanded", expanded);
@@ -5408,9 +5433,11 @@ function installCityMap(getData, showDetails, toggleSaved) {
   });
   let map, markers;
   let active, visible = [], mapKey = "";
-  let view = "map";
+  const listDefault = params.get("placesSaved") === "1" || ["winter", "coworking", "cinema"].includes(asked) || params.has("city");
+  let view = params.get("view") === "map" ? "map" : params.get("view") === "list" || listDefault ? "list" : "map";
   let listLimit = 24;
   let profileScope;
+  let profileItems = [];
   const labels = new Intl.NumberFormat("ru-RU");
 
   function node(name, className, label) {
@@ -5436,6 +5463,8 @@ function installCityMap(getData, showDetails, toggleSaved) {
   else if (params.has("barFormat")) kind.value = "bars";
   const requestedRegion = params.get("region");
   if (locality.value === "nsk" && Object.hasOwn(cityRegions, requestedRegion)) region.value = requestedRegion;
+  if (Object.hasOwn(cityTags, params.get("tag"))) tag.value = params.get("tag");
+  if (kind.value === "winter" && Object.hasOwn(rinkStatusLabels, params.get("rinkStatus"))) rinkStatus.value = params.get("rinkStatus");
 
   function showSelection(item) {
     active = item.id;
@@ -5516,7 +5545,7 @@ function installCityMap(getData, showDetails, toggleSaved) {
   function initializeMap() {
     if (map || !window.L || panel.hidden) return;
     const focus = region.value === "academy" ? [54.845, 83.093] : [55.009, 82.952];
-    map = L.map(canvas, { scrollWheelZoom: false, touchZoom: true, minZoom: 6, maxZoom: 19, zoomSnap: 0.5 })
+    map = L.map(canvas, { scrollWheelZoom: false, touchZoom: true, minZoom: 4, maxZoom: 19, zoomSnap: 0.5 })
       .setView(focus, region.value === "academy" ? 13.5 : 11.5);
     map.on("click", () => { active = null; selected.hidden = true; });
     map.attributionControl.setPrefix(false);
@@ -5535,7 +5564,7 @@ function installCityMap(getData, showDetails, toggleSaved) {
     if (!map) return;
     const coords = visible.flatMap((item) => item.coords ? [item.coords] : []);
     if (coords.length === 1) map.setView(coords[0], 16);
-    else if (coords.length) map.fitBounds(coords, { padding: [24, 24], maxZoom: 15, animate: false });
+    else if (coords.length) map.fitBounds(coords, { paddingTopLeft: [34, 96], paddingBottomRight: [34, 42], maxZoom: 15, animate: false });
   }
 
   function drawMarkers() {
@@ -5545,17 +5574,38 @@ function installCityMap(getData, showDetails, toggleSaved) {
     if (mapKey === key) return;
     mapKey = key;
     markers.clearLayers();
-    const groups = new Map();
-    for (const item of visible.filter((entry) => entry.coords)) {
+    // Check neighbouring buckets too so two close markers never straddle a cell boundary.
+    const spacing = zoom < 14 ? 50 : 38;
+    const buckets = new Map();
+    const groups = [];
+    for (const item of visible) {
+      if (!item.coords) continue;
       const point = map.project(item.coords, zoom);
-      const cell = [Math.floor(point.x / 32), Math.floor(point.y / 32)].join(":");
-      if (!groups.has(cell)) groups.set(cell, []);
-      groups.get(cell).push(item);
+      const x = Math.floor(point.x / spacing), y = Math.floor(point.y / spacing);
+      let nearest, distance = spacing * spacing;
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          const bucket = buckets.get((x + dx) + ":" + (y + dy));
+          if (!bucket) continue;
+          for (const group of bucket) {
+            const d = (point.x - group.point.x) ** 2 + (point.y - group.point.y) ** 2;
+            if (d < distance) { nearest = group; distance = d; }
+          }
+        }
+      }
+      if (!nearest) {
+        nearest = { point, entries: [] };
+        groups.push(nearest);
+        const key = x + ":" + y;
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push(nearest);
+      }
+      nearest.entries.push(item);
     }
-    for (const group of groups.values()) {
+    for (const { entries: group } of groups) {
       const [first] = group;
       if (group.length > 1) {
-        const center = L.latLngBounds(group.map((item) => item.coords)).getCenter();
+        const center = first.coords;
         const count = node("span", "", String(group.length));
         count.setAttribute("aria-hidden", "true");
         const icon = L.divIcon({ className: "city-cluster", html: count, iconSize: [32, 32], iconAnchor: [16, 16] });
@@ -5585,7 +5635,6 @@ function installCityMap(getData, showDetails, toggleSaved) {
     winterFilters.hidden = kind.value !== "winter";
     rinkStatus.closest("label").hidden = kind.value !== "winter";
     region.closest("label").hidden = locality.value !== "nsk";
-    for (const button of winterButtons) button.setAttribute("aria-pressed", String(button.dataset.winterTag === tag.value));
     const data = getData();
     const scope = [locality.value, kind.value, region.value].join(":");
     if (profileScope !== scope) {
@@ -5593,25 +5642,51 @@ function installCityMap(getData, showDetails, toggleSaved) {
       profileScope = scope;
       const items = data.items.filter((item) => venueInMapLocality(item, locality.value, kind.value, region.value) && venueMatchesKind(item, kind.value) &&
         (!region.value || cityRegion(item) === region.value));
+      profileItems = items;
+      setVenueProfileOptions(tag, items, cityTags, (item, key) => item.tags?.includes(key), "Любые");
+      for (const button of winterButtons) {
+        button.disabled = Boolean(button.dataset.winterTag) && !items.some((item) => item.tags?.includes(button.dataset.winterTag));
+      }
       setVenueProfileOptions(cuisine, items, FOOD_CUISINES, venueMatchesCuisine, "Любая кухня", first ? params.get("cuisine") : cuisine.value);
       setVenueProfileOptions(barFormat, kind.value === "bars" ? items : [], BAR_FORMATS, venueMatchesBarFormat, "Любой формат", first ? params.get("barFormat") : barFormat.value);
       setVenueProfileOptions(foodFormat, items, FOOD_FORMATS, venueMatchesFoodFormat, "Любой формат", first ? params.get("format") : foodFormat.value);
       setVenueProfileOptions(foodService, items, FOOD_SERVICES, venueMatchesFoodService, "Любой способ", first ? params.get("service") : foodService.value);
-      deals.closest("label").hidden = !items.some(venueEveningOffer) && !deals.checked;
+      deals.closest("label").hidden = !items.some(venueEveningOffer);
+      if (deals.closest("label").hidden) deals.checked = false;
+    }
+    for (const button of winterButtons) button.setAttribute("aria-pressed", String(button.dataset.winterTag === tag.value));
+    // Keep an explicit dining budget even when this area has no published checks.
+    const dining = kind.value === "food" || foodCategories.includes(kind.value);
+    const canBudget = profileItems.some((item) => Number.isFinite(item.guestCheck ?? item.averageCheck));
+    budget.closest("label").hidden = !canBudget && !(dining && budget.value);
+    if (budget.closest("label").hidden && budget.value) {
+      budget.value = "";
+      refreshChoiceSelect(budget);
+    }
+    if (summary) {
+      const applied = secondary.filter((control) => control.value).length + Number(deals.checked);
+      summary.textContent = applied ? "Выбрано " + applied : "";
+      const details = summary.closest("details");
+      if (details) details.hidden = [...secondary, deals].every((control) => control.closest("label").hidden);
     }
     visible = cityVisible(data.items, { locality: locality.value, kind: kind.value, query: query.value, tag: tag.value, region: region.value,
       cuisine: cuisine.value, barFormat: barFormat.value, foodFormat: foodFormat.value, foodService: foodService.value,
       rinkStatus: rinkStatus.value, eveningOffers: deals.checked,
       budget: Number(budget.value), onlySaved: saved.getAttribute("aria-pressed") === "true", saved: data.saved });
     const count = visible.length;
-    document.getElementById("city-osm-credit").hidden = !visible.some((item) => item.osmFood);
     const word = new Intl.PluralRules("ru-RU").select(count);
     total.textContent = count + " " + ({ one: "место", few: "места", many: "мест", other: "мест" }[word]);
     const oldActive = visible.find((item) => item.id === active);
     if (oldActive) showSelection(oldActive);
     else { selected.hidden = true; selected.replaceChildren(); }
     list.replaceChildren(...visible.slice(0, listLimit).map((item) => spot(item)));
-    if (!count) list.append(node("p", "notice", "Под эти фильтры пока ничего не подходит."));
+    empty.hidden = count > 0;
+    if (!count) {
+      emptyMessage.textContent = saved.getAttribute("aria-pressed") === "true" && !data.saved.size
+        ? "Здесь появятся места, которые ты сохранишь."
+        : "Ничего не нашлось. Попробуй другое название или сбрось фильтры.";
+      reset.textContent = "Показать все места";
+    }
     if (count > listLimit) {
       const more = node("button", "button neutral", "Показать ещё");
       more.type = "button";
@@ -5623,26 +5698,74 @@ function installCityMap(getData, showDetails, toggleSaved) {
       });
       list.append(more);
     }
-    if (view === "map") map?.invalidateSize();
-    drawMarkers();
+    showResults();
+    syncFilters();
   }
 
-  function setView(next) {
-    view = next;
-    if (view !== "map" && panel.classList.contains("city-map-expanded")) setExpanded(false);
-    panel.hidden = view !== "map";
-    list.hidden = view !== "list";
-    for (const button of mode) button.setAttribute("aria-pressed", String(button.dataset.cityView === view));
-    if (view === "map") {
-      if (!window.L) { setView("list"); return; }
+  function updateListCredit() {
+    // Leaflet already displays its own credit on the map.
+    document.getElementById("city-osm-credit").hidden = list.hidden || !visible.some((item) => item.osmFood);
+  }
+
+  function showResults() {
+    const unavailable = !window.L?.map;
+    const mapped = visible.filter((item) => item.coords).length;
+    const noPoints = visible.length > 0 && !mapped;
+    const showList = view === "list" || unavailable || noPoints;
+    fallback.hidden = !visible.length || view === "list" || (!unavailable && !noPoints);
+    fallback.textContent = fallback.hidden ? "" : unavailable
+      ? "Карта не загрузилась. Показываем места списком."
+      : "Для этих мест пока нет точек на карте. Показываем их списком.";
+    if (!showList && mapped < visible.length) {
+      fallback.hidden = false;
+      fallback.textContent = "На карте " + mapped + " из " + visible.length + ". Остальные места есть в списке.";
+    }
+    if ((showList || !visible.length) && panel.classList.contains("city-map-expanded")) setExpanded(false);
+    panel.hidden = showList || !visible.length;
+    list.hidden = !showList || !visible.length;
+    updateListCredit();
+    for (const button of mode) {
+      button.setAttribute("aria-pressed", String(button.dataset.cityView === (showList ? "list" : "map")));
+      button.disabled = button.dataset.cityView === "map" && (unavailable || noPoints);
+    }
+    if (!panel.hidden) {
+      const firstView = !map;
       initializeMap();
       map?.invalidateSize();
       drawMarkers();
+      if (firstView && (region.value || kind.value || query.value || locality.value && locality.value !== "nsk")) fitMarkers();
     }
   }
 
-  const shareableFilters = [locality, region, kind, cuisine, barFormat, foodFormat, foodService, deals, budget];
-  for (const control of [...shareableFilters, tag, query, rinkStatus]) control.addEventListener(control === query ? "input" : "change", () => {
+  function syncFilters() {
+    const url = new URL(location.href);
+    for (const [key, value] of Object.entries({
+      city: locality.value || "all", places: kind.value, region: region.value, tag: tag.value, cuisine: cuisine.value,
+      barFormat: barFormat.value, format: foodFormat.value, service: foodService.value, deals: deals.checked ? "evening" : "",
+      budget: budget.value, rinkStatus: rinkStatus.value, q: query.value.trim(), view,
+      placesSaved: saved.getAttribute("aria-pressed") === "true" ? "1" : ""
+    })) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
+  }
+
+  reset.addEventListener("click", () => {
+    query.value = "";
+    deals.checked = false;
+    saved.setAttribute("aria-pressed", "false");
+    for (const select of [kind, ...secondary]) {
+      select.value = "";
+      refreshChoiceSelect(select);
+    }
+    listLimit = 24;
+    update();
+    if (!panel.hidden) fitMarkers();
+    total.tabIndex = -1;
+    total.focus({ preventScroll: true });
+  });
+  for (const control of [locality, kind, ...secondary, deals, query]) control.addEventListener(control === query ? "input" : "change", () => {
     if (control === kind && kind.value !== "winter" && Object.hasOwn(winterFormats, tag.value)) {
       tag.value = "";
       refreshChoiceSelect(tag);
@@ -5657,18 +5780,7 @@ function installCityMap(getData, showDetails, toggleSaved) {
     }
     listLimit = 24;
     update();
-    if (shareableFilters.includes(control)) {
-      const url = new URL(location.href);
-      url.searchParams.set("city", locality.value || "all");
-      for (const [key, value] of Object.entries({ region: region.value, places: kind.value, cuisine: cuisine.value,
-        barFormat: barFormat.value, format: foodFormat.value, service: foodService.value, deals: deals.checked ? "evening" : "",
-        budget: budget.value })) {
-        if (value) url.searchParams.set(key, value);
-        else url.searchParams.delete(key);
-      }
-      history.replaceState(history.state, "", url);
-    }
-    if (view === "map") fitMarkers();
+    if (!panel.hidden) fitMarkers();
   });
   for (const button of winterButtons) button.addEventListener("click", () => {
     tag.value = button.dataset.winterTag;
@@ -5677,25 +5789,17 @@ function installCityMap(getData, showDetails, toggleSaved) {
   });
   saved.addEventListener("click", () => {
     saved.setAttribute("aria-pressed", String(saved.getAttribute("aria-pressed") !== "true"));
+    listLimit = 24;
     update();
+    if (!panel.hidden) fitMarkers();
   });
   for (const button of mode) button.addEventListener("click", () => {
-    setView(button.dataset.cityView);
-    if (view === "map" && (["winter", "cinema"].includes(kind.value) || locality.value !== "nsk" || region.value)) fitMarkers();
+    view = button.dataset.cityView;
+    showResults();
+    syncFilters();
+    if (!panel.hidden) fitMarkers();
   });
   fit.addEventListener("click", fitMarkers);
-  if (params.get("view") !== "map" && (params.get("placesSaved") === "1" || ["winter", "coworking", "cinema"].includes(asked) || requestedCity)) setView("list");
-  else if (window.L) {
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      if (view === "map") {
-        setView("map");
-        if (region.value || params.get("view") === "map") fitMarkers();
-      }
-      observer.disconnect();
-    });
-    observer.observe(panel);
-  } else setView("list");
   return update;
 }
 
@@ -7902,6 +8006,12 @@ function cinemaDay(date) {
 function cinemaWindow(now, range) {
   const midnight = Date.parse(cinemaDay(now) + "T00:00:00+07:00");
   const day = 86_400_000;
+  if (range === "tonight") return [midnight + 17 * 3_600_000, midnight + day];
+  if (range === "weekend") {
+    const weekday = new Date(midnight + 7 * 3_600_000).getUTCDay();
+    const saturday = midnight + (weekday === 0 ? -1 : 6 - weekday) * day;
+    return [Math.max(midnight, saturday), saturday + 2 * day];
+  }
   const from = midnight + (range === "tomorrow" ? day : 0);
   return [from, from + day * (range === "week" ? 7 : 1)];
 }
@@ -7955,12 +8065,27 @@ function loadCinemaSchedule() {
   return cinemaRequest;
 }
 
-function cinemaSessions(feed, id, range, now) {
+function cinemaSessions(feed, id, range, now, budget = null) {
   const [from, until] = cinemaWindow(now, range);
   return (feed?.get(id) || []).filter((item) => {
     const starts = Date.parse(item.startsAt);
-    return starts >= from && starts < until;
-  });
+    return starts > now.getTime() && starts >= from && starts < until &&
+      (budget === null || (Number.isFinite(item.price) && item.price >= 0 && item.price <= budget));
+  }).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+}
+
+function cinemaNextShowing(session, now) {
+  const starts = new Date(session.startsAt);
+  const day = cinemaDay(starts) === cinemaDay(now) ? "Сегодня" : cinemaDayLabel.format(starts);
+  const price = Number.isFinite(session.price) ? "от " + cinemaPrice.format(session.price) + " ₽" : "Билеты";
+  const link = cinemaExternalLink("", session.bookingUrl);
+  link.className = "cinema-next";
+  const time = cinemaNode("time", "", day + " · " + cinemaClock.format(starts));
+  time.dateTime = session.startsAt;
+  link.append(time, cinemaNode("strong", "", session.title), cinemaNode("span", "", price + " ↗"));
+  link.setAttribute("aria-label", "Билеты на фильм «" + session.title + "», " + time.textContent +
+    (Number.isFinite(session.price) ? ", " + price : ""));
+  return link;
 }
 
 function cinemaProgram(sessions, now) {
@@ -8531,6 +8656,18 @@ function fetchAppApi(path, options) {
   const placeGrid = get("place-grid");
   const rangeButtons = [...document.querySelectorAll("#view-controls [data-range], .afisha-refine [data-range]")];
   const categoryButtons = [...get("category-controls").querySelectorAll("[data-category]")];
+  const categoryGroup = get("category-controls");
+  const categoryMore = get("category-more");
+  function showCategories(expanded) {
+    categoryGroup.classList.toggle("expanded", expanded);
+    categoryMore.setAttribute("aria-expanded", String(expanded));
+    categoryMore.textContent = expanded ? "Свернуть" : "Ещё";
+  }
+  categoryMore.addEventListener("click", () => {
+    const opening = categoryMore.getAttribute("aria-expanded") !== "true";
+    showCategories(opening);
+    if (opening) categoryButtons[5].focus({ preventScroll: true });
+  });
   const search = get("search");
   const savedToggle = get("saved-toggle");
   const foodGrid = get("food-grid");
@@ -8714,7 +8851,7 @@ function fetchAppApi(path, options) {
     if (activeScreen === "map") {
       destination = new URLSearchParams(location.search).get("places") === "winter"
         ? "?places=winter&city=all#map"
-        : "?city=all#map";
+        : "?city=all&view=map#map";
     }
     const current = menuDestinations.find((item) => item.destination === destination) ||
       menuDestinations.find((item) => item.destination === screen);
@@ -8742,14 +8879,32 @@ function fetchAppApi(path, options) {
           event.clientY < bounds.top || event.clientY > bounds.bottom) appMenu.close();
     }
   });
-  appMenu?.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse") return;
-    const item = event.target.closest("nav a, nav button");
-    if (!item) return;
-    const bounds = item.getBoundingClientRect();
-    item.style.setProperty("--glow-x", (event.clientX - bounds.left) + "px");
-    item.style.setProperty("--glow-y", (event.clientY - bounds.top) + "px");
-  });
+  const currentBundle = document.querySelector('script[src*="app-v27.js"]')?.getAttribute("src");
+  const currentStyle = document.querySelector('link[href*="styles-v27.css"]')?.getAttribute("href");
+  let nextUpdateCheck = Date.now() + 10 * 60_000;
+  async function checkForUpdate() {
+    if (!staticEventFeed() || !currentBundle || document.hidden || Date.now() < nextUpdateCheck) return;
+    nextUpdateCheck = Date.now() + 10 * 60_000;
+    try {
+      const response = await fetch(new URL("./index.html", document.baseURI), { cache: "no-store" });
+      if (!response.ok) return;
+      const html = await response.text();
+      const style = html.match(/href="(\.\/styles-v27\.css\?v=[a-f0-9]{12})"/)?.[1];
+      const bundle = html.match(/<script src="(\.\/app-v27\.js\?v=[a-f0-9]{12})"/)?.[1];
+      if (!bundle || (bundle === currentBundle && (!style || style === currentStyle)) || get("refresh-version")) return;
+      const button = create("button", "button neutral", "Обновить приложение");
+      button.id = "refresh-version";
+      button.type = "button";
+      button.addEventListener("click", () => {
+        const url = new URL(location.href);
+        url.searchParams.set("v", (bundle === currentBundle ? style : bundle).split("=")[1]);
+        location.replace(url.href);
+      });
+      appMenu.querySelector(".menu-extra").append(button);
+    } catch { /* The current page continues to work offline. */ }
+  }
+  document.addEventListener("visibilitychange", checkForUpdate);
+  appMenu.addEventListener("toggle", checkForUpdate);
   const requestedCategory = queryParams.get("category");
   const requestedGenre = queryParams.get("genre");
   if (Object.hasOwn(CONCERT_GENRES, requestedGenre)) genreSelect.value = requestedGenre;
@@ -8762,7 +8917,7 @@ function fetchAppApi(path, options) {
   const requestedFoodSearch = location.hash === "#food" ? (queryParams.get("q") || "").trim() : "";
   foodSearch.value = requestedFoodSearch;
   const state = {
-    freeOnly: queryParams.get("free") === "1",
+    freeOnly: requestedCategory !== "cinema" && queryParams.get("free") === "1",
     range: Object.hasOwn(rangeLabels, askedRange) ? askedRange : "today",
     category: Object.hasOwn(categories, requestedCategory) ? requestedCategory : "all", search: "", savedOnly: queryParams.get("saved") === "1",
     foodCategory: foodButtons.some((button) => button.dataset.food === requestedFoodKind) ? requestedFoodKind : (queryParams.has("barFormat") ? "bars" : "all"),
@@ -8793,6 +8948,19 @@ function fetchAppApi(path, options) {
     cinemaVenueSelect.append(option);
   }
   cinemaVenueSelect.addEventListener("change", render);
+  let cinemaBudget = false;
+  const cinemaBudgetButton = get("cinema-budget");
+  cinemaBudgetButton.addEventListener("click", () => {
+    cinemaBudget = !cinemaBudget;
+    render();
+  });
+  get("cinema-clear").addEventListener("click", () => {
+    cinemaBudget = false;
+    state.range = "today";
+    state.search = search.value = cinemaVenueSelect.value = "";
+    refreshChoiceSelect(cinemaVenueSelect);
+    render();
+  });
   let cinemaRenderVersion = 0;
   let cinemaRenderedFeed, cinemaRenderedKey;
 
@@ -9310,41 +9478,53 @@ function fetchAppApi(path, options) {
     const version = ++cinemaRenderVersion;
     const grid = get("cinema-grid");
     const status = get("cinema-status");
-    if (!grid.childElementCount) status.textContent = "Проверяем расписание кинотеатров…";
+    if (!grid.childElementCount && !cinemaRenderedKey) status.textContent = "Проверяем расписание кинотеатров…";
     const feed = await loadCinemaSchedule();
     if (version !== cinemaRenderVersion || activeScreen !== "afisha" || state.category !== "cinema" || state.savedOnly) return;
     const query = strip(state.search);
     const selected = cinemaVenueSelect.value;
-    const key = JSON.stringify([state.range, query, selected, Math.floor(now.getTime() / 60_000)]);
+    const key = JSON.stringify([state.range, query, selected, cinemaBudget, Math.floor(now.getTime() / 60_000)]);
     if (cinemaRenderedFeed === feed && cinemaRenderedKey === key) return;
     cinemaRenderedFeed = feed;
     cinemaRenderedKey = key;
     const openCards = new Set([...grid.querySelectorAll("details[open]")].map((detail) => detail.dataset.venue));
     const venues = cinemaVenues.filter((venue) => !selected || selected === venue.id).flatMap((venue) => {
-      const sessions = cinemaSessions(feed, venue.id, state.range, now);
+      const sessions = cinemaSessions(feed, venue.id, state.range, now, cinemaBudget ? 500 : null);
       const locality = cityLocalities[venueLocality(venue)];
       const venueMatches = strip([venue.title, locality, venue.address].join(" ")).includes(query);
       const shown = venueMatches ? sessions : sessions.filter((session) => strip(session.title).includes(query));
-      return venueMatches || shown.length ? [{ venue, locality, sessions: shown }] : [];
-    }).sort((a, b) => Number(Boolean(b.sessions.length)) - Number(Boolean(a.sessions.length)));
+      if (!shown.length && (cinemaBudget || !venueMatches)) return [];
+      return [{ venue, locality, sessions: shown, next: shown.length ? Date.parse(shown[0].startsAt) : Infinity }];
+    }).sort((a, b) => a.next === b.next ? a.venue.title.localeCompare(b.venue.title, "ru") : a.next - b.next);
     const venueWord = { one: "кинотеатр", few: "кинотеатра", many: "кинотеатров", other: "кинотеатра" };
-    status.textContent = venues.length
-      ? venues.length + " " + venueWord[plural.select(venues.length)] + " · время новосибирское"
-      : "Кинотеатры или фильмы по этому запросу не найдены.";
+    const sessionCount = venues.reduce((sum, item) => sum + item.sessions.length, 0);
+    const countLabel = venues.length + " " + venueWord[plural.select(venues.length)];
+    const sessionWord = { one: "сеанс", few: "сеанса", many: "сеансов", other: "сеанса" };
+    status.textContent = !feed ? "Расписание не загрузилось. Проверь сеансы на сайте кинотеатра." :
+      !venues.length ? (cinemaBudget ? "На эти даты нет сеансов с указанной ценой до 500 ₽." : "По этому запросу ничего не нашлось.") :
+      !sessionCount ? countLabel + " · На эти даты уточни сеансы у кинотеатра." :
+      countLabel + " · " + sessionCount + " " + sessionWord[plural.select(sessionCount)] + " · время новосибирское";
+    get("cinema-clear").hidden = Boolean(venues.length && sessionCount) || !(cinemaBudget || query || selected || state.range !== "today");
     grid.replaceChildren(...venues.map(({ venue, locality, sessions }) => {
       const card = create("article", "cinema-card");
       const actions = create("div", "cinema-card-actions");
-      actions.append(cardDetailLink(venue, listingDetails.show, "Карточка", "listing-link"));
+      actions.append(cardDetailLink(venue, listingDetails.show, "О кинотеатре", "listing-link"));
       actions.append(cinemaExternalLink(venue.cinemaSourceLabel || "Расписание и билеты", venue.link));
       card.append(create("h3", "", venue.title), create("p", "detail-muted", [locality, venue.address].filter(Boolean).join(" · ")));
       if (sessions.length) {
+        card.append(cinemaNextShowing(sessions[0], now));
         const program = create("details", "cinema-program");
         program.dataset.venue = venue.id;
-        program.open = Boolean(selected || query || openCards.has(venue.id));
-        program.append(create("summary", "", "Фильмы и сеансы"), cinemaProgram(sessions, now));
+        program.open = Boolean(openCards.has(venue.id) || ((selected || query) && venues.length === 1));
+        program.append(create("summary", "", "Фильмы и сеансы · " + sessions.length));
+        const fill = () => {
+          if (program.open && program.childElementCount === 1) program.append(cinemaProgram(sessions, now));
+        };
+        fill();
+        program.addEventListener("toggle", fill);
         card.append(program);
       } else {
-        card.append(create("p", "detail-muted", "Сеансы на выбранные даты уточняй у площадки."));
+        card.append(create("p", "detail-muted cinema-unlisted", "Расписание на сайте площадки"));
       }
       card.append(actions);
       return card;
@@ -9376,6 +9556,10 @@ function fetchAppApi(path, options) {
       state.category === "all" ? "Афиша" : state.category === "stage" ? "Театры" : categoryLabel || "Афиша";
     get("saved-places-link").hidden = !state.savedOnly;
     const showCinema = !state.savedOnly && state.category === "cinema";
+    get("afisha-free").hidden = showCinema;
+    cinemaBudgetButton.hidden = !showCinema;
+    cinemaBudgetButton.setAttribute("aria-pressed", String(cinemaBudget));
+    categoryGroup.classList.toggle("secondary-active", categoryButtons.slice(5).some((b) => b.dataset.category === state.category));
     get("afisha-cinema").hidden = !showCinema;
     get("afisha-schedule-info").hidden = showCinema;
     search.placeholder = showCinema ? "Фильм или кинотеатр" : "Событие или площадка";
@@ -9448,21 +9632,17 @@ function fetchAppApi(path, options) {
   get("afisha-free").addEventListener("click", () => {
     state.freeOnly = !state.freeOnly;
     state.savedOnly = false;
-    if (state.category === "cinema") state.category = "all";
     render();
   });
   rangeButtons.forEach((button) => button.addEventListener("click", () => {
     state.range = button.dataset.range;
-    if (state.category === "cinema" && ["tonight", "weekend"].includes(state.range)) state.category = "all";
     state.savedOnly = false;
     render();
   }));
   categoryButtons.forEach((button) => button.addEventListener("click", () => {
     state.category = button.dataset.category;
-    if (state.category === "cinema") {
-      state.freeOnly = false;
-      if (["tonight", "weekend"].includes(state.range)) state.range = "today";
-    }
+    if (state.category === "cinema") state.freeOnly = false;
+    showCategories(false);
     if (state.category === "sports" && state.range === "today") state.range = "week";
     if (state.category === "workshops" && state.range === "today") {
       const now = new Date();
@@ -9549,6 +9729,7 @@ function fetchAppApi(path, options) {
     foodLimit = 12;
     renderFood();
   });
+  get("food-empty-reset").addEventListener("click", () => foodReset.click());
   foodReset?.addEventListener("click", () => {
     state.foodCategory = "all";
     state.foodSearch = "";
@@ -9699,7 +9880,7 @@ function fetchAppApi(path, options) {
   }
 
   updateFoodFilters();
-  for (const select of document.querySelectorAll("select")) enhanceChoiceSelect(select);
+  for (const select of document.querySelectorAll("select:not([data-native-select])")) enhanceChoiceSelect(select);
   render();
   savedSync.start();
   loadGuestChecks();

@@ -14,11 +14,11 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=7052ccce59fb">
+  <link rel="stylesheet" href="./styles-v27.css?v=6f5a6d68e074">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=e16f97fb363a" defer></script>
+  <script src="./app-v27.js?v=e93031ff394c" defer></script>
   <script>
     // Taps do not draw a keyboard focus ring, including when a dialog restores focus.
     document.addEventListener("pointerdown", () => {
@@ -58,7 +58,7 @@
       <nav class="desktop-nav" aria-label="Основные разделы">
         <a href="./#afisha" data-tab="afisha">Афиша</a>
         <a href="./#food" data-tab="food">Где поесть</a>
-        <a href="./?city=all#map" data-tab="map">Карта</a>
+        <a href="./?city=all&amp;view=map#map" data-tab="map">Карта</a>
         <a href="./#evening" data-tab="evening">Собрать вечер</a>
       </nav>
       <button class="menu-toggle" id="menu-open" type="button" aria-haspopup="dialog" aria-controls="app-menu">
@@ -113,7 +113,7 @@
           <a href="./?places=coworking&amp;city=all#map">
             <strong>Коворкинги</strong><span>Библиотеки и рабочие пространства</span>
           </a>
-          <a href="./?city=all#map">
+          <a href="./?city=all&amp;view=map#map">
             <strong>Карта мест</strong><span>Новосибирск и область</span>
           </a>
         </div>
@@ -242,7 +242,7 @@
             <h2 id="food-title">Где поесть</h2>
             <p>Рестораны, столовые, пиццерии, кофейни и бары Новосибирска и области.</p>
           </div>
-          <label class="search food-search"><span aria-hidden="true">⌕</span><input type="search" id="food-search" aria-label="Поиск по заведениям" placeholder="Название, адрес или кухня" autocomplete="off"></label>
+          <label class="search food-search"><span aria-hidden="true" class="search-icon"></span><input type="search" id="food-search" aria-label="Поиск по заведениям" placeholder="Название, адрес или кухня" autocomplete="off"></label>
         </div>
         <div class="types food-types" id="food-controls" role="group" aria-label="Тип заведения и подборки">
           <button type="button" data-food="all" aria-pressed="true">Все места</button>
@@ -268,13 +268,15 @@
         </details>
         <div class="venue-pagination"><p id="food-count" class="results-meta" role="status"></p><a id="food-open-map" class="listing-link" href="./#map" hidden>На карте</a></div>
         <p id="food-budget-note" class="results-meta" hidden>Средний чек на человека по данным заведения или гостей. Места без данных о цене скрыты.</p>
-        <p id="food-osm-credit" class="results-meta" hidden>
-          <a class="listing-link" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> ·
-          <a class="listing-link" href="https://raw.githubusercontent.com/rtyb4qn8g6-dot/sib-today-pages/main/osm-food.json">Открытые данные (ODbL)</a>
+        <p id="food-osm-credit" class="results-meta map-credit" hidden>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
         </p>
         <div class="food-grid" id="food-grid" aria-label="Заведения Новосибирской области"></div>
         <div class="venue-pagination"><button class="button neutral" id="food-more" type="button" hidden>Ещё места</button></div>
-        <p id="food-empty" class="results-meta" hidden>Под эти фильтры ничего не нашлось. Выбери другую кухню, формат или сбрось фильтры.</p>
+        <div id="food-empty" class="empty" hidden>
+          <p>Таких мест пока нет. Попробуй другую кухню или убери часть фильтров.</p>
+          <button type="button" class="button neutral" id="food-empty-reset">Сбросить фильтры</button>
+        </div>
         <div id="food-external-links" class="venue-pagination" aria-label="Поиск на внешних картах">
           <a class="listing-link" data-map-provider="gis" href="https://2gis.ru/novosibirsk" target="_blank" rel="noopener noreferrer">Искать в 2ГИС ↗</a>
           <a class="listing-link" data-map-provider="yandex" href="https://yandex.ru/maps/65/novosibirsk/" target="_blank" rel="noopener noreferrer">Искать в Яндекс Картах ↗</a>
@@ -285,7 +287,7 @@
     <section id="wellness" data-screen hidden class="section wellness-section" aria-labelledby="wellness-title">
       <div class="section-head">
         <div><h2 id="wellness-title">Где отдохнуть</h2><p>Спа, термы, бани и бассейны.</p></div>
-        <a class="listing-link" href="./?places=wellness#map">Все точки на карте ↗</a>
+        <a class="listing-link" href="./?places=wellness&amp;view=map#map">Все точки на карте ↗</a>
       </div>
       <div class="types" id="wellness-controls" role="group" aria-label="Вид отдыха">
         <button type="button" data-wellness="" aria-pressed="true">Все места</button>
@@ -301,23 +303,25 @@
       <div class="section-head">
         <div>
           <h2 id="afisha-title">Афиша</h2>
-          <p>Даты из афиш организаторов. Наличие билетов уточняй у площадки.</p>
         </div>
-        <button class="button neutral saved-toggle" id="saved-toggle" type="button" aria-pressed="false"><span aria-hidden="true">☆</span> Сохранённое</button>
+        <button class="button neutral saved-toggle" id="saved-toggle" type="button" aria-label="Сохранённое" aria-pressed="false"><span aria-hidden="true">☆</span> Сохранённое</button>
       </div>
       <a id="saved-places-link" class="listing-link" href="./?placesSaved=1#map" hidden>Сохранённые места</a>
-      <div class="filter-bar">
-        <div class="date-control" id="view-controls" role="group" aria-label="Дата события">
-          <button type="button" data-range="today" aria-pressed="true">Сегодня</button>
-          <button type="button" data-range="tomorrow" aria-pressed="false">Завтра</button>
-          <button type="button" data-range="week" aria-pressed="false" aria-label="Ближайшие 7 дней"><span class="range-week-full">Ближайшие </span>7 дней</button>
+      <div class="afisha-toolbar">
+        <div class="filter-bar">
+          <div class="date-control" id="view-controls" role="group" aria-label="Дата события">
+            <button type="button" data-range="today" aria-pressed="true">Сегодня</button>
+            <button type="button" data-range="tomorrow" aria-pressed="false">Завтра</button>
+            <button type="button" data-range="week" aria-pressed="false" aria-label="Ближайшие 7 дней"><span class="range-week-full">Ближайшие </span>7 дней</button>
+          </div>
+          <label class="search"><span aria-hidden="true" class="search-icon"></span><input type="search" id="search" aria-label="Поиск по афише" placeholder="Событие или площадка" autocomplete="off"></label>
         </div>
-        <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Поиск по афише" placeholder="Событие или площадка" autocomplete="off"></label>
-      </div>
-      <div class="afisha-quick afisha-refine" role="group" aria-label="Быстрые фильтры">
-        <button type="button" class="button neutral" data-range="tonight" aria-pressed="false">Сегодня вечером</button>
-        <button type="button" class="button neutral" data-range="weekend" aria-pressed="false">На выходных</button>
-        <button type="button" class="button neutral" id="afisha-free" aria-pressed="false">Бесплатно</button>
+        <div class="afisha-quick afisha-refine" role="group" aria-label="Быстрые фильтры">
+          <button type="button" class="button neutral" data-range="tonight" aria-pressed="false">Вечером</button>
+          <button type="button" class="button neutral" data-range="weekend" aria-pressed="false">Выходные</button>
+          <button type="button" class="button neutral" id="afisha-free" aria-pressed="false">Бесплатно</button>
+          <button type="button" class="button neutral" id="cinema-budget" aria-pressed="false" hidden>До 500 ₽</button>
+        </div>
       </div>
       <div class="types" id="category-controls" role="group" aria-label="Категория">
         <button type="button" data-category="all" aria-pressed="true">Всё</button>
@@ -331,11 +335,12 @@
         <button type="button" data-category="excursions" aria-pressed="false">Экскурсии</button>
         <button type="button" data-category="workshops" aria-pressed="false">Мастер-классы</button>
         <button type="button" data-category="family" aria-pressed="false">С детьми</button>
-        <button type="button" data-category="other" aria-pressed="false">Ещё</button>
+        <button type="button" data-category="other" aria-pressed="false">Другое</button>
+        <button type="button" id="category-more" aria-expanded="false" aria-controls="category-controls">Ещё</button>
       </div>
       <div id="theatre-controls" class="concert-controls theatre-controls" hidden>
         <label>Театр<select id="theatre-venue"><option value="">Все театры</option></select></label>
-        <a class="listing-link" href="./?places=theatre#map">Театры на карте ↗</a>
+        <a class="listing-link" href="./?places=theatre&amp;view=map#map">На карте ↗</a>
       </div>
       <div id="concert-controls" class="concert-controls" hidden>
         <label>Жанр<select id="concert-genre" aria-label="Жанр концерта"><option value="">Все жанры</option></select></label>
@@ -347,9 +352,10 @@
       <section id="afisha-cinema" class="afisha-cinema" aria-label="Киносеансы и кинотеатры" hidden>
         <div class="concert-controls cinema-controls">
           <label>Кинотеатр<select id="cinema-venue"><option value="">Все кинотеатры</option></select></label>
-          <a class="listing-link" href="./?places=cinema&amp;city=all#map">На карте ↗</a>
+          <a class="listing-link" href="./?places=cinema&amp;city=all&amp;view=map#map">На карте ↗</a>
         </div>
         <p id="cinema-status" class="results-meta" role="status"></p>
+        <button type="button" class="button neutral" id="cinema-clear" hidden>Сбросить фильтры кино</button>
         <div id="cinema-grid" class="cinema-grid"></div>
       </section>
       <div class="schedule-info" id="afisha-schedule-info">
@@ -374,10 +380,10 @@
     <section id="map" data-screen hidden class="section city-map-section" aria-labelledby="city-map-title">
       <div class="section-head">
         <div><h2 id="city-map-title">Карта мест</h2><p id="city-map-description">Кафе, бары и отдых в Новосибирске и области.</p></div>
-        <a class="listing-link" href="https://2gis.ru/novosibirsk" target="_blank" rel="noopener noreferrer">Открыть город в 2ГИС ↗</a>
+        <a class="listing-link" href="https://2gis.ru/novosibirsk" target="_blank" rel="noopener noreferrer">В 2ГИС ↗</a>
       </div>
       <div class="city-map-controls">
-        <label class="search city-search"><span aria-hidden="true">⌕</span><input id="city-map-search" type="search" aria-label="Поиск по местам" placeholder="Место, город, адрес или кухня"></label>
+        <label class="search city-search"><span aria-hidden="true" class="search-icon"></span><input id="city-map-search" type="search" aria-label="Поиск по местам" placeholder="Место, город, адрес или кухня"></label>
         <div class="types" id="city-map-winter-filters" role="group" aria-label="Виды зимнего отдыха" hidden>
           <button type="button" data-winter-tag="" aria-pressed="true">Все</button>
           <button type="button" data-winter-tag="indoor-ice" aria-pressed="false">Крытые катки</button>
@@ -385,20 +391,25 @@
           <button type="button" data-winter-tag="cross-country" aria-pressed="false">Лыжные базы</button>
           <button type="button" data-winter-tag="downhill-ski" aria-pressed="false">Горные лыжи</button>
         </div>
-        <div class="city-map-filters">
+        <div class="city-map-filters city-map-primary">
           <label>Город или посёлок<select id="city-map-locality"><option value="">Вся область</option></select></label>
           <label>Тип места<select id="city-map-kind"><option value="">Все места</option></select></label>
-          <label>Атмосфера и формат<select id="city-map-tag"><option value="">Любые</option></select></label>
-          <label hidden>Кухня<select id="city-map-cuisine"></select></label>
-          <label hidden>Формат заведения<select id="city-map-food-format"></select></label>
-          <label hidden>Как поесть<select id="city-map-food-service"></select></label>
-          <label hidden>Формат бара<select id="city-map-bar-format"></select></label>
-          <label>Часть города<select id="city-map-region"><option value="">Весь город</option></select></label>
-          <label>Чек на человека<select id="city-map-budget"><option value="">Любой</option><option value="1000">До 1 000 ₽</option><option value="2000">До 2 000 ₽</option><option value="3500">До 3 500 ₽</option></select></label>
-          <label hidden>Состояние катка<select id="city-rink-status"><option value="">Любое</option></select></label>
         </div>
+        <details class="directory-filters" id="city-directory-filters">
+          <summary>Ещё фильтры <span id="city-filter-summary"></span></summary>
+          <div class="city-map-filters city-map-extra">
+            <label>Атмосфера и формат<select id="city-map-tag"><option value="">Любые</option></select></label>
+            <label hidden>Кухня<select id="city-map-cuisine"></select></label>
+            <label hidden>Формат заведения<select id="city-map-food-format"></select></label>
+            <label hidden>Как поесть<select id="city-map-food-service"></select></label>
+            <label hidden>Формат бара<select id="city-map-bar-format"></select></label>
+            <label>Часть города<select id="city-map-region"><option value="">Весь город</option></select></label>
+            <label>Чек на человека<select id="city-map-budget"><option value="">Любой</option><option value="1000">До 1 000 ₽</option><option value="2000">До 2 000 ₽</option><option value="3500">До 3 500 ₽</option></select></label>
+            <label hidden>Состояние катка<select id="city-rink-status"><option value="">Любое</option></select></label>
+            <label class="discount-option" hidden><input type="checkbox" id="city-map-evening-offers"> Вечерние скидки</label>
+          </div>
+        </details>
       </div>
-      <label class="listing-link" hidden><input type="checkbox" id="city-map-evening-offers"> Вечерние скидки</label>
       <div class="city-map-tools">
         <div class="types" role="group" aria-label="Вид каталога">
           <button type="button" data-city-view="map" aria-pressed="true">Карта</button>
@@ -421,9 +432,8 @@
         <div id="city-map-selected" class="city-map-selected" aria-live="polite" hidden></div>
       </div>
       <div id="city-map-list" class="city-map-list" aria-label="Список мест" hidden></div>
-      <p id="city-osm-credit" class="results-meta" hidden>
-        <a class="listing-link" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> ·
-        <a class="listing-link" href="https://raw.githubusercontent.com/rtyb4qn8g6-dot/sib-today-pages/main/osm-food.json">Открытые данные (ODbL)</a>
+      <p id="city-osm-credit" class="results-meta map-credit" hidden>
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
       </p>
     </section>
 
@@ -476,7 +486,7 @@
       <a href="./#home" data-tab="home" aria-current="page"><span class="tab-icon tab-home" aria-hidden="true"></span>Главная</a>
       <a href="./#afisha" data-tab="afisha"><span class="tab-icon tab-calendar" aria-hidden="true"></span>Афиша</a>
       <a href="./#food" data-tab="food"><span class="tab-icon tab-food" aria-hidden="true"></span>Где поесть</a>
-      <a href="./?city=all#map" data-tab="map"><span class="tab-icon tab-map" aria-hidden="true"></span>Карта</a>
+      <a href="./?city=all&amp;view=map#map" data-tab="map"><span class="tab-icon tab-map" aria-hidden="true"></span>Карта</a>
     </div>
   </nav>
   <dialog id="app-menu" class="app-menu" aria-labelledby="menu-title">
@@ -504,7 +514,7 @@
       <h3>Места и подборки</h3>
       <div class="menu-grid">
         <a href="./#food">Где поесть</a>
-        <a href="./?city=all#map">Карта мест области</a>
+        <a href="./?city=all&amp;view=map#map">Карта мест области</a>
         <a href="./?places=coworking&amp;city=all#map">Коворкинги</a>
         <a href="./?places=winter&amp;city=all#map">Зимний отдых</a>
         <a href="./#wellness">Спа и отдых</a>
@@ -517,6 +527,12 @@
         <button id="share-app" type="button">Поделиться</button>
       </div>
     </nav>
+    <details class="map-data-info">
+      <summary>О данных</summary>
+      <p>Карту и часть адресов мы взяли из <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>.
+        Список этих мест доступен по <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">открытой лицензии</a>.</p>
+      <button type="button" class="map-credit-download">Скачать список мест из OpenStreetMap</button>
+    </details>
   </dialog>
   <dialog class="detail-dialog" id="listing-details" aria-labelledby="detail-title">
     <div class="detail-toolbar"><button type="button" id="detail-close" aria-label="Закрыть карточку">✕</button></div>
