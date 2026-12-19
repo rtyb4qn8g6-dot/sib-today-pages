@@ -133,6 +133,7 @@
 })();
 
 const EVENTS = [
+  {"id":"editor-city-new-year-night-2027","title":"Новогодняя ночь","venue":"Театральный сквер","category":"family","startsAt":"2026-12-31T22:00:00+07:00","endAt":"2027-01-01T02:00:00+07:00","overnightSession":true,"description":"Городская праздничная программа у главной ёлки. Начало 31 декабря в 22:00, окончание 1 января в 02:00. Условия входа в городской публикации не указаны.","url":"https://novo-sibirsk.ru/dep/culture/news/482521/"},
   {"id":"editor-progress-christmas-jan6","title":"Рождественская история","venue":"ДК «Прогресс»","address":"Красный проспект, 167","category":"concerts","startsAt":"2027-01-06T17:00:00+07:00","price":0,"description":"Хор, солисты и ансамбль «Киннор» чередуют музыкальные номера с рождественским рассказом. Вход свободный, билеты не нужны. 6+.","url":"https://www.welcome-novosibirsk.ru/events/kontsert_rozhdestvenskaya_istoriya/"},
   {"id":"editor-new-year-post-2026","title":"Новогодняя почта","venue":"Музей связи и техники","address":"Советская, 33","category":"exhibitions","startsAt":"2026-12-09","endAt":"2027-02-21T23:59:59+07:00","price":300,"priceLabel":"300 ₽; школьники, студенты и пенсионеры — 200 ₽","description":"120 праздничных открыток, ёлочные игрушки и детские новогодние костюмы. График посещения смотрите на странице выставки.","url":"https://www.welcome-novosibirsk.ru/events/vystavka_novogodnyaya_pochta/"},
   {"id":"editor-novonikolaevsk-christmas-2026","title":"Рождество в Ново-Николаевске","venue":"Музей на Набережной","address":"Обская, 4","category":"exhibitions","startsAt":"2026-11-28","endAt":"2027-01-31T23:59:59+07:00","url":"https://welcome-novosibirsk.ru/events/vystavka_rozhdestvo_v_novo_nikolaevske/","description":"Как горожане сто лет назад украшали ёлку, накрывали стол и выбирали наряды. Запись на экскурсию и часы работы уточняйте у музея."},
@@ -8814,13 +8815,14 @@ function fetchAppApi(path, options) {
   }
 
   function isMultiDay(item) {
-    return item.end && dayKey(item.start) !== dayKey(item.end);
+    return !item.overnightSession && item.end && dayKey(item.start) !== dayKey(item.end);
   }
 
   function scheduled(now) {
     const midnight = Date.parse(dayKey(now) + "T00:00:00+07:00");
     return events.flatMap((item) => {
-      if (isMultiDay(item) && item.end > midnight) return [item];
+      if ((isMultiDay(item) && item.end > midnight) || (item.overnightSession && item.end > now)) return [item];
+      if (item.overnightSession && item.end <= now) return [];
       const next = item.starts.find((date) => date >= midnight);
       return next ? [{...item, start: next}] : [];
     }).sort((a, b) => a.start - b.start);
@@ -8833,10 +8835,12 @@ function fetchAppApi(path, options) {
       range === "tomorrow" ? start + dayMs : start;
     const through = from + (range === "weekend" && weekday !== 0 ? dayMs : range === "week" ? 6 * dayMs : 0);
     if (range === "tonight" && (isMultiDay(item) ||
-      +item.start < Date.parse(today + "T17:00:00+07:00") || item.start < now)) return false;
+      +item.start < Date.parse(today + "T17:00:00+07:00") ||
+      (item.overnightSession ? item.end <= now : item.start < now))) return false;
     if (range === "weekend" && Math.max(+item.start, item.end ? +item.end : 0) < +now) return false;
     const eventDay = Date.parse(dayKey(item.start) + "T00:00:00Z");
-    const lastDay = isMultiDay(item) ? Date.parse(dayKey(item.end) + "T00:00:00Z") : eventDay;
+    const lastDay = isMultiDay(item) || (item.overnightSession && item.end > now)
+      ? Date.parse(dayKey(item.end) + "T00:00:00Z") : eventDay;
     return eventDay <= through && lastDay >= from;
   }
 
@@ -8970,7 +8974,8 @@ function fetchAppApi(path, options) {
       timing.append(create("strong", "", "До " + shortDay.format(item.end)));
       if (item.start > now) timing.append(create("span", "", "С " + shortDay.format(item.start)));
     } else {
-      timing.append(create("strong", "", clock.format(item.start)));
+      timing.append(create("strong", "", clock.format(item.start) +
+        (item.overnightSession && item.end ? "–" + clock.format(item.end) : "")));
       timing.append(create("span", "", shortDay.format(item.start)));
     }
     const content = create("div", "listing-content");
@@ -8985,7 +8990,7 @@ function fetchAppApi(path, options) {
     if (details.length) content.append(create("p", "listing-meta", details.join(" · ")));
     if (item.description) content.append(create("p", "listing-description", item.description));
     if (place && item.scheduleLabel) content.append(create("p", "listing-schedule", item.scheduleLabel));
-    if (!place && !isMultiDay(item) && item.start < now) content.append(create("p", "listing-schedule", "Время начала прошло"));
+    if (!place && !isMultiDay(item) && item.start < now && !(item.overnightSession && item.end > now)) content.append(create("p", "listing-schedule", "Время начала прошло"));
     const price = priceText(item);
     if (price) content.append(create("p", "listing-price", price));
     if (item.availability === "sold_out" && !/билеты.*продан|билетов нет/i.test(item.description || "")) {
