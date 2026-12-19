@@ -954,23 +954,21 @@ const CITY_VENUES = [
     address: "Мичурина, 8",
     coords: [55.03417, 82.923865],
     tags: ["outdoor-ice", "outdoors"],
-    scheduleLabel: "Открытие анонсировано на декабрь",
-    description: "Уличный каток в центре города. Мэрия анонсировала запуск в декабре 2026 года. Перед поездкой проверь объявление об открытии и часы катания.",
-    url: "https://novo-sibirsk.ru/news/482475/",
-    directoryOnly: true,
+    scheduleLabel: "Ежедневно 12:00–22:00",
+    description: "Уличный каток в центре города. Со своими коньками вход бесплатный. Работает прокат.",
+    url: "https://parkigoroda-nsk.ru/winter2026-2027/centralniy#katok",
   },
   {
     id: "winter-narymsky",
     title: "Каток в Нарымском сквере",
     category: "winter",
     venueType: "Открытый каток",
-    address: "Нарымский сквер, теннисный корт",
+    address: "Советская, 93, к. 2 · Нарымский сквер",
     coords: [55.0439, 82.9098],
     tags: ["outdoor-ice", "outdoors"],
-    scheduleLabel: "Открытие анонсировано на декабрь",
-    description: "Сезонный каток рядом с цирком. Мэрия анонсировала запуск в декабре 2026 года. Дату старта и часы катания проверяй у организатора.",
-    url: "https://novo-sibirsk.ru/news/482475/",
-    directoryOnly: true,
+    scheduleLabel: "Ежедневно 12:00–21:00",
+    description: "Сезонный каток рядом с цирком на месте теннисного корта. Работает прокат.",
+    url: "https://novosib-sport.ru/index.php?menu=18669",
   },
   {
     id: "winter-zatulinsky",
@@ -993,9 +991,40 @@ const CITY_VENUES = [
     address: "Софийская, 15",
     coords: [54.843426, 82.956427],
     tags: ["outdoor-ice", "outdoors"],
-    scheduleLabel: "Уточни открытие и прокат",
-    description: "Открытый каток в Советском районе. В прошлом сезоне мэрия указывала прокат, освещение и раздевалку. Перед поездкой сверь режим работы с парком.",
-    url: "https://parkigoroda-nsk.ru/contacts",
+    scheduleLabel: "Ежедневно 10:00–19:00",
+    description: "Открытый каток в Советском районе. Работает прокат коньков. Режим зависит от погоды.",
+    url: "https://parkigoroda-nsk.ru/winter2026-2027/obskoe",
+  },
+  {
+    id: "winter-pervomayskiy",
+    title: "Каток в Первомайском парке",
+    category: "winter",
+    venueType: "Открытый каток",
+    address: "Маяковского, 5А",
+    tags: ["outdoor-ice", "outdoors"],
+    description: "Сезонная площадка возле аттракциона «Автодром». Для катания понадобятся свои коньки.",
+    url: "https://t.me/gorodskieparki/9838",
+  },
+  {
+    id: "winter-arena-park",
+    title: "Каток в парке «Арена»",
+    category: "winter",
+    venueType: "Открытый каток",
+    address: "Немировича-Данченко, 162Б",
+    region: "left",
+    tags: ["outdoor-ice", "outdoors"],
+    description: "Ледовая дорожка под открытым небом вокруг новогодней ёлки с панорамой города. Работает прокат.",
+    url: "https://parkigoroda-nsk.ru/winter2026-2027/arena#katok",
+  },
+  {
+    id: "winter-birch-grove",
+    title: "Каток в Берёзовой роще",
+    category: "winter",
+    venueType: "Открытый каток",
+    address: "Планетная, 53",
+    tags: ["outdoor-ice", "outdoors"],
+    description: "Сезонная площадка в городском парке. Есть прокат коньков, рядом лыжная трасса и горки.",
+    url: "https://parkigoroda-nsk.ru/winter2026-2027/berezovay#katok",
   },
   {
     id: "winter-tulsky",
@@ -2268,7 +2297,8 @@ const REGIONAL_RINKS = [
     coords: [55.068393, 82.971316],
     description: "Муниципальный сезонный каток для массового катания в Дзержинском районе. На стадионе также есть хоккейная коробка.",
     tags: ["outdoor-ice", "outdoors"],
-    url: "https://www.stadion54.ru/component/spsimpleportfolio/item/260-ul-respublikanskaya-12-1",
+    scheduleLabel: "Ежедневно 12:00–21:00",
+    url: "https://novosib-sport.ru/index.php?menu=18678",
   },
   {
     id: "winter-polevaya",
@@ -2301,7 +2331,7 @@ const REGIONAL_RINKS = [
     address: "Большевистская, 12В",
     coords: [55.006035, 82.936255],
     region: "center",
-    description: "Ежегодная ледовая дорожка на нижнем променаде, рядом с метро «Речной вокзал». У катка есть тёплый пункт проката.",
+    description: "Ледовая дорожка длиной 600 м на нижнем променаде, рядом с метро «Речной вокзал». Есть тёплый пункт проката.",
     tags: ["outdoor-ice", "outdoors"],
     url: "https://katok54.ru/",
   },
@@ -2349,7 +2379,8 @@ const REGIONAL_RINKS = [
     coords: [54.797528, 83.110495],
     description: "Каток фестиваля «ЛёдФест» у парковки Больших Терм. Организатор заявляет прокат и тёплую раздевалку. График сверяй на странице фестиваля.",
     tags: ["outdoor-ice", "outdoors"],
-    url: "https://hvoya-park.ru/zimniy-festival/",
+    scheduleLabel: "С 19 декабря 12:00–20:00",
+    url: "https://hvoya-park.ru/dosug",
   },
   {
     id: "winter-koltsovo-ice",
@@ -2447,24 +2478,36 @@ const WINTER_RINK_STATUS = {
     note: "Открытие ожидается в этом сезоне. Точную дату площадка пока не объявила."
   },
   "winter-central-park": {
-    state: "planned", checkedOn: "2026-12-05", source: "https://max.ru/nsk_adm/AaI7BlzydXo",
-    note: "Мэрия сообщила 3 декабря, что открыть каток планируют после 7 декабря. День открытия пока не назвали."
+    state: "open", checkedOn: "2026-12-19", source: "https://parkigoroda-nsk.ru/winter2026-2027/centralniy#katok",
+    note: "Сезон открыт 7 декабря. Ежедневно 12:00–22:00, прокат до 21:00. Вход со своими коньками бесплатный, прокат для взрослых 163 ₽/ч."
   },
   "winter-narymsky": {
-    state: "planned", checkedOn: "2026-12-05", source: "https://novo-sibirsk.ru/news/482475/",
-    note: "Открытие запланировано на декабрь. Точный день пока не объявлен."
+    state: "open", checkedOn: "2026-12-18", source: "https://novosib-sport.ru/index.php?menu=18669",
+    note: "Открыт 10 декабря. Ежедневно 12:00–21:00, работает прокат."
   },
   "winter-zatulinsky": {
     state: "open", checkedOn: "2026-12-05", source: "https://t.me/gorodskieparki/9788",
     note: "По анонсу Дирекции городских парков, сезон стартует 5 декабря. Текущие часы катания уточняй у парка."
   },
   "winter-ob-sea": {
-    state: "unconfirmed", checkedOn: "2026-12-05", source: "https://parkigoroda-nsk.ru/contacts",
-    note: "Это постоянная сезонная площадка. Уточни у парка, готов ли лёд и работает ли прокат."
+    state: "open", checkedOn: "2026-12-18", source: "https://parkigoroda-nsk.ru/winter2026-2027/obskoe",
+    note: "Дирекция парков публикует режим 10:00–19:00 ежедневно. При −25 °C каток закрыт. Вход со своими коньками 150 ₽ за день."
+  },
+  "winter-pervomayskiy": {
+    state: "unconfirmed", checkedOn: "2026-12-19", source: "https://t.me/gorodskieparki/9838",
+    note: "Открытие было назначено на 18 декабря в 17:00. Объявленный режим — 11:00–22:00 ежедневно. Нужны свои коньки. Перед визитом уточни работу льда у парка."
+  },
+  "winter-arena-park": {
+    state: "open", checkedOn: "2026-12-19", source: "https://parkigoroda-nsk.ru/winter2026-2027/arena#katok",
+    note: "Дирекция парков объявила об открытии 14 декабря. Актуальные часы, условия катания и проката — на странице парка."
+  },
+  "winter-birch-grove": {
+    state: "open", checkedOn: "2026-12-18", source: "https://max.ru/nsk_adm/AaJZe2cbdIw",
+    note: "Мэрия сообщила 9 декабря, что ледовая площадка и прокат работают. График и тарифы публикует Дирекция городских парков."
   },
   "winter-chkalovets": {
-    state: "planned", checkedOn: "2026-12-05", source: "https://novo-sibirsk.ru/dep/culture/news/482475/",
-    note: "Мэрия включила стадион в план декабрьских открытий. Точную дату пока не объявили."
+    state: "open", checkedOn: "2026-12-18", source: "https://novosib-sport.ru/index.php?menu=18678",
+    note: "Открыт 11 декабря. Ежедневно 12:00–21:00, работает прокат."
   },
   "winter-polevaya": {
     state: "unconfirmed", checkedOn: "2026-12-05", source: "https://stadion54.ru/component/spsimpleportfolio/item/121-ul-polevaya-8-1",
@@ -2476,21 +2519,21 @@ const WINTER_RINK_STATUS = {
     note: "В декабре сообщили о подготовке катка на Жемчужной и планах организовать прокат. Точной даты открытия пока нет."
   },
   "winter-mihailovskaya": {
-    state: "unconfirmed", checkedOn: "2026-12-05", source: "https://katok54.ru/",
-    note: "Постоянная зимняя локация на набережной. Подтверждённой даты старта этого сезона пока нет."
+    state: "open", checkedOn: "2026-12-19", source: "https://katok54.ru/",
+    note: "Каток длиной 600 м работает с декабря. Пн–пт 11:00–22:00, сб–вс 10:00–22:00. Со своими коньками 200 ₽ за день, прокат — взрослые 380 ₽/ч, дети 280 ₽/ч."
   },
   "winter-berdsk-ice-palace": { state: "sessions", checkedOn: "2026-12-05", source: "https://berdsk.ledokat.ru/" },
   "winter-berdsk-hvoya": {
-    state: "open", checkedOn: "2026-12-05", source: "https://hvoya-park.ru/zimniy-festival/",
-    note: "Организатор объявил технический запуск 5 декабря и переход к полному режиму с 10 декабря. Актуальные часы публикуются на сайте фестиваля."
+    state: "open", checkedOn: "2026-12-19", source: "https://hvoya-park.ru/dosug",
+    note: "С 19 декабря организатор указывает полноценный режим катания 12:00–20:00. После обслуживания 14–17 декабря каток возобновил работу 18 декабря."
   },
   "winter-koltsovo-ice": {
     state: "sessions", checkedOn: "2026-12-05", source: "https://t.me/s/lskkolcovo",
     note: "Перед поездкой проверь объявление о массовом катании. Возможность проката уточняй у комплекса."
   },
   "winter-koltsovo-park-ice": {
-    state: "unconfirmed", checkedOn: "2026-12-05", source: "https://parkkolcovo.ru/services/zima/katok/",
-    note: "Парк публикует условия катания и проката. Дату старта сезона уточни у парка."
+    state: "unconfirmed", checkedOn: "2026-12-18", source: "https://parkkolcovo.ru/news/data-otkryitiya-zimnego-sezona/",
+    note: "Парк анонсировал начало проката коньков на 12 декабря. Готовность льда и график катания уточняй перед поездкой."
   },
   "winter-krasnoobsk-kolos": {
     state: "unconfirmed", checkedOn: "2026-12-05", source: "https://olympia.edusite.ru/sveden/objects",
@@ -2506,8 +2549,8 @@ const WINTER_RINK_STATUS = {
     note: "Тренировочная ледовая арена. Актуальное расписание массового катания нужно уточнить у площадки."
   },
   "winter-spartak": {
-    state: "unconfirmed", checkedOn: "2026-12-05", source: "https://katok.spartak-nsk.ru/",
-    note: "У стадиона есть постоянная сезонная площадка и прокат. Уточни дату начала массового катания у оператора."
+    state: "open", checkedOn: "2026-12-18", source: "https://katok.spartak-nsk.ru/",
+    note: "Каток принимает посетителей. Пн — выходной, вт–чт 16:00–21:00, пт 16:00–22:00, сб 11:00–22:00, вс 11:00–21:00. Выдача коньков заканчивается за час до закрытия."
   },
   "winter-zvezdny": {
     state: "unconfirmed", checkedOn: "2026-12-05", source: "https://czvs.net/sportivnye-ob-ekty/lds-zvezdnyy/",
@@ -5344,6 +5387,8 @@ function installCityMap(getData, showDetails, toggleSaved) {
   const params = new URLSearchParams(location.search);
   const asked = params.get("places");
   deals.checked = params.get("deals") === "evening";
+  const requestedBudget = params.get("budget");
+  if ([...budget.options].some((option) => option.value === requestedBudget)) budget.value = requestedBudget;
   query.value = params.get("q") ?? "";
   saved.setAttribute("aria-pressed", String(params.get("placesSaved") === "1"));
   window.addEventListener("hashchange", () => {
@@ -5594,8 +5639,8 @@ function installCityMap(getData, showDetails, toggleSaved) {
     }
   }
 
-  const shareableFilters = [locality, region, kind, cuisine, barFormat, foodFormat, foodService, deals];
-  for (const control of [...shareableFilters, tag, budget, query, rinkStatus]) control.addEventListener(control === query ? "input" : "change", () => {
+  const shareableFilters = [locality, region, kind, cuisine, barFormat, foodFormat, foodService, deals, budget];
+  for (const control of [...shareableFilters, tag, query, rinkStatus]) control.addEventListener(control === query ? "input" : "change", () => {
     if (control === kind && kind.value !== "winter" && Object.hasOwn(winterFormats, tag.value)) {
       tag.value = "";
       refreshChoiceSelect(tag);
@@ -5614,7 +5659,8 @@ function installCityMap(getData, showDetails, toggleSaved) {
       const url = new URL(location.href);
       url.searchParams.set("city", locality.value || "all");
       for (const [key, value] of Object.entries({ region: region.value, places: kind.value, cuisine: cuisine.value,
-        barFormat: barFormat.value, format: foodFormat.value, service: foodService.value, deals: deals.checked ? "evening" : "" })) {
+        barFormat: barFormat.value, format: foodFormat.value, service: foodService.value, deals: deals.checked ? "evening" : "",
+        budget: budget.value })) {
         if (value) url.searchParams.set(key, value);
         else url.searchParams.delete(key);
       }
@@ -8489,6 +8535,8 @@ function fetchAppApi(path, options) {
   const foodSearch = get("food-search");
   const foodButtons = [...get("food-controls").querySelectorAll("[data-food]")];
   const foodFormatButtons = [...get("food-controls").querySelectorAll("[data-food-format]")];
+  const foodBudgetQuick = get("food-budget-quick");
+  const foodBudgetNote = get("food-budget-note");
   const foodEveningOffers = get("food-evening-offers");
   const foodLocality = get("food-locality");
   const foodCuisine = get("food-cuisine");
@@ -8618,7 +8666,7 @@ function fetchAppApi(path, options) {
   for (const [value, label] of Object.entries(CONCERT_GENRES)) genreSelect.add(new Option(label, value));
   const screens = [...document.querySelectorAll("main > section[data-screen]")];
   const screenIds = new Set(screens.map(({ id }) => id));
-  const scheduleScreens = new Set(["afisha", "evening", "plan"]);
+  const scheduleScreens = new Set(["home", "afisha", "evening", "plan"]);
   const appTabs = document.querySelectorAll(".app-tabs [data-tab]");
   let activeScreen;
 
@@ -8637,7 +8685,7 @@ function fetchAppApi(path, options) {
   function showScreen() {
     activeScreen = routeScreen();
     for (const screen of screens) screen.hidden = screen.id !== activeScreen;
-    get("app-back").hidden = activeScreen === "home";
+    get("app-back").hidden = ["home", "afisha", "food", "map"].includes(activeScreen);
     for (const tab of appTabs) {
       if (tab.dataset.tab === activeScreen) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
@@ -8717,11 +8765,15 @@ function fetchAppApi(path, options) {
     category: Object.hasOwn(categories, requestedCategory) ? requestedCategory : "all", search: "", savedOnly: queryParams.get("saved") === "1",
     foodCategory: foodButtons.some((button) => button.dataset.food === requestedFoodKind) ? requestedFoodKind : (queryParams.has("barFormat") ? "bars" : "all"),
     foodSearch: requestedFoodSearch, eveningOffers: queryParams.get("deals") === "evening",
+    foodBudget: queryParams.get("budget") === "1000" ? 1000 : 0,
   };
   let scheduleKey = "";
   let feedLoading = false;
   let lastRequested = 0;
   let scheduleLoaded = false;
+  let homeScheduleSnapshot = null;
+  let homeScheduleFailed = false;
+  let homeIdeasKey = "";
   let eveningSchedule;
   let eveningScheduleRequest;
   let eveningScheduleAttempt = -Infinity;
@@ -8819,6 +8871,8 @@ function fetchAppApi(path, options) {
 
   function matchesFood(item) {
     if (!matchesFoodKind(item)) return false;
+    const check = item.guestCheck ?? item.averageCheck;
+    if (state.foodBudget && (!Number.isFinite(check) || check > state.foodBudget)) return false;
     if (state.eveningOffers && !venueEveningOffer(item)) return false;
     if (foodCuisine?.value && !venueMatchesCuisine(item, foodCuisine.value)) return false;
     if (foodBarFormat?.value && !venueMatchesBarFormat(item, foodBarFormat.value)) return false;
@@ -9031,12 +9085,22 @@ function fetchAppApi(path, options) {
 
   function renderFood() {
     updateFoodFilters();
+    const filterSummary = get("food-filter-summary");
+    if (filterSummary) {
+      const count = foodProfiles.filter((control) => control.value).length;
+      filterSummary.textContent = (foodLocality.selectedOptions[0]?.textContent || "Вся область") + (count ? " · +" + count : "");
+    }
     for (const button of foodButtons) {
-      button.setAttribute("aria-pressed", String(state.foodCategory === button.dataset.food && (state.foodCategory !== "all" || !foodFormat.value && !state.eveningOffers)));
+      button.setAttribute("aria-pressed", String(state.foodCategory === button.dataset.food && (state.foodCategory !== "all" || !foodFormat.value && !state.eveningOffers && !state.foodBudget)));
     }
     for (const button of foodFormatButtons) {
       button.setAttribute("aria-pressed", String(foodFormat.value === button.dataset.foodFormat));
+      button.disabled = !diningDirectory.some((item) =>
+        (!foodLocality.value || foodDirectoryLocality(item) === foodLocality.value) &&
+        venueMatchesFoodFormat(item, button.dataset.foodFormat));
     }
+    foodBudgetQuick?.setAttribute("aria-pressed", String(Boolean(state.foodBudget)));
+    if (foodBudgetNote) foodBudgetNote.hidden = !state.foodBudget;
     foodEveningOffers.setAttribute("aria-pressed", String(state.eveningOffers));
     const visible = diningDirectory.filter(matchesFood);
     foodGrid.replaceChildren(...visible.slice(0, foodLimit).map(foodCard));
@@ -9055,7 +9119,8 @@ function fetchAppApi(path, options) {
     externalLinks.querySelector("[data-map-provider=yandex]").href = cityMapLink(external, "yandex");
     if (activeScreen === "food") {
       const filters = { city: foodLocality.value || "all", cuisine: foodCuisine.value, barFormat: foodBarFormat.value,
-        format: foodFormat.value, service: foodService.value, q: state.foodSearch, deals: state.eveningOffers ? "evening" : "" };
+        format: foodFormat.value, service: foodService.value, q: state.foodSearch, deals: state.eveningOffers ? "evening" : "",
+        budget: state.foodBudget ? String(state.foodBudget) : "" };
       const url = new URL(location.href);
       for (const [key, value] of Object.entries({ ...filters, food: state.foodCategory === "all" ? "" : state.foodCategory })) {
         if (value) url.searchParams.set(key, value);
@@ -9071,7 +9136,8 @@ function fetchAppApi(path, options) {
       foodOpenMap.hidden = !visible.length;
     }
     if (foodReset) {
-      foodReset.hidden = foodLocality.value === "nsk" && !state.foodSearch && !state.eveningOffers && state.foodCategory === "all" && foodProfiles.every((control) => !control.value);
+      foodReset.hidden = foodLocality.value === "nsk" && !state.foodSearch && !state.eveningOffers && !state.foodBudget &&
+        state.foodCategory === "all" && foodProfiles.every((control) => !control.value);
     }
   }
 
@@ -9154,8 +9220,12 @@ function fetchAppApi(path, options) {
       const response = snapshot ? await fetch(snapshot, options) : await fetchAppApi("/api/events", options);
       const data = await readSchedule(response);
       events = mergeSchedule(data.events, data.sources);
+      homeScheduleSnapshot = { updatedAt: data.updatedAt, fresh: data.sources.some((source) => source.ok) };
+      homeScheduleFailed = false;
+      homeIdeasKey = "";
       showFeed(data.sources, data.updatedAt);
     } catch {
+      homeScheduleFailed = true;
       const label = get("feed-label");
       if (label.textContent === "Проверяем афиши") label.textContent = "Источники временно недоступны";
     } finally {
@@ -9164,6 +9234,62 @@ function fetchAppApi(path, options) {
       render();
       listingDetails.openRequested();
     }
+  }
+
+  function renderHomeIdeas(now) {
+    const list = get("home-ideas-list");
+    const status = get("home-ideas-status");
+    if (!list || !status) return;
+    if (!homeScheduleSnapshot) {
+      status.textContent = scheduleLoaded ? "Не удалось загрузить афишу. Попробуй чуть позже." : "Загружаем афишу…";
+      return;
+    }
+
+    const today = dayKey(now);
+    const upcoming = events.flatMap((item) => {
+      if (item.availability === "sold_out" || /отмен[её]н|перенес[её]н/i.test(item.title)) return [];
+      const start = item.starts.find((time) => time > now && dayKey(time) === today);
+      return start ? [{ ...item, start }] : [];
+    }).sort((a, b) => a.start - b.start);
+    const ideas = [];
+    const titles = new Set();
+    for (const item of upcoming) {
+      const key = strip(item.title) + "\u0000" + strip(item.venue);
+      if (titles.has(key)) continue;
+      titles.add(key);
+      ideas.push(item);
+      if (ideas.length === 3) break;
+    }
+
+    const updated = homeScheduleSnapshot.updatedAt && new Date(homeScheduleSnapshot.updatedAt);
+    const date = updated && Number.isFinite(updated.getTime()) ? checkedTime.format(updated) : "";
+    const lines = [];
+    if (homeScheduleFailed || !homeScheduleSnapshot.fresh) {
+      lines.push("Не все источники сейчас доступны.");
+    }
+    if (!ideas.length) lines.push("В доступной афише на сегодня больше нет событий, которые ещё не начались.");
+    if (date) lines.push("Афиша за " + date + ".");
+    if (ideas.length) lines.push("Наличие билетов уточняй у организатора.");
+    const message = lines.join(" ");
+    const key = JSON.stringify([message, ...ideas.map((item) => [item.id, item.start.getTime()])]);
+    if (homeIdeasKey === key) return;
+    homeIdeasKey = key;
+
+    list.replaceChildren(...ideas.map((item) => {
+      const article = create("article", "home-idea");
+      const photo = venuePhoto(item, "home-idea-photo", { decorative: true });
+      if (photo) article.append(photo);
+      const body = create("div", "home-idea-body");
+      const title = create("h3");
+      title.append(cardDetailLink(item, listingDetails.show, item.title, "home-idea-link"));
+      body.append(create("p", "home-idea-meta", clock.format(item.start) + " · " + (categories[item.category] || "Досуг")), title);
+      if (item.venue) body.append(create("p", "home-idea-venue", item.venue));
+      const price = priceText(item);
+      if (price) body.append(create("p", "home-idea-price", price));
+      article.append(body);
+      return article;
+    }));
+    status.textContent = message;
   }
 
   function emptyMessage(remaining) {
@@ -9274,7 +9400,10 @@ function fetchAppApi(path, options) {
     const now = new Date();
     const remaining = scheduled(now);
     scheduleKey = scheduleSignature(now, remaining);
-    if (activeScreen === "home") get("today-label").textContent = " · " + longDay.format(now);
+    if (activeScreen === "home") {
+      get("today-label").textContent = " · " + longDay.format(now);
+      renderHomeIdeas(now);
+    }
     if (activeScreen === "afisha") renderAfisha(now, remaining);
     if (activeScreen === "food") renderFood();
     if (activeScreen === "wellness") renderWellness();
@@ -9400,6 +9529,11 @@ function fetchAppApi(path, options) {
     foodLimit = 12;
     renderFood();
   });
+  foodBudgetQuick?.addEventListener("click", () => {
+    state.foodBudget = state.foodBudget ? 0 : 1000;
+    foodLimit = 12;
+    renderFood();
+  });
   foodSearch.addEventListener("input", () => {
     state.foodSearch = foodSearch.value.trim();
     foodLimit = 12;
@@ -9413,6 +9547,7 @@ function fetchAppApi(path, options) {
     state.foodCategory = "all";
     state.foodSearch = "";
     state.eveningOffers = false;
+    state.foodBudget = 0;
     foodLocality.value = "nsk";
     foodSearch.value = "";
     for (const control of foodProfiles) control.value = "";
@@ -9439,6 +9574,7 @@ function fetchAppApi(path, options) {
     state.foodCategory = "all";
     state.foodSearch = "";
     state.eveningOffers = false;
+    state.foodBudget = 0;
     foodLocality.value = "nsk";
     refreshChoiceSelect(foodLocality);
     search.value = "";
@@ -9527,6 +9663,7 @@ function fetchAppApi(path, options) {
 
   setInterval(() => {
     if (!document.hidden && scheduleSignature(new Date()) !== scheduleKey) render();
+    else if (!document.hidden && activeScreen === "home") renderHomeIdeas(new Date());
     else if (!document.hidden && activeScreen === "evening") renderEvening();
     else if (!document.hidden && activeScreen === "afisha" && state.category === "cinema" && !state.savedOnly) renderCinema(new Date());
   }, 60_000);
@@ -9535,7 +9672,7 @@ function fetchAppApi(path, options) {
   }, 10 * 60_000);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
-    if (scheduleSignature(new Date()) !== scheduleKey) render();
+    if (activeScreen === "home" || scheduleSignature(new Date()) !== scheduleKey) render();
     loadScreen();
   });
 
