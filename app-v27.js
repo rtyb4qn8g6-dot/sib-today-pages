@@ -9337,7 +9337,7 @@ function fetchAppApi(path, options) {
     const url = new URL(location.href);
     const params = url.searchParams;
     if (eveningPollPath.test(url.pathname) || params.has("eveningPoll") || params.has("eveningStats") || params.has("redeem")) return "evening";
-    const anchor = url.hash.slice(1);
+    const anchor = url.hash.slice(1).split(/[?&]/, 1)[0];
     if (screenIds.has(anchor)) return anchor;
     if (params.has("planDay")) return "plan";
     if (params.has("places") || params.has("placesSaved") || params.has("city")) return "map";
@@ -9405,28 +9405,34 @@ function fetchAppApi(path, options) {
   });
   const currentBundle = document.querySelector('script[src*="app-v27.js"]')?.getAttribute("src");
   const currentStyle = document.querySelector('link[href*="styles-v27.css"]')?.getAttribute("href");
-  let nextUpdateCheck = Date.now() + 10 * 60_000;
+  let nextUpdateCheck = 0;
+  const refreshVersion = get("refresh-version");
+  if (staticEventFeed() && refreshVersion) {
+    refreshVersion.hidden = false;
+    refreshVersion.addEventListener("click", () => {
+      const url = new URL(location.href);
+      url.searchParams.set("v", refreshVersion.dataset.version || Date.now().toString(36));
+      location.replace(url.href);
+    });
+  }
   async function checkForUpdate() {
     if (!staticEventFeed() || !currentBundle || document.hidden || Date.now() < nextUpdateCheck) return;
-    nextUpdateCheck = Date.now() + 10 * 60_000;
+    nextUpdateCheck = Date.now() + 60_000;
     try {
-      const response = await fetch(new URL("./index.html", document.baseURI), { cache: "no-store" });
+      const index = new URL("./index.html", document.baseURI);
+      index.searchParams.set("check", String(Math.floor(Date.now() / 60000)));
+      const response = await fetch(index, { cache: "no-store" });
       if (!response.ok) return;
       const html = await response.text();
       const style = html.match(/href="(\.\/styles-v27\.css\?v=[a-f0-9]{12})"/)?.[1];
       const bundle = html.match(/<script src="(\.\/app-v27\.js\?v=[a-f0-9]{12})"/)?.[1];
-      if (!bundle || (bundle === currentBundle && (!style || style === currentStyle)) || get("refresh-version")) return;
-      const button = create("button", "button neutral", "Обновить приложение");
-      button.id = "refresh-version";
-      button.type = "button";
-      button.addEventListener("click", () => {
-        const url = new URL(location.href);
-        url.searchParams.set("v", (bundle === currentBundle ? style : bundle).split("=")[1]);
-        location.replace(url.href);
-      });
-      appMenu.querySelector(".menu-extra").append(button);
+      if (!bundle || !refreshVersion) return;
+      const changed = bundle !== currentBundle || (style && style !== currentStyle);
+      refreshVersion.textContent = changed ? "Доступно обновление · Обновить" : "Обновить приложение";
+      refreshVersion.dataset.version = changed ? (bundle === currentBundle ? style : bundle).split("=")[1] : "";
     } catch { /* The current page continues to work offline. */ }
   }
+  window.addEventListener("pageshow", checkForUpdate);
   document.addEventListener("visibilitychange", checkForUpdate);
   appMenu.addEventListener("toggle", checkForUpdate);
   const requestedCategory = queryParams.get("category");

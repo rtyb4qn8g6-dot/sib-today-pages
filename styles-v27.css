@@ -1773,6 +1773,35 @@ html .city-map-panel.city-map-expanded .city-map-selected { bottom: calc(28px + 
   .idea-nav a { transition: none; }
   .idea-nav a:active { transform: none; }
 }
+/* A dated “Открыть афишу” button lands directly here, bypassing the home screen. */
+.idea-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 16px;
+}
+.idea-shortcuts a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 14px;
+  text-decoration: none;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 14px;
+  font-weight: 630;
+  line-height: 1.25;
+}
+.idea-shortcuts a:first-child { background: var(--tint); color: var(--accent); }
+.idea-shortcuts a:active { background: var(--hover); }
+@media (max-width: 720px) {
+  .idea-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px; }
+  .idea-shortcuts a { padding-inline: 5px; font-size: 13px; }
+}
 
 .after-work {
   display: grid;

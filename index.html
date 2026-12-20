@@ -14,11 +14,11 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=0abed1d588c9">
+  <link rel="stylesheet" href="./styles-v27.css?v=1ab404263695">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=35f5a1ce6690" defer></script>
+  <script src="./app-v27.js?v=f23b650c8e53" defer></script>
   <script>
     // Taps do not draw a keyboard focus ring, including when a dialog restores focus.
     document.addEventListener("pointerdown", () => {
@@ -358,6 +358,12 @@
         <button class="button neutral saved-toggle" id="saved-toggle" type="button" aria-label="Сохранённое" aria-pressed="false"><span aria-hidden="true">☆</span> Сохранённое</button>
       </div>
       <a id="saved-places-link" class="listing-link" href="./?placesSaved=1#map" hidden>Сохранённые места</a>
+      <nav class="idea-shortcuts" aria-label="Идеи для вечера">
+        <a href="#duo">Вдвоём до 3 000 ₽</a>
+        <a href="#afterwork">После работы</a>
+        <a href="#locals">Куда ходят местные</a>
+        <a href="#deals">Станет дешевле</a>
+      </nav>
       <div class="afisha-toolbar">
         <div class="filter-bar">
           <div class="date-control" id="view-controls" role="group" aria-label="Дата события">
@@ -532,6 +538,21 @@
       </div>
     </section>
   </main>
+  <script>// Pick a deep link before the deferred Telegram SDK and application have loaded.
+// Read only the route name. Telegram launch data stays in the original fragment.
+(() => {
+  const params = new URLSearchParams(location.search);
+  const anchor = location.hash.slice(1).split(/[?&]/, 1)[0];
+  const screen = document.getElementById(anchor);
+  const target = screen?.matches("main > section[data-screen]") ? screen :
+    ["day", "category", "saved"].some(key => params.has(key)) || anchor === "places" ?
+      document.getElementById("afisha") : null;
+  if (target && target.id !== "home") {
+    document.getElementById("home").hidden = true;
+    target.hidden = false;
+  }
+})();
+</script>
   <nav class="app-tabs" aria-label="Основные разделы">
     <div class="app-tabs-inner">
       <a href="./#home" data-tab="home" aria-current="page"><span class="tab-icon tab-home" aria-hidden="true"></span>Главная</a>
@@ -582,6 +603,7 @@
       </div>
       <div class="menu-extra">
         <a href="./#partners">Отправить предложение</a>
+        <button id="refresh-version" type="button" hidden>Обновить приложение</button>
         <button id="share-app" type="button">Поделиться</button>
       </div>
     </nav>
