@@ -14,11 +14,11 @@
   <meta name="static-event-feed" content="./events.json">
   <meta name="app-api-origin" content="https://preview.sib-today.ru">
   <title>Место на сегодня — Новосибирск</title>
-  <link rel="stylesheet" href="./styles-v27.css?v=1ab404263695">
+  <link rel="stylesheet" href="./styles-v27.css?v=12556007c7f3">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <link rel="stylesheet" href="./leaflet.css?v=1.9.4">
   <script src="./leaflet.js?v=1.9.4" defer></script>
-  <script src="./app-v27.js?v=f23b650c8e53" defer></script>
+  <script src="./app-v27.js?v=4418bc05859c" defer></script>
   <script>
     // Taps do not draw a keyboard focus ring, including when a dialog restores focus.
     document.addEventListener("pointerdown", () => {
@@ -156,22 +156,47 @@
     <section id="locals" data-screen hidden class="section ideas-section" aria-labelledby="locals-title">
       <header class="ideas-intro">
         <h2 id="locals-title">Куда ходят местные</h2>
-        <p>Выбор редакции. От вьетнамского кафе за рынком до лыжной трассы с завтраком по соседству.</p>
+        <p>Выбор редакции по десяти районам. Где выпить кофе перед спектаклем, увидеть старую Заельцовку или выйти на лыжню.</p>
       </header>
-      <label class="idea-area"><span>Район или ориентир</span>
-        <select id="local-area" aria-label="Район или ориентир"><option value="">Весь Новосибирск</option></select>
-      </label>
+      <div class="guide-tools">
+        <label class="idea-area"><span>Район</span>
+          <select id="local-area" aria-label="Район"><option value="">Весь Новосибирск</option></select>
+        </label>
+        <label class="guide-search"><span>Поиск</span>
+          <input type="search" id="local-query" autocomplete="off" placeholder="Место, улица или ориентир">
+        </label>
+      </div>
+      <div class="guide-summary">
+        <p class="idea-note" id="local-status" role="status"></p>
+        <button type="button" class="idea-source" id="local-reset" hidden>Сбросить</button>
+      </div>
       <div class="idea-grid" id="local-list"></div>
+      <button type="button" class="idea-action guide-more" id="local-more" hidden>Показать ещё</button>
     </section>
 
     <section id="deals" data-screen hidden class="section ideas-section" aria-labelledby="deals-title">
       <header class="ideas-intro">
         <h2 id="deals-title">Станет дешевле</h2>
-        <p>Когда идти за скидкой в Новосибирске. Перед заказом уточни, какие блюда ещё остались.</p>
+        <p>Скидки на еду, билеты и отдых. Время новосибирское. В праздники и непогоду проверь расписание у площадки.</p>
       </header>
-      <div class="idea-filters" id="deal-time" role="group" aria-label="Когда действует скидка"></div>
-      <p class="idea-note" id="deal-status" role="status"></p>
+      <div class="guide-tools">
+        <label class="idea-area"><span>Район</span>
+          <select id="deal-area" aria-label="Район"><option value="">Весь Новосибирск</option></select>
+        </label>
+        <label class="guide-search"><span>Поиск</span>
+          <input type="search" id="deal-query" autocomplete="off" placeholder="Место, улица или скидка">
+        </label>
+      </div>
+      <div class="guide-chips">
+        <div class="idea-filters" id="deal-time" role="group" aria-label="Когда действует скидка"></div>
+        <div class="idea-filters" id="deal-type" role="group" aria-label="Вид предложения"></div>
+      </div>
+      <div class="guide-summary">
+        <p class="idea-note" id="deal-status" role="status"></p>
+        <button type="button" class="idea-source" id="deal-reset" hidden>Сбросить</button>
+      </div>
       <div class="idea-grid" id="deal-list"></div>
+      <button type="button" class="idea-action guide-more" id="deal-more" hidden>Показать ещё</button>
       <a class="idea-cross" href="./#food">Все заведения →</a>
     </section>
 
